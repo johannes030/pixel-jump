@@ -81,6 +81,10 @@ hud_abstand = 10
 plattform_min_breite = 100
 plattform_max_breite = 250
 
+# Breite bei maximaler Schwierigkeit
+plattform_min_breite_schwer = 80
+plattform_max_breite_schwer = 120
+
 plattform_min_hoehe = 100
 plattform_max_hoehe = 125
 
@@ -131,14 +135,20 @@ fall_verzoegerung = 0.1
 bewegung_geschwindigkeit = 1.2
 bewegung_zuwachs = 0.8
 
+# So viel schneller sind sie bei maximaler Schwierigkeit
+bewegung_zuwachs_schwer = 1.8
+
 # So weit bewegen sich Plattformen nach links und rechts
 bewegung_weite = 40
 
 fallend_wahrscheinlichkeit = 0.55
 
-# Ab dieser Höhe (in Metern) nur noch fallende und
+# Ab dieser Höhe (in Metern) fast nur noch fallende und
 # bewegliche Plattformen, außer an Meilensteinen
 schwierigkeit_max_ab = 75
+
+# Anteil normaler Grasplattformen ab dieser Höhe (0.1 = 10 %)
+gras_anteil_max = 0.1
 
 # Maximale Schwierigkeit
 fallend_max_wahrscheinlichkeit = 0.7

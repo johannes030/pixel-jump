@@ -19,15 +19,15 @@ clock = pygame.time.Clock()
 # ===== Schriftarten =====
 
 font_menu = pygame.font.Font(
-    helfer.pfad(v.schrift_ebene1), v.groesse_ebene1
+    v.schrift_ebene1, v.groesse_ebene1
 )
 
 font_gameover = pygame.font.Font(
-    helfer.pfad(v.schrift_gameover), v.groesse_gameover
+    v.schrift_gameover, v.groesse_gameover
 )
 
 font_neustart = pygame.font.Font(
-    helfer.pfad(v.schrift_neustart), v.groesse_neustart
+    v.schrift_neustart, v.groesse_neustart
 )
 
 # ===== Anzeige erstellen =====

@@ -214,7 +214,9 @@ class Plattform:
                 v.bewegung_geschwindigkeit
                 + min(
                     4,
-                    (meter // 100) * v.bewegung_zuwachs
+                    min(1, meter / v.schwierigkeit_max_ab)
+                    * v.bewegung_zuwachs_schwer
+                    + (meter // 100) * v.bewegung_zuwachs
                 )
             )
 
@@ -426,10 +428,14 @@ class PlattformManager:
 
         schwierigkeit = self.schwierigkeit(meter)
 
-        # Maximale Schwierigkeit: nur noch fallende
-        # und bewegliche Plattformen
+        # Maximale Schwierigkeit: fallende und bewegliche
+        # Plattformen, dazu nur wenige normale
 
         if schwierigkeit >= 1:
+
+            if random.random() < v.gras_anteil_max:
+                return "gras"
+
             return random.choice(["fallend", "beweglich"])
 
         # Alle Arten können von Anfang an vorkommen.
@@ -598,14 +604,22 @@ class PlattformManager:
 
         y = self.letzte_reihe[0].rect.top - schritt
 
-        min_breite = (
-            v.plattform_min_breite
-            + int(20 * (1 - schwierigkeit))
+        # Plattformen werden bis zur maximalen
+        # Schwierigkeit immer schmaler
+
+        leicht_min = v.plattform_min_breite + 20
+
+        min_breite = leicht_min + int(
+            schwierigkeit
+            * (v.plattform_min_breite_schwer - leicht_min)
         )
 
-        max_breite = (
-            v.plattform_max_breite
-            - int(schwierigkeit * 70)
+        max_breite = v.plattform_max_breite + int(
+            schwierigkeit
+            * (
+                v.plattform_max_breite_schwer
+                - v.plattform_max_breite
+            )
         )
 
         max_breite = max(min_breite, max_breite)
@@ -696,10 +710,18 @@ class PlattformManager:
             if p.typ not in ("stacheln", "fallend")
         ]
 
+        # Bei maximaler Schwierigkeit darf auch der Hauptweg
+        # fallen, aber nie zwei Reihen hintereinander.
+        fallend_erlaubt = (
+            self.schwierigkeit(meter) >= 1
+            and bool(sichere_eltern)
+        )
+
         if not sichere_eltern:
             sichere_eltern = self.letzte_reihe
 
-        # Bei maximaler Schwierigkeit gibt es kein Gras mehr
+        # Bei maximaler Schwierigkeit kein zusätzliches Gras,
+        # damit es beim eingestellten Anteil bleibt
         if self.schwierigkeit(meter) >= 1:
             sichere_typen = ["beweglich"]
         else:
@@ -733,7 +755,11 @@ class PlattformManager:
                 # Der Hauptweg bleibt begehbar.
                 # Gefährliche Plattformen sind Alternativen.
 
-                if not neue_reihe and typ in ("stacheln", "fallend"):
+                if (
+                    not neue_reihe
+                    and typ in ("stacheln", "fallend")
+                    and not (typ == "fallend" and fallend_erlaubt)
+                ):
                     typ = random.choice(sichere_typen)
 
             x = self.position_suchen(
