@@ -1,0 +1,11 @@
+# Von Python automatisch erzeugte Dateien
+__pycache__/
+*.pyc
+
+# Virtuelle Umgebungen
+.venv/
+venv/
+
+# Windows
+Thumbs.db
+desktop.ini
