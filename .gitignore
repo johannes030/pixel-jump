@@ -13,3 +13,11 @@ desktop.ini
 # Alles Persönliche: Rekord, Einstellungen, private und eigene Skins
 spielerdaten/
 
+# Nur für mich
+CLAUDE.md
+
+# Gebaute .exe
+build/
+dist/
+*.spec
+

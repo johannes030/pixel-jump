@@ -13,7 +13,7 @@ import privat
 import variabel as v
 
 from helfer import lade_bild, pfad, text_zeichnen
-from orte import BILDER, PRIVAT, SKINS, SYSTEM
+from orte import BILDER, EXE, PRIVAT, SKINS, SYSTEM
 from sprache import t
 
 PRO_REIHE = 5
@@ -84,10 +84,18 @@ class Inventar:
 
     def starte_werkzeug(self):
 
+        datei = WERKZEUGE[self.neu_wahl][2]
+        umgebung = None
+
+        # Die .exe startet sich selbst noch einmal als Werkzeug
+        if EXE:
+            befehl = [sys.executable, "--werkzeug", datei[:-3]]
+            umgebung = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
+        else:
+            befehl = [sys.executable, os.path.join(SYSTEM, datei)]
+
         try:
-            self.prozess = subprocess.Popen(
-                [sys.executable, os.path.join(SYSTEM, WERKZEUGE[self.neu_wahl][2])]
-            )
+            self.prozess = subprocess.Popen(befehl, env=umgebung)
         except OSError as fehler:
             self.meldung = t("Start ging nicht: {}").format(fehler)
 

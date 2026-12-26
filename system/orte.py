@@ -2,11 +2,22 @@
 # Fehlt der Spielerordner, wird er hier neu angelegt.
 
 import os
+import sys
 
-SYSTEM = os.path.dirname(os.path.abspath(__file__))
+# Als .exe liegen Bilder und Schrift im Programm selbst (sys._MEIPASS),
+# der Spielerordner liegt dann neben der .exe
+EXE = getattr(sys, "frozen", False)
+
+if EXE:
+    SYSTEM = os.path.join(sys._MEIPASS, "system")
+    SPIELORDNER = os.path.dirname(sys.executable)
+else:
+    SYSTEM = os.path.dirname(os.path.abspath(__file__))
+    SPIELORDNER = os.path.dirname(SYSTEM)
+
 BILDER = os.path.join(SYSTEM, "bilder")
 SCHRIFT = os.path.join(SYSTEM, "schrift")
-DATEN = os.path.join(os.path.dirname(SYSTEM), "spielerdaten")
+DATEN = os.path.join(SPIELORDNER, "spielerdaten")
 # Private Figuren (nicht auf GitHub) und selbst gemachte Skins
 PRIVAT = os.path.join(DATEN, "privat")
 SKINS = os.path.join(DATEN, "skins")
