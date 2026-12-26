@@ -1,15 +1,21 @@
+# Plattformen und ihr Manager: Erzeugen der Welt, Schwierigkeit,
+# Meilensteine und Challenges.
 
 import os
 import random
 import pygame
 import variabel as v
 
-ORDNER = os.path.dirname(os.path.abspath(__file__))
+from orte import finde
+from wetter import ist_schnee
 
+# Zwischenspeicher, damit jedes Bild nur einmal geladen wird
 BILDER = {}
 
+# Bereich der PNG-Datei, in dem die Plattform liegt
 BILD_AUSSCHNITT = (136, 135, 1456, 305)
 
+# So weit ragen die Stacheln über die Plattform
 STACHEL_HOEHE = 18
 
 
@@ -17,6 +23,7 @@ STACHEL_HOEHE = 18
 # TEXTUREN LADEN
 # ==========================================
 
+# Bild laden, zuschneiden und auf die gewünschte Größe bringen
 def lade_textur(datei, groesse, ausschnitt=None):
 
     schluessel = (datei, groesse, ausschnitt)
@@ -24,7 +31,7 @@ def lade_textur(datei, groesse, ausschnitt=None):
     if schluessel not in BILDER:
 
         bild = pygame.image.load(
-            os.path.join(ORDNER, datei)
+            finde(datei)
         ).convert_alpha()
 
         if ausschnitt is not None:
@@ -48,10 +55,30 @@ def lade_textur(datei, groesse, ausschnitt=None):
     return BILDER[schluessel]
 
 
+# Eigene Textur, falls Plattform_Eis.png da ist, sonst Platzhalter
+def lade_eis(groesse):
+
+    if os.path.exists(finde(v.textur_eis)):
+        return lade_textur(v.textur_eis, groesse)
+
+    bild = pygame.Surface(groesse, pygame.SRCALPHA)
+
+    bild.fill((150, 215, 245))
+    pygame.draw.rect(bild, (240, 250, 255), (0, 0, groesse[0], 8))
+
+    for x in range(12, groesse[0] - 12, 40):
+        pygame.draw.line(bild, (255, 255, 255), (x, 22), (x + 10, 12), 3)
+
+    pygame.draw.rect(bild, (80, 140, 190), bild.get_rect(), 2)
+
+    return bild
+
+
 # ==========================================
 # BEWEGUNGSBEREICH
 # ==========================================
 
+# Linker und rechter Wendepunkt einer beweglichen Plattform
 def bewegungs_grenzen(mitte, breite):
 
     links = max(
@@ -90,6 +117,8 @@ def bewegungs_bereich(rect, typ, mitte):
 # PLATTFELD
 # ==========================================
 
+# Eine einzelne Plattform. Typen: gras, stein, start, ziel,
+# stacheln, fallend, beweglich, eis (rutschig, im Schneesturm)
 class Plattform:
 
     def __init__(
@@ -116,10 +145,13 @@ class Plattform:
         self.meilenstein = meilenstein
         self.event_start = event_start
 
+        # Merker, damit es jede Belohnung nur einmal gibt
         self.belohnt = False
         self.meilenstein_belohnt = False
         self.event_belohnt = False
+        self.challenge_dauer = 0
 
+        # Genaue Position und Mitte der Hin-und-her-Bewegung
         self.x = float(x)
         self.mitte = x
 
@@ -129,6 +161,7 @@ class Plattform:
         self.bewegung_x = 0
         self.bewegung_y = 0
 
+        # Für fallende Plattformen
         self.fall_start = None
         self.fall_speed = 0.0
         self.fall_rest = 0.0
@@ -155,11 +188,15 @@ class Plattform:
         else:
             bild_hoehe = hoehe
 
-        self.bild = lade_textur(
-            dateien[typ],
-            (breite, bild_hoehe),
-            BILD_AUSSCHNITT
-        )
+        if typ == "eis":
+            self.bild = lade_eis((breite, hoehe))
+
+        else:
+            self.bild = lade_textur(
+                dateien[typ],
+                (breite, bild_hoehe),
+                BILD_AUSSCHNITT
+            )
 
         # ==================================
         # DEKORATION
@@ -188,6 +225,7 @@ class Plattform:
     # FALLENDE PLATTFORM
     # ======================================
 
+    # Die Figur ist gelandet: eine fallende Plattform startet ihren Timer
     def beruehrt(self):
 
         if self.typ == "fallend":
@@ -199,6 +237,7 @@ class Plattform:
     # AKTUALISIEREN
     # ======================================
 
+    # Kamera, Hin-und-her-Bewegung und Fallen anwenden
     def aktualisieren(self, versatz, meter, dt):
 
         alt_x = self.rect.x
@@ -210,6 +249,7 @@ class Plattform:
 
         if self.typ == "beweglich":
 
+            # Höher oben fahren bewegliche Plattformen schneller
             tempo = (
                 v.bewegung_geschwindigkeit
                 + min(
@@ -249,9 +289,10 @@ class Plattform:
                 - self.fall_start
             )
 
+            # Nach der Verzögerung immer schneller fallen
             if vergangen >= v.fall_verzoegerung * 1000:
 
-                self.fall_speed += 900 * dt
+                self.fall_speed += v.fall_beschleunigung * dt
                 self.fall_rest += self.fall_speed * dt
 
                 bewegung = int(self.fall_rest)
@@ -270,6 +311,7 @@ class Plattform:
     # STACHEL-HITBOX
     # ======================================
 
+    # Zurzeit unbenutzt: die Stacheln prüft spieler.py selbst
     def stachel_kollision(self, rect, vorher_unten=None):
 
         if self.typ != "stacheln":
@@ -290,6 +332,7 @@ class Plattform:
     # ZEICHNEN
     # ======================================
 
+    # Plattform und eventuell Statue oder Fahne zeichnen
     def zeichnen(self, screen):
 
         if self.typ == "stacheln":
@@ -335,6 +378,7 @@ class Plattform:
 # PLATTFORM-MANAGER
 # ==========================================
 
+# Verwaltet alle Plattformen und die laufende Challenge
 class PlattformManager:
 
     def __init__(self):
@@ -344,28 +388,34 @@ class PlattformManager:
         self.gestartet = False
         self.letzte = None
 
+        # Oberste Reihe und ihre Höhe in der Welt (Pixel)
         self.letzte_reihe = []
         self.letzte_welt_hoehe = 0
-
-        self.naechster_checkpoint = v.checkpoint_abstand
 
         # Challenges
 
         self.challenge_aktiv = False
         self.challenge_start = None
-        self.challenge_dauer = v.challenge_zeit_start
+        self.challenge_dauer = 0
 
-        self.challenge_ziel = None
-        self.naechstes_event = v.challenge_ab
+        # Höhe (in Metern), auf der der nächste Startblock
+        # erscheint, und das Ziel der erzeugten Challenge
+        self.naechstes_event = random.randint(
+            v.challenge_ab,
+            v.challenge_ab + 20
+        )
+        self.ziel_meter = None
 
         # Verzweigungen
 
+        # Wie viele Reihen noch mehrere Wege haben
         self.zweig_rest = 0
 
     # ======================================
     # SPIEL STARTEN
     # ======================================
 
+    # Erste Plattform und die ersten 12 Reihen erzeugen
     def starten(self):
 
         if self.gestartet:
@@ -378,7 +428,7 @@ class PlattformManager:
             v.plattform_start_y,
             250,
             v.plattform_dicke,
-            "start"
+            "stein"
         )
 
         self.plattformen.append(self.letzte)
@@ -396,6 +446,7 @@ class PlattformManager:
     # MEILENSTEINE
     # ======================================
 
+    # Feste Höhen aus variabel.py, danach alle 500 m
     def ist_meilenstein(self, meter):
 
         return (
@@ -410,6 +461,7 @@ class PlattformManager:
     # SCHWIERIGKEIT
     # ======================================
 
+    # 0.0 = leicht, 1.0 = maximale Schwierigkeit
     def schwierigkeit(self, meter):
 
         return max(
@@ -424,9 +476,14 @@ class PlattformManager:
     # PLATTFORMTYP AUSWÄHLEN
     # ======================================
 
+    # Zufälliger Typ; je höher, desto gefährlicher
     def typ_auswaehlen(self, meter):
 
         schwierigkeit = self.schwierigkeit(meter)
+
+        # Im Schneesturm sind viele Plattformen vereist
+        if ist_schnee(meter) and random.random() < v.eis_anteil:
+            return "eis"
 
         # Maximale Schwierigkeit: fallende und bewegliche
         # Plattformen, dazu nur wenige normale
@@ -441,35 +498,23 @@ class PlattformManager:
         # Alle Arten können von Anfang an vorkommen.
         # Normale Plattformen werden langsam seltener.
 
-        p_gras = 0.72 - schwierigkeit * 0.57
-
-        p_beweglich = 0.14 + schwierigkeit * 0.16
-
-        p_stacheln = 0.07 + schwierigkeit * 0.20
-
-        p_fallend = 0.07 + schwierigkeit * 0.21
-
         r = random.random()
 
-        if r < p_gras:
-            return "gras"
+        for typ, leicht in v.anteile_leicht.items():
 
-        r -= p_gras
+            schwer = v.anteile_schwer[typ]
+            r -= leicht + (schwer - leicht) * schwierigkeit
 
-        if r < p_beweglich:
-            return "beweglich"
+            if r < 0:
+                return typ
 
-        r -= p_beweglich
-
-        if r < p_stacheln:
-            return "stacheln"
-
-        return "fallend"
+        return "gras"
 
     # ======================================
     # ÜBERSCHNEIDUNGEN VERHINDERN
     # ======================================
 
+    # Prüft, ob rund um die neue Plattform genug Platz ist
     def position_frei(self, rect, typ="gras"):
 
         abstand = v.plattform_sicherheitsabstand
@@ -503,6 +548,7 @@ class PlattformManager:
     # ERREICHBARE POSITION SUCHEN
     # ======================================
 
+    # Sucht bis zu 60-mal eine erreichbare, freie x-Position
     def position_suchen(
         self,
         eltern,
@@ -516,7 +562,7 @@ class PlattformManager:
         # wird genutzt, damit Sprünge fair bleiben.
 
         max_abstand = int(
-            v.sprung_max_horizontal * 0.65
+            v.sprung_max_horizontal * v.sprung_anteil
         )
 
         for _ in range(60):
@@ -577,12 +623,14 @@ class PlattformManager:
     # NEUE PLATTFORM ERSTELLEN
     # ======================================
 
+    # Erzeugt oben eine neue Reihe (eine oder mehrere Plattformen)
     def neue_plattform(self):
 
         schwierigkeit = self.schwierigkeit(
             self.letzte_welt_hoehe / v.pixel_pro_meter
         )
 
+        # 1. Abstand zur vorigen Reihe würfeln
         min_hoehe = v.plattform_min_hoehe
 
         max_hoehe = min(
@@ -607,6 +655,7 @@ class PlattformManager:
         # Plattformen werden bis zur maximalen
         # Schwierigkeit immer schmaler
 
+        # 2. Breite je nach Schwierigkeit
         leicht_min = v.plattform_min_breite + 20
 
         min_breite = leicht_min + int(
@@ -628,6 +677,7 @@ class PlattformManager:
         # MEILENSTEIN
         # ==================================
 
+        # 3. Nächsten Meilenstein finden
         naechster_meilenstein = None
 
         for m in v.meilensteine:
@@ -647,29 +697,33 @@ class PlattformManager:
                 ) + 1
             ) * 500
 
-        # Letzte Stufen vor dem Meilenstein so aufteilen,
+        # Nächste feste Höhe: Meilenstein oder Challenge-Ziel
+        fest = naechster_meilenstein
+
+        if self.ziel_meter is not None:
+            fest = min(fest, self.ziel_meter)
+
+        # Letzte Stufen davor so aufteilen,
         # dass keine winzige Reststufe übrig bleibt
         rest = (
-            naechster_meilenstein * v.pixel_pro_meter
+            fest * v.pixel_pro_meter
             - self.letzte_welt_hoehe
         )
 
-        meilenstein = rest <= max_hoehe
+        erreicht = rest <= max_hoehe
 
-        if not meilenstein and rest < 2 * min_hoehe:
+        if not erreicht and rest < 2 * min_hoehe:
 
             schritt = rest // 2
             welt_hoehe = self.letzte_welt_hoehe + schritt
             meter = welt_hoehe / v.pixel_pro_meter
             y = self.letzte_reihe[0].rect.top - schritt
 
-        if meilenstein:
+        if erreicht:
 
-            welt_hoehe = (
-                naechster_meilenstein * v.pixel_pro_meter
-            )
+            welt_hoehe = fest * v.pixel_pro_meter
 
-            meter = naechster_meilenstein
+            meter = fest
 
             schritt = (
                 welt_hoehe - self.letzte_welt_hoehe
@@ -677,10 +731,50 @@ class PlattformManager:
 
             y = self.letzte_reihe[0].rect.top - schritt
 
+        # 4. Ist diese Reihe etwas Besonderes?
+        meilenstein = erreicht and fest == naechster_meilenstein
+        ziel = erreicht and fest == self.ziel_meter
+
+        # ==================================
+        # CHALLENGE-START UND -ZIEL
+        # ==================================
+
+        # Startblock nicht direkt neben einem Meilenstein
+        start = (
+            self.ziel_meter is None
+            and not erreicht
+            and meter >= self.naechstes_event
+            and rest > 3 * v.pixel_pro_meter
+        )
+
+        sonder = None
+        dauer = 0
+
+        if start:
+
+            sonder = "start"
+            laenge, dauer = self.challenge_werte(meter)
+            self.ziel_meter = self.ziel_festlegen(meter + laenge)
+
+        elif ziel:
+
+            sonder = "ziel"
+            self.ziel_meter = None
+
+            self.naechstes_event = meter + random.randint(
+                v.challenge_pause,
+                v.challenge_pause_max
+            )
+
+        elif meilenstein:
+
+            sonder = "stein"
+
         # ==================================
         # VERZWEIGUNGEN
         # ==================================
 
+        # 5. Ein Weg oder mehrere Wege
         if self.zweig_rest <= 0:
 
             if random.random() < v.verzweigung_wahrscheinlichkeit:
@@ -699,7 +793,7 @@ class PlattformManager:
 
             anzahl = 1
 
-        if meilenstein:
+        if sonder:
             anzahl = 1
 
         neue_reihe = []
@@ -727,6 +821,10 @@ class PlattformManager:
         else:
             sichere_typen = ["gras", "beweglich"]
 
+        if ist_schnee(meter):
+            sichere_typen.append("eis")
+
+        # 6. Plattformen der Reihe erzeugen
         for i in range(anzahl):
 
             breite = random.randint(
@@ -734,7 +832,7 @@ class PlattformManager:
                 max_breite
             )
 
-            if meilenstein:
+            if sonder:
                 breite = 250
 
             eltern = random.choice(sichere_eltern)
@@ -744,9 +842,9 @@ class PlattformManager:
             else:
                 richtung = None
 
-            if meilenstein:
+            if sonder:
 
-                typ = "stein"
+                typ = sonder
 
             else:
 
@@ -791,11 +889,13 @@ class PlattformManager:
         # SICHERHEITSPLATTFORM
         # ==================================
 
+        # 7. Falls nirgends Platz war, trotzdem eine setzen,
+        # damit es immer weitergeht
         if not neue_reihe:
 
             eltern = random.choice(sichere_eltern)
 
-            breite = v.plattform_min_breite
+            breite = 250 if sonder else v.plattform_min_breite
 
             x = eltern.rect.centerx - breite // 2
 
@@ -809,7 +909,7 @@ class PlattformManager:
                 y,
                 breite,
                 v.plattform_dicke,
-                "stein" if meilenstein else sichere_typen[0],
+                sonder or sichere_typen[0],
                 meter,
                 checkpoint=meilenstein,
                 meilenstein=meilenstein
@@ -817,6 +917,9 @@ class PlattformManager:
 
             self.plattformen.append(p)
             neue_reihe.append(p)
+
+        if start:
+            neue_reihe[0].challenge_dauer = dauer
 
         self.letzte_reihe = neue_reihe
 
@@ -827,6 +930,7 @@ class PlattformManager:
     # ALLE PLATTFORMEN AKTUALISIEREN
     # ======================================
 
+    # Wird in jedem Bild aufgerufen
     def aktualisieren(
         self,
         kamera_versatz,
@@ -848,9 +952,11 @@ class PlattformManager:
                 dt
             )
 
+        # Nach oben nachfüllen
         while self.letzte.rect.top > -300:
             self.neue_plattform()
 
+        # Plattformen weit unter dem Bildschirm löschen
         self.plattformen = [
             p for p in self.plattformen
             if p.rect.top < v.hoehe + 150
@@ -858,23 +964,56 @@ class PlattformManager:
         ]
 
     # ======================================
+    # CHALLENGE-WERTE
+    # ======================================
+
+    # Gibt Länge (Meter) und Zeit (Sekunden) einer Challenge zurück
+    def challenge_werte(self, meter):
+
+        # Wird mit der Höhe schwerer, auch nach der
+        # maximalen Schwierigkeit noch etwas
+        s = self.schwierigkeit(meter)
+
+        extra = max(
+            0.0,
+            min(1.0, (meter - v.schwierigkeit_max_ab) / 200)
+        )
+
+        laenge = round(15 + 10 * s + 10 * extra)
+
+        sekunden_pro_meter = 2.0 - 0.6 * s - 0.3 * extra
+
+        return laenge, laenge * sekunden_pro_meter
+
+    # Höhe des Zielblocks
+    def ziel_festlegen(self, ziel):
+
+        ziel = round(ziel)
+
+        # Liegt ein Meilenstein ganz nah, ist er das Ziel
+        for m in range(ziel - 3, ziel + 4):
+
+            if self.ist_meilenstein(m):
+                return m
+
+        return ziel
+
+    # ======================================
     # CHALLENGE STARTEN
     # ======================================
 
-    def challenge_starten(self, meter):
+    # Die Zeit beginnt zu laufen
+    def challenge_starten(self, dauer):
 
         self.challenge_aktiv = True
-
+        self.challenge_dauer = dauer
         self.challenge_start = pygame.time.get_ticks()
-
-        self.challenge_ziel = (
-            meter + v.checkpoint_abstand
-        )
 
     # ======================================
     # CHALLENGE RESTZEIT
     # ======================================
 
+    # Übrige Sekunden, oder None ohne Challenge
     def restzeit(self):
 
         if not self.challenge_aktiv:
@@ -894,27 +1033,17 @@ class PlattformManager:
     # CHALLENGE BEENDEN
     # ======================================
 
-    def challenge_beenden(self, meter):
+    # Challenge ist vorbei (geschafft oder nicht)
+    def challenge_beenden(self):
 
         self.challenge_aktiv = False
         self.challenge_start = None
-
-        self.naechstes_event = (
-            meter
-            + v.challenge_pause
-            + random.randint(0, 50)
-        )
-
-        self.challenge_dauer = max(
-            v.challenge_zeit_min,
-            self.challenge_dauer
-            - v.challenge_zeit_abzug
-        )
 
     # ======================================
     # LANDUNG
     # ======================================
 
+    # Wird bei jeder Landung aufgerufen: Meilenstein, Start, Ziel
     def landung(self, p, anzeige):
 
         if anzeige is None:
@@ -931,14 +1060,18 @@ class PlattformManager:
                 v.punkte_pro_meilenstein
             )
 
-        if (
-            self.challenge_aktiv
-            and p.meter >= self.challenge_ziel
-        ):
+        # Startblock: die Zeit läuft ab der Landung
+        if p.typ == "start" and not p.event_belohnt:
+
+            p.event_belohnt = True
+            self.challenge_starten(p.challenge_dauer)
+
+        # Zielblock: Punkte, wenn die Zeit gereicht hat
+        elif p.typ == "ziel" and self.challenge_aktiv:
 
             rest = self.restzeit()
 
-            if rest is not None and rest > 0:
+            if rest > 0:
 
                 anzeige.challenge_punkte += (
                     v.challenge_bonus
@@ -948,39 +1081,23 @@ class PlattformManager:
                     )
                 )
 
-            self.challenge_beenden(
-                anzeige.meter
-            )
+            self.challenge_beenden()
 
     # ======================================
     # CHALLENGE ÜBERPRÜFEN
     # ======================================
 
-    def challenge_pruefen(self, meter):
+    # Zeit abgelaufen?
+    def challenge_pruefen(self):
 
-        if self.challenge_aktiv:
-
-            if self.restzeit() <= 0:
-                self.challenge_beenden(meter)
-
-            return
-
-        if meter >= self.naechstes_event:
-
-            if random.random() < v.challenge_wahrscheinlichkeit:
-
-                self.challenge_starten(meter)
-
-            else:
-
-                self.naechstes_event = (
-                    meter + v.challenge_pause
-                )
+        if self.challenge_aktiv and self.restzeit() <= 0:
+            self.challenge_beenden()
 
     # ======================================
     # ZEICHNEN
     # ======================================
 
+    # Nur sichtbare Plattformen zeichnen
     def zeichnen(self, screen):
 
         if not v.spiel:

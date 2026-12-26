@@ -9,3 +9,7 @@ venv/
 # Windows
 Thumbs.db
 desktop.ini
+
+# Alles Persönliche: Rekord, Einstellungen, private und eigene Skins
+spielerdaten/
+

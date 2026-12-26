@@ -1,5 +1,8 @@
+# Höhe, Punkte und Stoppuhr, oben links angezeigt.
+
 import pygame
 import variabel as v
+from sprache import t
 
 from helfer import pfad
 
@@ -8,6 +11,9 @@ class Anzeige:
 
     def __init__(self):
 
+        # Für den Hinweis im Entwicklermodus
+        self.schrift_dev = pygame.font.Font(pfad(v.schrift_hud), 16)
+
         self.schrift = pygame.font.Font(
             pfad(v.schrift_hud),
             v.groesse_hud
@@ -15,6 +21,7 @@ class Anzeige:
 
         self.zuruecksetzen()
 
+    # Alles auf null für eine neue Runde
     def zuruecksetzen(self):
 
         self.hoehe_max = 0
@@ -28,6 +35,7 @@ class Anzeige:
         self.laeuft = False
 
     @property
+    # Höchste erreichte Höhe in Metern
     def meter(self):
 
         return int(
@@ -35,6 +43,7 @@ class Anzeige:
         )
 
     @property
+    # Gesamtpunkte = Meter + Plattformen + Meilensteine + Challenges
     def punkte(self):
 
         return (
@@ -44,6 +53,7 @@ class Anzeige:
             + self.challenge_punkte
         )
 
+    # Stoppuhr starten
     def starten(self):
 
         if not self.laeuft:
@@ -51,6 +61,7 @@ class Anzeige:
             self.startzeit = pygame.time.get_ticks()
             self.laeuft = True
 
+    # Höhe und Zeit nachführen; die Höhe sinkt nie
     def aktualisieren(self, aktuelle_hoehe):
 
         self.hoehe_max = max(
@@ -65,6 +76,7 @@ class Anzeige:
                 - self.startzeit
             )
 
+    # Stoppuhr beim Game Over anhalten
     def stoppen(self):
 
         if self.laeuft:
@@ -76,6 +88,7 @@ class Anzeige:
 
             self.laeuft = False
 
+    # Millisekunden als Minuten:Sekunden.Hundertstel
     def zeit_formatieren(self):
 
         return (
@@ -84,12 +97,13 @@ class Anzeige:
             f"{self.zeit % 1000 // 10:02}"
         )
 
+    # Zeilen untereinander mit Schatten zeichnen
     def zeichnen(self, screen, restzeit=None):
 
         zeilen = [
-            f"HOEHE: {self.meter} m",
-            f"PUNKTE: {self.punkte}",
-            f"ZEIT: {self.zeit_formatieren()}"
+            t("HOEHE: {} m").format(self.meter),
+            t("PUNKTE: {}").format(self.punkte),
+            t("ZEIT: {}").format(self.zeit_formatieren())
         ]
 
         if restzeit is not None:
