@@ -1,0 +1,437 @@
+{
+ "name": "Gipfelsturm",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 600,
+   "hoehe": 125,
+   "breite": 250
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 230,
+   "breite": 180
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 340,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 455,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 575,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 690,
+   "hoehe": 350,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 690,
+   "hoehe": 465,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 690,
+   "hoehe": 580,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 920,
+   "hoehe": 330,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 1130,
+   "hoehe": 420,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 505,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1120,
+   "hoehe": 590,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 920,
+   "hoehe": 630,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 690,
+   "breite": 180
+  },
+  {
+   "typ": "eis",
+   "x": 420,
+   "hoehe": 790,
+   "breite": 140
+  },
+  {
+   "typ": "eis",
+   "x": 210,
+   "hoehe": 890,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 450,
+   "hoehe": 990,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 940,
+   "hoehe": 780,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1290,
+   "hoehe": 800,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1150,
+   "hoehe": 880,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 940,
+   "hoehe": 980,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 1090,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 920,
+   "hoehe": 1200,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 1140,
+   "hoehe": 1310,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 1340,
+   "hoehe": 1420,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1120,
+   "hoehe": 1530,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 940,
+   "hoehe": 1630,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 470,
+   "hoehe": 1200,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 1310,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 90,
+   "hoehe": 1420,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 300,
+   "hoehe": 1520,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 1610,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1720,
+   "breite": 180
+  },
+  {
+   "typ": "eis",
+   "x": 930,
+   "hoehe": 1830,
+   "breite": 140
+  },
+  {
+   "typ": "fallend",
+   "x": 1180,
+   "hoehe": 1930,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1180,
+   "hoehe": 2040,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 940,
+   "hoehe": 2150,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 460,
+   "hoehe": 1830,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 240,
+   "hoehe": 1935,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 40,
+   "hoehe": 2040,
+   "breite": 120
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 2140,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 480,
+   "hoehe": 2210,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 2260,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 900,
+   "hoehe": 2360,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1030,
+   "hoehe": 2350,
+   "breite": 80
+  },
+  {
+   "typ": "eis",
+   "x": 1110,
+   "hoehe": 2450,
+   "breite": 130
+  },
+  {
+   "typ": "fallend",
+   "x": 1350,
+   "hoehe": 2555,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1150,
+   "hoehe": 2660,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 950,
+   "hoehe": 2760,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 430,
+   "hoehe": 2370,
+   "breite": 140
+  },
+  {
+   "typ": "beweglich",
+   "x": 260,
+   "hoehe": 2480,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 60,
+   "hoehe": 2580,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 270,
+   "hoehe": 2680,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 480,
+   "hoehe": 2770,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 2875,
+   "breite": 180
+  },
+  {
+   "typ": "fallend",
+   "x": 920,
+   "hoehe": 2990,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1140,
+   "hoehe": 3095,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1310,
+   "hoehe": 3200,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1100,
+   "hoehe": 3300,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 890,
+   "hoehe": 3400,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 480,
+   "hoehe": 2990,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 270,
+   "hoehe": 3085,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 60,
+   "hoehe": 3180,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 250,
+   "hoehe": 3280,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 40,
+   "hoehe": 3360,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 450,
+   "hoehe": 3390,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 3500,
+   "breite": 150
+  },
+  {
+   "typ": "eis",
+   "x": 380,
+   "hoehe": 3600,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 170,
+   "hoehe": 3700,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 3800,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 600,
+   "hoehe": 3900,
+   "breite": 90
+  },
+  {
+   "typ": "ziel",
+   "x": 850,
+   "hoehe": 4000,
+   "breite": 200
+  }
+ ]
+}

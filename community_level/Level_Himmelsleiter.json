@@ -1,0 +1,15 @@
+{
+ "name": "Himmelsleiter",
+ "plattformen": [
+  {"typ": "start", "x": 630, "hoehe": 125, "breite": 240},
+  {"typ": "gras", "x": 920, "hoehe": 225, "breite": 180},
+  {"typ": "gras", "x": 1160, "hoehe": 325, "breite": 180},
+  {"typ": "stein", "x": 920, "hoehe": 425, "breite": 180},
+  {"typ": "gras", "x": 660, "hoehe": 525, "breite": 180},
+  {"typ": "eis", "x": 390, "hoehe": 625, "breite": 200},
+  {"typ": "gras", "x": 150, "hoehe": 725, "breite": 180},
+  {"typ": "stein", "x": 390, "hoehe": 825, "breite": 180},
+  {"typ": "gras", "x": 640, "hoehe": 925, "breite": 160},
+  {"typ": "ziel", "x": 880, "hoehe": 1025, "breite": 240}
+ ]
+}

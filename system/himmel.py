@@ -146,7 +146,8 @@ class Himmel:
         return -250 < tier["x"] < v.breite + 250 and tier["y"] < v.hoehe + 50
 
     # Alles hinter den Plattformen zeichnen
-    def zeichnen(self, screen):
+    # Ohne Boden: in gebauten Leveln
+    def zeichnen(self, screen, boden=True):
 
         farbe = himmel_farbe(self.meter)
         screen.fill(farbe)
@@ -160,7 +161,8 @@ class Himmel:
         for vogel in self.voegel:
             self.zeichne_vogel(screen, vogel)
 
-        self.zeichne_boden(screen)
+        if boden:
+            self.zeichne_boden(screen)
 
         for schmetterling in self.schmetterlinge:
             self.zeichne_schmetterling(screen, schmetterling)

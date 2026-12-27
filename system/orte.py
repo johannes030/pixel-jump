@@ -17,12 +17,16 @@ else:
 
 BILDER = os.path.join(SYSTEM, "bilder")
 SCHRIFT = os.path.join(SYSTEM, "schrift")
+# Mitgelieferte Level
+EINGEBAUT = os.path.join(SYSTEM, "level")
 DATEN = os.path.join(SPIELORDNER, "spielerdaten")
 # Private Figuren (nicht auf GitHub) und selbst gemachte Skins
 PRIVAT = os.path.join(DATEN, "privat")
 SKINS = os.path.join(DATEN, "skins")
+# Selbst gebaute Level
+LEVEL = os.path.join(DATEN, "level")
 
-for _ordner in (PRIVAT, SKINS):
+for _ordner in (PRIVAT, SKINS, LEVEL):
     os.makedirs(_ordner, exist_ok=True)
 
 

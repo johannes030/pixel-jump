@@ -1,6 +1,7 @@
 # Pixel Jump: Startpunkt des Spiels.
 # Hier laufen Fenster, Spielschleife, Ereignisse und Zeichnen zusammen.
 
+import os
 import random
 
 import pygame
@@ -10,14 +11,15 @@ import spielerdaten
 
 from anzeige import Anzeige
 from ballon import Ballon
-from codes import CodeFenster
 from effekte import Effekte
 from einstellungen import Einstellungen
 from entwickler import EntwicklerFenster
 from himmel import Himmel
 from inventar import Inventar, finde_skins
+from level_spiel import LevelLauf
 from sprache import t
 from schild import Schild
+from spielmenue import SpielMenue
 from wetter import Wetter
 
 # Kleiner Puffer, damit Töne ohne Verzögerung kommen
@@ -71,14 +73,16 @@ schild_einst = Schild(
     v.einstellungen_bild
 )
 
-# Fünfter Knopf: Code-Eingabe
-code_fenster = CodeFenster()
+# Fünfter Knopf: Menü mit Reitern (Spielen, Code)
+menue = SpielMenue()
+# Läuft gerade ein gebautes Level?
+level_lauf = None
 
-schild_code = Schild(
-    v.code_x,
-    v.code_y,
-    v.code_bild,
-    "Code"
+schild_menue = Schild(
+    v.menue_x,
+    v.menue_y,
+    v.menue_bild if os.path.exists(helfer.pfad(v.menue_bild)) else None,
+    "Menü"
 )
 
 # Sechster Knopf: Inventar
@@ -135,13 +139,18 @@ while v.laeuft:
         if event.type == pygame.QUIT:
             v.laeuft = False
 
-        # Beim Tippen eines Codes dürfen E und M nichts auslösen
-        if event.type == pygame.KEYDOWN and code_fenster.offen:
+        # Im Menü gelten nur dessen Tasten und die Maus
+        if menue.offen and event.type != pygame.QUIT:
+
+            # Beim Tippen eines Codes dürfen E und M nichts auslösen
+            if not menue.ereignis(event):
+                continue
+
             # Eingelöster Code: speichern und Skin neu anziehen
             sprache_vorher = v.sprache
             entwickler_vorher = v.entwickler
 
-            if code_fenster.taste(event, bestwert):
+            if menue.code.fenster.taste(event, bestwert):
                 spielerdaten.speichern(bestwert)
 
                 # RESET stellt die Sprache zurück: auch so speichern
@@ -156,7 +165,7 @@ while v.laeuft:
                 elif entwickler_vorher:
                     entwickler.schliessen()
                     einstellungen.speichern()
-                    code_fenster.offen = False
+                    menue.offen = False
                     pygame.event.post(pygame.event.Event(
                         pygame.KEYDOWN, key=pygame.K_e, mod=0, unicode="e"
                     ))
@@ -179,6 +188,27 @@ while v.laeuft:
                 spielerdaten.speichern(bestwert)
 
             continue
+
+        # Im Level: E neu, ESC zurück ins Hauptmenü, M Ton
+        if level_lauf is not None and event.type != pygame.QUIT:
+
+            if event.type != pygame.KEYDOWN:
+                continue
+
+            if event.key == pygame.K_e:
+                level_lauf.neustart()
+
+            if event.key == pygame.K_m:
+                v.ton_an = not v.ton_an
+                einstellungen.anwenden()
+                einstellungen.speichern()
+
+            if event.key != pygame.K_ESCAPE:
+                continue
+
+            # Zurück ins Hauptmenü: wie E im Endlosspiel
+            level_lauf = None
+            event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e)
 
         # Spiel mit E neu starten
         if event.type == pygame.KEYDOWN:
@@ -204,7 +234,7 @@ while v.laeuft:
                 lauf_getrickst = v.entwickler
 
                 schild_einst.sichtbar = True
-                schild_code.sichtbar = True
+                schild_menue.sichtbar = True
                 schild_inventar.sichtbar = True
                 einstellungen.offen = False
 
@@ -235,9 +265,10 @@ while v.laeuft:
         clock.tick(v.fps)
         continue
 
-    # Auch beim Code-Fenster steht das Spiel still
-    if code_fenster.offen:
-        code_fenster.zeichnen(screen)
+    # Auch im Menü steht das Spiel still
+    if menue.offen:
+        menue.aktualisieren()
+        menue.zeichnen(screen)
         pygame.display.flip()
         clock.tick(v.fps)
         continue
@@ -250,6 +281,14 @@ while v.laeuft:
             spieler.setze_skin(v.skin)
 
         inventar.zeichnen(screen)
+        pygame.display.flip()
+        clock.tick(v.fps)
+        continue
+
+    # Ein gebautes Level läuft getrennt: kein Rekord, keine Punkte
+    if level_lauf is not None:
+        level_lauf.schritt(tasten, dt)
+        level_lauf.zeichnen(screen)
         pygame.display.flip()
         clock.tick(v.fps)
         continue
@@ -301,7 +340,24 @@ while v.laeuft:
 
         if not v.spiel:
 
-            schild2.pruefe_schild3(spieler.rect)
+            # Start-Schild: startet, was im Menü gewählt ist
+            if menue.spielen.modus == "endlos":
+                schild2.pruefe_schild3(spieler.rect)
+
+            elif spieler.rect.colliderect(schild2.rect):
+                level = menue.spielen.level()
+
+                if level is not None:
+                    level_lauf = LevelLauf(level, effekte)
+                    continue
+
+                # Gelöscht oder kaputt: im Menü neu wählen
+                if not schild2.beruehrt:
+                    menue.zeige(0)
+                    menue.offen = True
+                    menue.meldung = "Dieses Level geht nicht mehr."
+
+            schild2.beruehrt = spieler.rect.colliderect(schild2.rect)
 
             # Knopf berührt: Einstellungen öffnen (einmal pro Berührung)
             beruehrt = spieler.rect.colliderect(schild_einst.rect)
@@ -311,12 +367,12 @@ while v.laeuft:
 
             schild_einst.beruehrt = beruehrt
 
-            beruehrt = spieler.rect.colliderect(schild_code.rect)
+            beruehrt = spieler.rect.colliderect(schild_menue.rect)
 
-            if beruehrt and not schild_code.beruehrt:
-                code_fenster.oeffnen()
+            if beruehrt and not schild_menue.beruehrt:
+                menue.oeffnen()
 
-            schild_code.beruehrt = beruehrt
+            schild_menue.beruehrt = beruehrt
 
             beruehrt = spieler.rect.colliderect(schild_inventar.rect)
 
@@ -339,7 +395,7 @@ while v.laeuft:
             schild2.sichtbar = False
             schild_close.sichtbar = False
             schild_einst.sichtbar = False
-            schild_code.sichtbar = False
+            schild_menue.sichtbar = False
             schild_inventar.sichtbar = False
 
             # Kamera bewegt sich nach oben
@@ -529,7 +585,7 @@ while v.laeuft:
         schild2.zeichnen(screen)
         schild_close.zeichnen(screen)
         schild_einst.zeichnen(screen)
-        schild_code.zeichnen(screen)
+        schild_menue.zeichnen(screen)
         schild_inventar.zeichnen(screen)
 
         if not v.spiel:
@@ -542,6 +598,22 @@ while v.laeuft:
                 v.text_x,
                 v.text_y
             )
+
+            # Unter dem Start-Schild: welches Level gewählt ist
+            level = (
+                menue.spielen.level()
+                if menue.spielen.modus == "level" else None
+            )
+
+            if level is not None:
+                helfer.text_zeichnen(
+                    screen,
+                    t(level["name"])[:16],
+                    anzeige.schrift_dev,
+                    (255, 215, 0),
+                    schild2.rect.centerx,
+                    schild2.rect.bottom + 20
+                )
 
         # Ballon hinter die Figur, der Korb davor
         if v.spiel:

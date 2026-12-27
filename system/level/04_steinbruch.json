@@ -1,0 +1,191 @@
+{
+ "name": "Steinbruch",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 100,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 420,
+   "hoehe": 230,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 720,
+   "hoehe": 330,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1000,
+   "hoehe": 420,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 1250,
+   "hoehe": 505,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 1080,
+   "hoehe": 600,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 900,
+   "hoehe": 685,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 560,
+   "hoehe": 445,
+   "breite": 120
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 555,
+   "breite": 120
+  },
+  {
+   "typ": "fallend",
+   "x": 570,
+   "hoehe": 660,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 760,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 360,
+   "hoehe": 855,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 120,
+   "hoehe": 950,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 360,
+   "hoehe": 1050,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 1130,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 880,
+   "hoehe": 1200,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 1100,
+   "hoehe": 1280,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 1145,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 400,
+   "hoehe": 1235,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 700,
+   "hoehe": 1310,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 950,
+   "hoehe": 1355,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 1200,
+   "hoehe": 1390,
+   "breite": 200
+  },
+  {
+   "typ": "stacheln",
+   "x": 1400,
+   "hoehe": 1470,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 980,
+   "hoehe": 1495,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 720,
+   "hoehe": 1590,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 560,
+   "hoehe": 1540,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 480,
+   "hoehe": 1680,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 240,
+   "hoehe": 1770,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 760,
+   "hoehe": 1700,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 1780,
+   "breite": 90
+  },
+  {
+   "typ": "ziel",
+   "x": 430,
+   "hoehe": 1870,
+   "breite": 220
+  }
+ ]
+}

@@ -1,8 +1,9 @@
-# Die Schilder im Menü: Start, Beenden, Einstellungen und Code.
+# Die Schilder im Menü: Start, Beenden, Einstellungen, Menü und Skins.
 
 import pygame
 import variabel
 from helfer import lade_bild, pfad
+from sprache import t
 
 
 # Ein Schild wird durch Berühren mit der Figur ausgelöst
@@ -37,7 +38,7 @@ class Schild:
             pygame.draw.rect(screen, (255, 255, 255), flaeche, 4)
 
             schrift = pygame.font.Font(pfad(variabel.schrift_hud), 20)
-            bild = schrift.render(self.text, True, (255, 255, 255))
+            bild = schrift.render(t(self.text), True, (255, 255, 255))
             screen.blit(bild, bild.get_rect(center=flaeche.center))
 
         elif self.sichtbar:

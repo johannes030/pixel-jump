@@ -1,0 +1,107 @@
+{
+ "name": "Wiese",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 620,
+   "hoehe": 125,
+   "breite": 250
+  },
+  {
+   "typ": "stein",
+   "x": 600,
+   "hoehe": 225,
+   "breite": 250
+  },
+  {
+   "typ": "gras",
+   "x": 330,
+   "hoehe": 310,
+   "breite": 200
+  },
+  {
+   "typ": "gras",
+   "x": 90,
+   "hoehe": 400,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 320,
+   "hoehe": 490,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 1010,
+   "hoehe": 340,
+   "breite": 170
+  },
+  {
+   "typ": "gras",
+   "x": 970,
+   "hoehe": 465,
+   "breite": 190
+  },
+  {
+   "typ": "stein",
+   "x": 600,
+   "hoehe": 580,
+   "breite": 250
+  },
+  {
+   "typ": "gras",
+   "x": 360,
+   "hoehe": 680,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 110,
+   "hoehe": 765,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 600,
+   "hoehe": 780,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 840,
+   "hoehe": 870,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 580,
+   "hoehe": 965,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 370,
+   "hoehe": 1060,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1080,
+   "hoehe": 960,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 970,
+   "hoehe": 1060,
+   "breite": 150
+  },
+  {
+   "typ": "ziel",
+   "x": 660,
+   "hoehe": 1150,
+   "breite": 240
+  }
+ ]
+}

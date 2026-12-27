@@ -1,11 +1,13 @@
 # Das Code-Fenster: Code eintippen und damit etwas freischalten.
 
 import pygame
+import menue_grafik
 import privat
 import spielerdaten
 import variabel as v
 
-from helfer import pfad, text_zeichnen
+from helfer import pfad
+from plattform import lade_textur
 from sprache import t
 
 # Jede Code-Funktion bekommt die Spielerdaten und darf sie ändern
@@ -114,39 +116,50 @@ class CodeFenster:
 
     def zeichnen(self, screen):
 
-        fenster = pygame.Rect(0, 0, 800, 360)
-        fenster.center = (v.breite // 2, v.hoehe // 2)
+        fenster = pygame.Rect(0, 0, 800, 420)
+        fenster.center = (v.breite // 2, v.hoehe // 2 - 10)
 
-        pygame.draw.rect(screen, (25, 30, 60), fenster)
-        pygame.draw.rect(screen, (255, 255, 255), fenster, 4)
+        # Steintafel mit Schatten, darauf das Schloss-Schild
+        menue_grafik.stufenecken(
+            screen, menue_grafik.SCHATTEN, fenster.move(0, 8), 10
+        )
+        menue_grafik.klotz(screen, fenster, menue_grafik.STEIN, 10)
 
-        text_zeichnen(
-            screen, "CODE EINGEBEN", self.schrift,
-            (255, 215, 0), fenster.centerx, fenster.top + 40
+        schloss = lade_textur("Schild6.png", (100, 100))
+        screen.blit(
+            schloss,
+            schloss.get_rect(midtop=(fenster.centerx, fenster.top + 28))
         )
 
-        feld = pygame.Rect(0, 0, 520, 60)
-        feld.center = fenster.center
+        menue_grafik.schreiben(
+            screen, t("CODE EINGEBEN"), self.schrift, (255, 215, 0),
+            midtop=(fenster.centerx, fenster.top + 146)
+        )
 
-        pygame.draw.rect(screen, (10, 10, 20), feld)
-        pygame.draw.rect(screen, (170, 180, 210), feld, 3)
+        # Vertieftes Eingabefeld
+        feld = pygame.Rect(0, 0, 520, 64)
+        feld.midtop = (fenster.centerx, fenster.top + 188)
+
+        menue_grafik.stufenecken(screen, (120, 135, 160), feld.move(0, 4), 5)
+        menue_grafik.stufenecken(screen, menue_grafik.SCHATTEN, feld, 5)
 
         # Blinkender Strich hinter dem Text
         strich = "_" if pygame.time.get_ticks() // 500 % 2 == 0 else " "
 
-        text_zeichnen(
+        menue_grafik.schreiben(
             screen, self.eingabe + strich, self.schrift,
-            (255, 255, 255), feld.centerx, feld.top + 20
+            center=feld.center
         )
 
-        farbe = (90, 230, 120) if self.richtig else (255, 90, 90)
+        farbe = (130, 245, 160) if self.richtig else (255, 160, 160)
 
-        text_zeichnen(
-            screen, self.meldung, self.schrift,
-            farbe, fenster.centerx, feld.bottom + 30
+        menue_grafik.schreiben(
+            screen, t(self.meldung), self.schrift, farbe,
+            midtop=(fenster.centerx, feld.bottom + 36)
         )
 
-        text_zeichnen(
-            screen, "ENTER bestätigen   ESC zurück", self.schrift,
-            (170, 180, 210), fenster.centerx, fenster.bottom - 50
+        menue_grafik.schreiben(
+            screen, t("ENTER bestätigen   ESC zurück"), self.schrift,
+            (205, 212, 232),
+            midtop=(fenster.centerx, fenster.bottom - 52)
         )

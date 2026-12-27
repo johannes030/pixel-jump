@@ -79,9 +79,9 @@ close_bild = "Schild4.png"
 einstellungen_x, einstellungen_y = 950, 300
 einstellungen_bild = "Schild5.png"
 
-# Knopf für die Code-Eingabe
-code_x, code_y = 350, 300
-code_bild = "Schild6.png"
+# Knopf für das Menü (ohne Schild8.png ein Platzhalter)
+menue_x, menue_y = 350, 300
+menue_bild = "Schild8.png"
 
 # Knopf für das Inventar
 inventar_x, inventar_y = 650, 300

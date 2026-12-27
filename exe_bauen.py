@@ -12,7 +12,9 @@ PyInstaller.__main__.run([
     "--paths", "system",
     "--add-data", "system/bilder;system/bilder",
     "--add-data", "system/schrift;system/schrift",
+    "--add-data", "system/level;system/level",
     "--hidden-import", "skin_painter",
     "--hidden-import", "skin_generator",
+    "--hidden-import", "level_editor",
     "--collect-all", "ai_edge_litert",
 ])

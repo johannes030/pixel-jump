@@ -1,0 +1,233 @@
+{
+ "name": "Dornenfeld",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 120,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 420,
+   "hoehe": 230,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 700,
+   "hoehe": 330,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 500,
+   "hoehe": 440,
+   "breite": 100
+  },
+  {
+   "typ": "stacheln",
+   "x": 350,
+   "hoehe": 440,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 280,
+   "hoehe": 540,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 470,
+   "hoehe": 640,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 1020,
+   "hoehe": 415,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 1250,
+   "hoehe": 505,
+   "breite": 170
+  },
+  {
+   "typ": "gras",
+   "x": 1040,
+   "hoehe": 590,
+   "breite": 170
+  },
+  {
+   "typ": "gras",
+   "x": 930,
+   "hoehe": 670,
+   "breite": 150
+  },
+  {
+   "typ": "stacheln",
+   "x": 1280,
+   "hoehe": 665,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 690,
+   "hoehe": 740,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 420,
+   "hoehe": 830,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 160,
+   "hoehe": 930,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 390,
+   "hoehe": 930,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 380,
+   "hoehe": 1030,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 1130,
+   "breite": 220
+  },
+  {
+   "typ": "beweglich",
+   "x": 980,
+   "hoehe": 1245,
+   "breite": 140
+  },
+  {
+   "typ": "beweglich",
+   "x": 1180,
+   "hoehe": 1355,
+   "breite": 120
+  },
+  {
+   "typ": "stacheln",
+   "x": 920,
+   "hoehe": 1350,
+   "breite": 80
+  },
+  {
+   "typ": "gras",
+   "x": 430,
+   "hoehe": 1230,
+   "breite": 100
+  },
+  {
+   "typ": "stacheln",
+   "x": 290,
+   "hoehe": 1230,
+   "breite": 90
+  },
+  {
+   "typ": "gras",
+   "x": 210,
+   "hoehe": 1325,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 430,
+   "hoehe": 1400,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 630,
+   "hoehe": 1430,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 800,
+   "hoehe": 1465,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 1100,
+   "hoehe": 1565,
+   "breite": 130
+  },
+  {
+   "typ": "stacheln",
+   "x": 930,
+   "hoehe": 1580,
+   "breite": 90
+  },
+  {
+   "typ": "gras",
+   "x": 1290,
+   "hoehe": 1660,
+   "breite": 100
+  },
+  {
+   "typ": "gras",
+   "x": 1100,
+   "hoehe": 1760,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 880,
+   "hoehe": 1860,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 660,
+   "hoehe": 1950,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 470,
+   "hoehe": 1950,
+   "breite": 80
+  },
+  {
+   "typ": "gras",
+   "x": 430,
+   "hoehe": 2050,
+   "breite": 110
+  },
+  {
+   "typ": "gras",
+   "x": 200,
+   "hoehe": 2150,
+   "breite": 120
+  },
+  {
+   "typ": "stacheln",
+   "x": 60,
+   "hoehe": 2230,
+   "breite": 90
+  },
+  {
+   "typ": "ziel",
+   "x": 410,
+   "hoehe": 2250,
+   "breite": 220
+  }
+ ]
+}
