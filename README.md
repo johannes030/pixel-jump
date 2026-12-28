@@ -34,6 +34,14 @@ diesen Ordner mit.
 
 Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 
+| Schild | Wirkung |
+|---|---|
+| Start | los geht's (Endlos-Modus oder das gewählte Level) |
+| Menü | Reiter „Spielen“, „2 Spieler“, „Online-Level“ und „Code“ |
+| Rucksack | Inventar mit deinen Figuren |
+| Zahnrad | Einstellungen |
+| X | Spiel beenden |
+
 ## Was drin ist
 
 **Endlos-Modus**
@@ -45,23 +53,33 @@ Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 
 **Level-Modus**
 - 16 Level mit verzweigten Wegen, von leicht bis extrem
-- Level-Editor: mit der Maus eigene Level bauen
+- Level-Editor: mit der Maus eigene Level bauen und wieder löschen
 - Level als Datei laden und teilen
 - Online-Level direkt im Spiel herunterladen
 
 ![Level-Auswahl](docs/level.png)
 
 **2 Spieler** (an einer Tastatur)
-- Am Seil: zusammen klettern, ohne dass das Seil reißt
-- Wettrennen: mit Items und Kopfsprung
-- Minigames: Lava-Flucht und Heiße Bombe
-- Spieler 1: `A` / `D` laufen, `W` springen, `S` am Seil hochziehen
-- Spieler 2: Pfeiltasten links / rechts, hoch, runter
+
+| Modus | Darum geht es |
+|---|---|
+| Am Seil | Zusammen klettern, ohne dass das Seil reißt |
+| Wettrennen | Wer unten rausfällt, verliert. Mit Items und Kopfsprung, Best of 3 |
+| Lava-Flucht | Zusammen vor der Lava fliehen und den anderen aus der Blase befreien |
+| Heiße Bombe | Die Bombe durch Berühren weitergeben, Best of 3 |
+
+| Wirkung | Spieler 1 | Spieler 2 |
+|---|---|---|
+| laufen | `A` / `D` | Pfeil links / rechts |
+| springen | `W` | Pfeil hoch |
+| Seil einholen | `S` | Pfeil runter |
 
 **Figuren**
-- Inventar mit verschiedenen Skins
-- Eigene Skins malen oder aus einem Foto erzeugen. Für die Foto-Funktion lädt das
-  Spiel beim ersten Mal ein Erkennungs-Modell von Google herunter.
+- Inventar mit verschiedenen Skins, die Statue im Spiel trägt immer deinen Skin
+- Eigene Skins malen oder aus einem Foto erzeugen (Plus-Feld im Inventar). Für die
+  Foto-Funktion lädt das Spiel beim ersten Mal ein Erkennungs-Modell von Google herunter.
+- Im Inventar: `B` bearbeitet einen Skin (mitgelieferte werden als Kopie gespeichert),
+  zweimal `X` löscht einen selbst gemachten
 - Geheime Codes schalten Extras frei
 
 ## Aus dem Quellcode starten
