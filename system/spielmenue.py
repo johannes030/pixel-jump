@@ -11,6 +11,7 @@ import sys
 
 import pygame
 import level_daten
+import vollbild
 import menue_grafik
 import variabel as v
 
@@ -20,13 +21,14 @@ from helfer import pfad
 from himmel import Himmel
 from orte import EXE, SYSTEM
 from sprache import t
+from zweispieler_reiter import ZweiReiter
 
 PRO_SEITE = 5
 GOLD = (255, 215, 0)
 WEISS = (255, 255, 255)
 BLASS = (165, 170, 185)
 # Schwierigkeit der eingebauten Level: (bis zu welcher Nummer, Stufe)
-STUFEN = ((3, "Leicht"), (7, "Mittel"), (10, "Schwer"))
+STUFEN = ((3, "Leicht"), (7, "Mittel"), (10, "Schwer"), (16, "Extrem"))
 
 
 # Datei-Fenster von Windows; "" bei Abbruch
@@ -135,6 +137,9 @@ class SpielenReiter:
             )
 
     def laden(self):
+
+        # Sonst läge das Datei-Fenster hinter dem Spiel
+        vollbild.setze(False)
 
         try:
             quelle = datei_waehlen()
@@ -257,7 +262,8 @@ class SpielenReiter:
             screen, titel, menue.klein, mitte, 174, GOLD
         )
 
-        x = mitte - (PRO_SEITE * 262 - 12) // 2
+        # Die letzte, nicht volle Seite steht mittig
+        x = mitte - (len(sichtbar) * 262 - 12) // 2
 
         for i, (datei, level) in enumerate(sichtbar):
 
@@ -399,7 +405,8 @@ class SpielMenue:
         self.spielen = SpielenReiter(self)
         self.code = CodeReiter(self)
         self.online = OnlineReiter(self)
-        self.reiter = [self.spielen, self.online, self.code]
+        self.zwei = ZweiReiter(self)
+        self.reiter = [self.spielen, self.zwei, self.online, self.code]
         self.nummer = 0
         self.offen = False
         self.meldung = ""

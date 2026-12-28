@@ -36,8 +36,8 @@ class LevelPlattformen:
                 daten["typ"],
                 checkpoint=daten["typ"] == "ziel"
             )
-            # Gleiche Richtung: jeder Versuch läuft gleich ab
-            p.richtung = 1
+            # Feste Richtung: jeder Versuch läuft gleich ab
+            p.richtung = daten.get("richtung", 1)
             self.plattformen.append(p)
 
             if daten["typ"] == "start":

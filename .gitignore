@@ -21,3 +21,6 @@ build/
 dist/
 *.spec
 
+
+# Claude-Helfer (Alarm), nur für mich
+.claude/

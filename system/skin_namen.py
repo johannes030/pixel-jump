@@ -57,6 +57,36 @@ def pruefe(name, aktuell=None):
     return datei, ""
 
 
+# Name für die Kopie eines Skins: "Spieler_Max.png" -> "Max 2"
+def freier_name(datei):
+    grund = datei[len("Spieler"):-len(".png")].lstrip("_")
+
+    if not grund or grund.isdigit():
+        grund = "Springer"
+
+    nummer = 2
+
+    while True:
+        anhang = " %d" % nummer
+        name = grund[:MAX_LAENGE - len(anhang)] + anhang
+
+        if pruefe(name)[0]:
+            return name
+
+        nummer += 1
+
+
+# Gelöschten Skin aus der Liste nehmen
+def vergiss(datei):
+    liste = [d for d in eigene_skins() if d != datei]
+
+    try:
+        with open(LISTE_DATEI, "w", encoding="utf-8") as f:
+            json.dump(liste, f, ensure_ascii=False, indent=2)
+    except OSError as fehler:
+        print("Skin-Liste nicht gespeichert:", fehler)
+
+
 def merke(datei):
     liste = eigene_skins()
 

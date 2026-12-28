@@ -10,6 +10,7 @@ import textwrap
 
 import pygame
 import privat
+import skin_namen
 import variabel as v
 
 from helfer import lade_bild, pfad, text_zeichnen
@@ -71,6 +72,8 @@ class Inventar:
         # Läuft gerade Maler oder Generator?
         self.prozess = None
         self.meldung = ""
+        # Skin, bei dem auf das zweite X gewartet wird
+        self.loesch_frage = None
 
     def oeffnen(self, freigeschaltet):
 
@@ -81,10 +84,50 @@ class Inventar:
         self.offen = True
         self.neu_wahl = None
         self.meldung = ""
+        self.loesch_frage = None
 
-    def starte_werkzeug(self):
+    # Nur selbst gemachte Skins (spielerdaten/skins) kann man löschen.
+    # True, wenn dabei der getragene Skin verschwunden ist
+    def loeschen(self):
 
-        datei = WERKZEUGE[self.neu_wahl][2]
+        datei = self.skins[self.wahl]
+        ziel = os.path.join(SKINS, datei)
+
+        if not os.path.exists(ziel):
+            self.loesch_frage = None
+            self.meldung = "Diesen Skin kann man nicht löschen."
+            return False
+
+        if self.loesch_frage != datei:
+            self.loesch_frage = datei
+            self.meldung = "Nochmal X: wirklich löschen?"
+            return False
+
+        try:
+            os.remove(ziel)
+        except OSError:
+            self.meldung = "Löschen ging nicht."
+            return False
+
+        skin_namen.vergiss(datei)
+        getragen = datei == v.skin
+
+        if getragen:
+            v.skin = "Spieler1.png"
+
+        wahl = self.wahl
+        self.skins.remove(datei)
+        self.bilder = {name: lade_bild(name) for name in self.skins}
+        self.wahl = min(wahl, len(self.skins) - 1)
+        self.loesch_frage = None
+        self.meldung = "Skin gelöscht."
+
+        return getragen
+
+    # "skin" bekommt der Maler mit, wenn man einen vorhandenen bearbeitet
+    def starte_werkzeug(self, datei=None, skin=None):
+
+        datei = datei or WERKZEUGE[self.neu_wahl][2]
         umgebung = None
 
         # Die .exe startet sich selbst noch einmal als Werkzeug
@@ -93,6 +136,9 @@ class Inventar:
             umgebung = dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1")
         else:
             befehl = [sys.executable, os.path.join(SYSTEM, datei)]
+
+        if skin:
+            befehl.append(skin)
 
         try:
             self.prozess = subprocess.Popen(befehl, env=umgebung)
@@ -147,6 +193,14 @@ class Inventar:
 
             return False
 
+        if taste in (pygame.K_x, pygame.K_DELETE):
+            return self.wahl < len(self.skins) and self.loeschen()
+
+        # Jede andere Taste bricht das Löschen ab
+        if self.loesch_frage:
+            self.loesch_frage = None
+            self.meldung = ""
+
         # Ein Feld mehr als Skins: das Plus
         felder = len(self.skins) + 1
 
@@ -158,6 +212,10 @@ class Inventar:
 
         elif rechts:
             self.wahl = (self.wahl + 1) % felder
+
+        elif taste == pygame.K_b and self.wahl < len(self.skins):
+            self.meldung = ""
+            self.starte_werkzeug("skin_painter.py", self.skins[self.wahl])
 
         elif enter and self.wahl == len(self.skins):
             self.neu_wahl = 0
@@ -205,7 +263,7 @@ class Inventar:
             )
 
         text_zeichnen(
-            screen, "A/D wählen   ENTER anziehen   ESC zurück",
+            screen, "A/D wählen  ENTER anziehen  B bearbeiten  X löschen  ESC zurück",
             self.schrift, (170, 180, 210), v.breite // 2, 762
         )
 

@@ -17,6 +17,7 @@ PUNKTE = [
     ("musik_lautstaerke", "Musik", 0, 100, 10),
     ("effekt_lautstaerke", "Effekte", 0, 100, 10),
     ("ton_an", "Ton", False, True, None),
+    ("vollbild", "Vollbild", False, True, None),
     ("mode", "Design", None, None, None),
     ("tasten_laufen", "Laufen", None, None, None),
     ("taste_springen", "Springen", None, None, None),
@@ -99,7 +100,7 @@ class Einstellungen:
             neu = (werte.index(getattr(v, name)) + richtung) % len(werte)
             setattr(v, name, werte[neu])
 
-        elif name == "ton_an":
+        elif name in ("ton_an", "vollbild"):
             setattr(v, name, not getattr(v, name))
 
         else:
@@ -147,7 +148,7 @@ class Einstellungen:
 
         wert = getattr(v, name)
 
-        if name == "ton_an":
+        if name in ("ton_an", "vollbild"):
             return t("An" if wert else "Aus")
 
         if name == "mode":

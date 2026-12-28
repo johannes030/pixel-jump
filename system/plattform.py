@@ -55,6 +55,55 @@ def lade_textur(datei, groesse, ausschnitt=None):
     return BILDER[schluessel]
 
 
+# Fertige Statuen, je Skin nur einmal gebaut
+_statuen = {}
+
+
+def statuen_vergessen():
+    _statuen.clear()
+
+
+# Die Statue am Meilenstein ist die gerade getragene Figur aus Stein
+def lade_statue():
+
+    if v.skin not in _statuen:
+
+        try:
+            _statuen[v.skin] = baue_statue(v.skin)
+        except (pygame.error, OSError, ValueError):
+            # Kaputtes Skin-Bild: die alte Statue nehmen
+            return lade_textur(v.bild_statue, (55, 75))
+
+    return _statuen[v.skin]
+
+
+def baue_statue(datei):
+
+    bild = pygame.image.load(finde(datei)).convert_alpha()
+    figur = bild.subsurface(bild.get_bounding_rect(min_alpha=20)).copy()
+
+    hoehe = 64
+    breite = min(55, max(1, figur.get_width() * hoehe // figur.get_height()))
+    figur = pygame.transform.scale(figur, (breite, hoehe))
+
+    # Aus jeder Farbe wird ein Grauton
+    for x in range(breite):
+        for y in range(hoehe):
+            r, g, b, a = figur.get_at((x, y))
+            grau = 75 + (r * 30 + g * 59 + b * 11) * 60 // 10000
+            figur.set_at((x, y), (grau, grau, min(255, grau + 8), a))
+
+    statue = pygame.Surface((55, 75), pygame.SRCALPHA)
+    statue.blit(figur, figur.get_rect(midbottom=(27, 66)))
+
+    # Sockel
+    pygame.draw.rect(statue, (60, 62, 72), (6, 65, 43, 10))
+    pygame.draw.rect(statue, (135, 138, 150), (8, 67, 39, 6))
+    pygame.draw.rect(statue, (185, 188, 198), (8, 67, 39, 2))
+
+    return statue
+
+
 # Eigene Textur, falls Plattform_Eis.png da ist, sonst Platzhalter
 def lade_eis(groesse):
 
@@ -204,10 +253,7 @@ class Plattform:
 
         if meilenstein:
 
-            self.deko = lade_textur(
-                v.bild_statue,
-                (55, 75)
-            )
+            self.deko = lade_statue()
 
             self.fahne = lade_textur(
                 v.bild_fahne,

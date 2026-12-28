@@ -7,7 +7,9 @@ import random
 import pygame
 import variabel as v
 import helfer
+import plattform
 import spielerdaten
+import vollbild
 
 from anzeige import Anzeige
 from ballon import Ballon
@@ -21,6 +23,7 @@ from sprache import t
 from schild import Schild
 from spielmenue import SpielMenue
 from wetter import Wetter
+from zweispieler import ZweiSpiel
 
 # Kleiner Puffer, damit Töne ohne Verzögerung kommen
 pygame.mixer.pre_init(22050, -16, 1, 512)
@@ -30,7 +33,7 @@ pygame.init()
 
 # Fenster in der Größe aus variabel.py öffnen
 screen = pygame.display.set_mode(
-    (v.breite, v.hoehe)
+    (v.breite, v.hoehe), pygame.SCALED
 )
 
 pygame.display.set_caption("Pixel Jump")
@@ -133,8 +136,27 @@ while v.laeuft:
             pygame.KEYDOWN, key=pygame.K_e, mod=0, unicode="e"
         ))
 
+    # Während Maler oder Editor offen sind, zurück ins Fenster,
+    # sonst lägen sie hinter dem Spiel
+    vollbild.setze(
+        v.vollbild
+        and inventar.prozess is None
+        and menue.reiter[0].prozess is None
+    )
+
     # Einmalige Ereignisse: Fenster schließen und Tastendrücke
     for event in pygame.event.get():
+
+        # M: Vollbild, außer beim Tippen eines Codes
+        if (
+            event.type == pygame.KEYDOWN and event.key == pygame.K_m
+            and not (
+                menue.offen and menue.reiter[menue.nummer] is menue.code
+            )
+        ):
+            v.vollbild = not v.vollbild
+            einstellungen.speichern()
+            continue
 
         if event.type == pygame.QUIT:
             v.laeuft = False
@@ -189,7 +211,7 @@ while v.laeuft:
 
             continue
 
-        # Im Level: E neu, ESC zurück ins Hauptmenü, M Ton
+        # Im Level: E neu, ESC zurück ins Hauptmenü, T Ton
         if level_lauf is not None and event.type != pygame.QUIT:
 
             if event.type != pygame.KEYDOWN:
@@ -198,7 +220,7 @@ while v.laeuft:
             if event.key == pygame.K_e:
                 level_lauf.neustart()
 
-            if event.key == pygame.K_m:
+            if event.key == pygame.K_t:
                 v.ton_an = not v.ton_an
                 einstellungen.anwenden()
                 einstellungen.speichern()
@@ -239,7 +261,7 @@ while v.laeuft:
                 einstellungen.offen = False
 
             # Ton an und aus
-            if event.key == pygame.K_m:
+            if event.key == pygame.K_t:
                 v.ton_an = not v.ton_an
                 einstellungen.anwenden()
                 einstellungen.speichern()
@@ -247,6 +269,13 @@ while v.laeuft:
             # Tasten im Einstellungsmenü
             if einstellungen.offen:
                 einstellungen.taste(event.key)
+
+    # Im Reiter "2 Spieler" wurde gestartet. Die Partie läuft wie ein
+    # Level (E, ESC, T), ändert also auch keinen Rekord
+    if menue.zwei.start is not None:
+        level_lauf = ZweiSpiel(menue.zwei.start, menue.zwei.skins(), effekte)
+        menue.zwei.start = None
+        menue.offen = False
 
     # Gehaltene Tasten (Laufen und Springen)
     tasten = pygame.key.get_pressed()
@@ -278,6 +307,8 @@ while v.laeuft:
 
         # Maler oder Generator zugemacht: Skin neu laden
         if inventar.aktualisieren(bestwert["skins"]):
+            # Die Statue soll den geänderten Skin zeigen
+            plattform.statuen_vergessen()
             spieler.setze_skin(v.skin)
 
         inventar.zeichnen(screen)

@@ -1,9 +1,9 @@
 # Pixel Jump
 
-Ein vertikaler Plattformer im Pixel-Stil: Spring so hoch du kannst, spiele 10 Level
+Ein vertikaler Plattformer im Pixel-Stil: Spring so hoch du kannst, spiele 16 Level
 oder baue deine eigenen. Geschrieben in Python mit pygame.
 
-*A pixel-art vertical platformer with an endless mode, 10 levels and a level editor.
+*A pixel-art vertical platformer with an endless mode, 16 levels and a level editor.
 The game is in English by default; German can be selected in the settings.*
 
 ![Startbildschirm](docs/start.png)
@@ -28,7 +28,8 @@ diesen Ordner mit.
 | `A` / `D` | laufen (in den Einstellungen auf Pfeiltasten änderbar) |
 | `Leertaste` | springen (auch auf `W` oder Pfeil hoch änderbar) |
 | `E` | neu starten |
-| `M` | Ton an / aus |
+| `T` | Ton an / aus |
+| `M` | Vollbild an / aus (auch in den Einstellungen) |
 | `ESC` | im Level zurück ins Hauptmenü |
 
 Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
@@ -43,12 +44,19 @@ Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 - Der Himmel wird mit der Höhe dunkler
 
 **Level-Modus**
-- 10 Level mit verzweigten Wegen, von leicht bis schwer
+- 16 Level mit verzweigten Wegen, von leicht bis extrem
 - Level-Editor: mit der Maus eigene Level bauen
 - Level als Datei laden und teilen
 - Online-Level direkt im Spiel herunterladen
 
 ![Level-Auswahl](docs/level.png)
+
+**2 Spieler** (an einer Tastatur)
+- Am Seil: zusammen klettern, ohne dass das Seil reißt
+- Wettrennen: mit Items und Kopfsprung
+- Minigames: Lava-Flucht und Heiße Bombe
+- Spieler 1: `A` / `D` laufen, `W` springen, `S` am Seil hochziehen
+- Spieler 2: Pfeiltasten links / rechts, hoch, runter
 
 **Figuren**
 - Inventar mit verschiedenen Skins

@@ -4,12 +4,13 @@
 import colorsys
 import json
 import os
+import sys
 
 import pygame
 
 import skin_namen
 import sprache
-from orte import BILDER, DATEN, SCHRIFT, SKINS
+from orte import BILDER, DATEN, SCHRIFT, SKINS, finde
 from sprache import t
 
 VORLAGE_DATEI = os.path.join(BILDER, "Spieler1.png")
@@ -87,18 +88,38 @@ def baue_palette():
 
 
 # Ein Bild auf das Kunstraster lesen (Mitte jedes Kästchens)
-def lese_raster(bild):
+def lese_raster(bild, raster=RASTER):
     breite, hoehe = bild.get_size()
     pixel = {}
-    for y in range(RASTER):
-        for x in range(RASTER):
+    for y in range(raster):
+        for x in range(raster):
             farbe = bild.get_at((
-                int((x + 0.5) * breite / RASTER),
-                int((y + 0.5) * hoehe / RASTER)
+                int((x + 0.5) * breite / raster),
+                int((y + 0.5) * hoehe / raster)
             ))
             if farbe.a >= 128:
                 pixel[(x, y)] = (farbe.r, farbe.g, farbe.b)
     return pixel
+
+
+# Reicht das normale Raster, oder ist das Bild feiner gezeichnet?
+def passendes_raster(bild):
+    breite, hoehe = bild.get_size()
+    klein = pygame.Surface((RASTER, RASTER), pygame.SRCALPHA)
+    for ort, farbe in lese_raster(bild).items():
+        klein.set_at(ort, farbe)
+    nach = pygame.transform.scale(klein, (breite, hoehe))
+    falsch = gesamt = 0
+    for y in range(2, hoehe, 5):
+        for x in range(2, breite, 5):
+            a, b = bild.get_at((x, y)), nach.get_at((x, y))
+            if a.a < 128 and b.a < 128:
+                continue
+            gesamt += 1
+            falsch += (a.a < 128) != (b.a < 128) or sum(
+                abs(a[i] - b[i]) for i in range(3)
+            ) > 45
+    return RASTER if falsch <= gesamt * 0.03 else 2 * RASTER
 
 
 def grenzen(pixel):
@@ -144,8 +165,16 @@ class Maler:
 
         vorlage = pygame.image.load(VORLAGE_DATEI).convert_alpha()
         self.groesse = vorlage.get_size()
+        self.vorlage = vorlage
+        self.raster = RASTER
+        # Bei einem geöffneten Skin: das Bild selbst und was davon im
+        # Raster steht. Gespeichert wird nur, was man daran ändert.
+        self.basis = None
+        self.basis_pixel = {}
+        self.basis_gross = None
         self.silhouette = set(lese_raster(vorlage))
         self.figur = grenzen(self.silhouette)
+        self.leinwand = pygame.Rect(0, 0, RASTER, RASTER)
 
         # Malbereich: Figur plus 20 % nach links, rechts und oben.
         # Nach unten nicht, sonst stünde die Figur im Spiel zu hoch.
@@ -156,7 +185,8 @@ class Maler:
             self.figur.y - rand_y,
             self.figur.width + 2 * rand_x,
             self.figur.height + rand_y
-        ).clip(pygame.Rect(0, 0, RASTER, RASTER))
+        ).clip(self.leinwand)
+        self.grundbereich = self.bereich.copy()
 
         self.schrift = self.lade_schrift(10)
         self.klein = self.lade_schrift(8)
@@ -250,7 +280,7 @@ class Maler:
         self.screen.blit(bild, rect)
 
     def zelle_groesse(self):
-        return ZOOM_STUFEN[self.zoom]
+        return ZOOM_STUFEN[self.zoom] * RASTER // self.raster
 
     # Ansicht so schieben, dass der Malbereich in der Mitte ist
     def mitte_ansicht(self):
@@ -263,7 +293,7 @@ class Maler:
 
     # Man kann die Leinwand nicht aus dem Fenster schieben
     def begrenze_ansicht(self):
-        gesamt = RASTER * self.zelle_groesse()
+        gesamt = self.raster * self.zelle_groesse()
         for i, sicht in enumerate(LEINWAND.size):
             if gesamt <= sicht:
                 self.ecke[i] = (sicht - gesamt) // 2
@@ -416,10 +446,32 @@ class Maler:
 
     # Das fertige Bild in der Größe von Spieler1.png
     def skin_bild(self):
+        if self.basis is not None:
+            return self.mit_aenderungen()
+
         klein = pygame.Surface((RASTER, RASTER), pygame.SRCALPHA)
         for ort, farbe in self.pixel.items():
             klein.set_at(ort, farbe)
         return pygame.transform.scale(klein, self.groesse)
+
+    def geaendert(self):
+        return [
+            ort for ort in set(self.pixel) | set(self.basis_pixel)
+            if self.pixel.get(ort) != self.basis_pixel.get(ort)
+        ]
+
+    def mit_aenderungen(self):
+        bild = self.basis.copy()
+        breite, hoehe = bild.get_size()
+        for x, y in self.geaendert():
+            links, oben = x * breite // self.raster, y * hoehe // self.raster
+            kasten = (
+                links, oben,
+                (x + 1) * breite // self.raster - links,
+                (y + 1) * hoehe // self.raster - oben
+            )
+            bild.fill(self.pixel.get((x, y), (0, 0, 0, 0)), kasten)
+        return bild
 
     def speichern(self):
         self.beende_strich()
@@ -435,7 +487,8 @@ class Maler:
         self.frage = None
         self.eingabe = None
 
-        neu = ausrichten(self.pixel, self.figur)
+        # Ein geöffneter Skin steht schon richtig
+        neu = self.pixel if self.basis else ausrichten(self.pixel, self.figur)
         if neu != self.pixel:
             self.zurueck.append(self.pixel)
             self.vor = []
@@ -470,17 +523,53 @@ class Maler:
             self.meldung = "Noch keine eigenen Skins gespeichert."
 
     def oeffne(self, datei, bild):
-        alt = lese_raster(bild)
-        # Mit "Zurück" kommt das alte Bild wieder
-        self.zurueck.append(self.pixel)
+        self.basis = bild.copy()
+        self.basis_gross = None
+        self.raster = passendes_raster(bild)
+        self.pixel = lese_raster(bild, self.raster)
+        self.basis_pixel = dict(self.pixel)
+        self.zurueck = []
         self.vor = []
-        self.pixel = {
-            p: f for p, f in alt.items() if self.bereich.collidepoint(p)
-        }
+
+        f = self.raster // RASTER
+        self.silhouette = set(lese_raster(self.vorlage, self.raster))
+        self.figur = grenzen(self.silhouette)
+        self.leinwand = pygame.Rect(0, 0, self.raster, self.raster)
+
+        # Ragt der Skin weiter hinaus (lange Haare, Mütze), wächst der
+        # Malbereich mit, damit man alles bearbeiten kann
+        g = self.grundbereich
+        self.bereich = pygame.Rect(g.x * f, g.y * f, g.w * f, g.h * f)
+
+        if self.pixel:
+            self.bereich.union_ip(grenzen(self.pixel))
+
+        self.mitte_ansicht()
         self.datei = datei
         self.texte["skin"] = skin_namen.name_von(datei)
         self.ungespeichert = False
         self.meldung = t("{} geöffnet.").format(datei)
+
+    # Aus dem Inventar: eigene Skins werden geändert, alle anderen als
+    # Kopie geöffnet, damit das Original bleibt
+    def bearbeite(self, datei):
+
+        try:
+            bild = pygame.image.load(finde(datei)).convert_alpha()
+        except (OSError, pygame.error):
+            self.meldung = "Diese Datei ist kaputt."
+            return
+
+        self.oeffne(datei, bild)
+        self.zurueck = []
+
+        if datei in skin_namen.eigene_skins():
+            return
+
+        self.datei = None
+        self.texte["skin"] = skin_namen.freier_name(datei)
+        self.ungespeichert = True
+        self.meldung = "Kopie: Original bleibt. Speichern!"
 
     def beenden(self):
         self.beende_strich()
@@ -694,32 +783,52 @@ class Maler:
     # ZEICHNEN
     # ======================================
 
+    # Farbe eines leeren Kästchens
+    def hintergrund(self, x, y):
+        schach = (x + y) % 2
+        if not self.bereich.collidepoint((x, y)):
+            return (58, 58, 70) if schach else (64, 64, 76)
+        if (x, y) in self.silhouette:
+            # Helle Vorlage von Spieler1
+            return (170, 200, 245) if schach else (182, 210, 250)
+        return (226, 226, 230) if schach else (240, 240, 244)
+
     def zeichne_leinwand(self):
 
         self.screen.set_clip(LEINWAND)
         self.screen.fill((20, 22, 36), LEINWAND)
 
-        for y in range(RASTER):
-            for x in range(RASTER):
+        geaendert = set(self.geaendert()) if self.basis else set()
+
+        for y in range(self.raster):
+            for x in range(self.raster):
                 rect = self.zelle_rect(x, y)
                 if not rect.colliderect(LEINWAND):
                     continue
-                schach = (x + y) % 2
-                if (x, y) in self.pixel:
+                if self.basis is None and (x, y) in self.pixel:
                     farbe = self.pixel[(x, y)]
-                elif not self.bereich.collidepoint((x, y)):
-                    farbe = (58, 58, 70) if schach else (64, 64, 76)
-                elif (x, y) in self.silhouette:
-                    # Helle Vorlage von Spieler1
-                    farbe = (170, 200, 245) if schach else (182, 210, 250)
                 else:
-                    farbe = (226, 226, 230) if schach else (240, 240, 244)
+                    farbe = self.hintergrund(x, y)
                 self.screen.fill(farbe, rect)
+
+        if self.basis is not None:
+            seite = self.raster * self.zelle_groesse()
+            if not self.basis_gross or self.basis_gross.get_width() != seite:
+                self.basis_gross = pygame.transform.scale(
+                    self.basis, (seite, seite)
+                )
+            self.screen.blit(self.basis_gross, self.zelle_rect(0, 0).topleft)
+
+            for ort in geaendert:
+                self.screen.fill(
+                    self.pixel.get(ort) or self.hintergrund(*ort),
+                    self.zelle_rect(*ort)
+                )
 
         # Pixel-Raster
         links, oben = self.zelle_rect(0, 0).topleft
-        rechts, unten = self.zelle_rect(RASTER, RASTER).topleft
-        for i in range(RASTER + 1):
+        rechts, unten = self.zelle_rect(self.raster, self.raster).topleft
+        for i in range(self.raster + 1):
             x, y = self.zelle_rect(i, i).topleft
             pygame.draw.line(self.screen, (128, 128, 144), (x, oben), (x, unten))
             pygame.draw.line(self.screen, (128, 128, 144), (links, y), (rechts, y))
@@ -896,4 +1005,9 @@ class Maler:
 
 
 if __name__ == "__main__":
-    Maler().starten()
+    maler = Maler()
+
+    if len(sys.argv) > 1:
+        maler.bearbeite(os.path.basename(sys.argv[1]))
+
+    maler.starten()

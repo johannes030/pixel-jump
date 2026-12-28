@@ -1,0 +1,617 @@
+{
+ "name": "Domino",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 40,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 230,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 230,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 230,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 230,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 230,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 290,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 910,
+   "hoehe": 290,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 1060,
+   "hoehe": 290,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 230,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 340,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 1120,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 610,
+   "hoehe": 450,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 410,
+   "hoehe": 450,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 510,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 510,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 510,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 450,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 560,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 670,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 670,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 670,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 670,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 670,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 730,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 910,
+   "hoehe": 730,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 1060,
+   "hoehe": 730,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 670,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 780,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 1120,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 610,
+   "hoehe": 890,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 410,
+   "hoehe": 890,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 950,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 950,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 950,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 890,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 1000,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 1110,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 1110,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 1110,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 1110,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 1110,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 1170,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 910,
+   "hoehe": 1170,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 1060,
+   "hoehe": 1170,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 1110,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 1220,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 1120,
+   "hoehe": 1330,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 1330,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 1330,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 610,
+   "hoehe": 1330,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 410,
+   "hoehe": 1330,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 1390,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 1390,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 1390,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 1330,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 1440,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 1550,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 1550,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 1550,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 1550,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 1550,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 1610,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 910,
+   "hoehe": 1610,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 1060,
+   "hoehe": 1610,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 1550,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 1660,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 1120,
+   "hoehe": 1770,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 1770,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 1770,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 610,
+   "hoehe": 1770,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 410,
+   "hoehe": 1770,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 1830,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 1830,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 1830,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 1770,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 1880,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 1990,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 1990,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 1990,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 1990,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 1990,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 2050,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 910,
+   "hoehe": 2050,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 1060,
+   "hoehe": 2050,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 1990,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 2100,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 1120,
+   "hoehe": 2210,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 2210,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 800,
+   "hoehe": 2210,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 610,
+   "hoehe": 2210,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 410,
+   "hoehe": 2210,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 2270,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 510,
+   "hoehe": 2270,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 2270,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 2210,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 2320,
+   "breite": 110
+  },
+  {
+   "typ": "ziel",
+   "x": 280,
+   "hoehe": 2430,
+   "breite": 200
+  }
+ ]
+}

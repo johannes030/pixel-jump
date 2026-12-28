@@ -4,6 +4,7 @@
 #
 # Ein Level: {"name": "...", "plattformen": [{"typ", "x", "hoehe", "breite"}]}
 # "x" ist der linke Rand, "hoehe" die Oberkante in Pixeln über dem Boden.
+# Optional "richtung": -1 lässt eine bewegliche zuerst nach links fahren.
 
 import json
 import os
@@ -25,17 +26,23 @@ MAX_NAME = 20
 RAND = 20
 
 
-# Eine Plattform mit erlaubten Werten
-def plattform(typ, x, hoehe, breite):
+# Eine Plattform mit erlaubten Werten. "richtung" -1: eine bewegliche
+# fährt zuerst nach links statt nach rechts
+def plattform(typ, x, hoehe, breite, richtung=1):
 
     breite = max(MIN_BREITE, min(MAX_BREITE, int(breite)))
 
-    return {
+    daten = {
         "typ": typ,
         "x": max(RAND, min(v.breite - breite - RAND, int(x))),
         "hoehe": max(0, min(MAX_HOEHE, int(hoehe))),
         "breite": breite
     }
+
+    if richtung == -1:
+        daten["richtung"] = -1
+
+    return daten
 
 
 # Gibt das Level zurück, oder None, wenn die Datei nicht taugt
@@ -61,7 +68,10 @@ def laden(datei):
                 return None
 
             platten.append(
-                plattform(p["typ"], p["x"], p["hoehe"], p["breite"])
+                plattform(
+                    p["typ"], p["x"], p["hoehe"], p["breite"],
+                    p.get("richtung", 1)
+                )
             )
 
         # Nur druckbare Zeichen: andere kann die Schrift nicht zeichnen

@@ -1,0 +1,295 @@
+{
+ "name": "Fahrstuhl",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 650,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 240,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 240,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 355,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 355,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 470,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 470,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 585,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 585,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 700,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 700,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 815,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 930,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 930,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 1045,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 1045,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 1160,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 1160,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 1275,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 1275,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 1390,
+   "breite": 130,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 1390,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1505,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 1620,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 1620,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 1735,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 1735,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 1850,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 1850,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 1965,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 1965,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 2080,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 2080,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 2195,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 2310,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 2310,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 2425,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 2425,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 2540,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 2540,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 200,
+   "hoehe": 2655,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 1170,
+   "hoehe": 2655,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 2770,
+   "breite": 110,
+   "richtung": -1
+  },
+  {
+   "typ": "beweglich",
+   "x": 930,
+   "hoehe": 2770,
+   "breite": 110
+  },
+  {
+   "typ": "ziel",
+   "x": 650,
+   "hoehe": 2885,
+   "breite": 200
+  }
+ ]
+}

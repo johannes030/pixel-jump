@@ -3,6 +3,7 @@
 # Alles ist nur Schmuck: nichts davon kann man berühren.
 
 import math
+import os
 import random
 
 import pygame
@@ -52,6 +53,18 @@ class Himmel:
         streifen = pygame.transform.scale(streifen, (464, 96))
         # Jedes zweite Stück gespiegelt, so sieht man keine Kante
         self.gras = (streifen, pygame.transform.flip(streifen, True, False))
+
+        self.wolken = []
+
+        if os.path.exists(pfad(v.wolke_bild)):
+            wolke = pygame.image.load(pfad(v.wolke_bild)).convert_alpha()
+
+            for x, y, breite, tempo in v.wolken:
+                hoehe = wolke.get_height() * breite // wolke.get_width()
+                self.wolken.append((
+                    pygame.transform.smoothscale(wolke, (breite, hoehe)),
+                    x, y, tempo
+                ))
 
         # Sterne liegen fest: (x, y, Größe, Takt)
         self.sterne = [
@@ -154,6 +167,7 @@ class Himmel:
 
         self.zeichne_sterne(screen, farbe)
         self.zeichne_mond(screen, farbe)
+        self.zeichne_wolken(screen)
 
         for flugzeug in self.flugzeuge:
             self.zeichne_flugzeug(screen, flugzeug, farbe)
@@ -166,6 +180,27 @@ class Himmel:
 
         for schmetterling in self.schmetterlinge:
             self.zeichne_schmetterling(screen, schmetterling)
+
+    # Wolken ziehen zur Seite, sinken beim Klettern langsam mit und
+    # verschwinden, wenn die Sterne kommen
+    def zeichne_wolken(self, screen):
+
+        rest = 1 - max(0.0, min(1.0, (
+            (self.meter - v.sterne_ab) / (v.sterne_voll - v.sterne_ab)
+        )))
+        staerke = int((70 if v.mode == "dark" else 210) * rest)
+
+        if staerke <= 0:
+            return
+
+        for bild, x, y, tempo in self.wolken:
+            breite, hoehe = bild.get_size()
+            links = (x + self.zeit * tempo) % (v.breite + breite) - breite
+            oben = (
+                (y + hoehe + self.kamera * 0.15) % (v.hoehe + hoehe) - hoehe
+            )
+            bild.set_alpha(staerke)
+            screen.blit(bild, (links, oben))
 
     def zeichne_sterne(self, screen, himmel):
 

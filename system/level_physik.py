@@ -64,12 +64,15 @@ def nachbarn(platten, start):
     )
     gefunden = set()
 
-    # Laufen zwei bewegliche Plattformen, bleibt ihr Abstand gleich
-    # (gleiches Tempo): dann zählt nur die Lage, wie sie gebaut ist
+    # Laufen zwei bewegliche Plattformen in dieselbe Richtung, bleibt ihr
+    # Abstand gleich: dann zählt nur die Lage, wie sie gebaut ist
     def flaeche(p):
         return stand(
             p,
-            not (quelle["typ"] == "beweglich" and p["typ"] == "beweglich")
+            not (
+                quelle["typ"] == "beweglich" and p["typ"] == "beweglich"
+                and quelle.get("richtung", 1) == p.get("richtung", 1)
+            )
         )
 
     # Auf einer fallenden Plattform kann man nicht warten: eine

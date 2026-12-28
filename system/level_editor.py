@@ -439,6 +439,9 @@ class Editor:
                 p["typ"], e.pos[0] - dx, e.pos[1] - dy, p["breite"]
             )
 
+            if "richtung" in p:
+                neu["richtung"] = p["richtung"]
+
             if neu != p and not self.ueberlappt(neu, ohne=i):
                 self.platten[i] = neu
 

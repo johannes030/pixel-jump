@@ -59,6 +59,13 @@ himmel_nacht = [
 ]
 
 schmetterlinge_anzahl = 7
+# Wolken (ohne die Datei gibt es keine): (x, y, Breite, Tempo je Bild)
+# y liegt so, dass im Menü keine hinter dem weißen Text zieht
+wolke_bild = "Wolke.png"
+wolken = [
+    (80, 25, 190, 0.35), (620, 55, 130, 0.2), (1150, 15, 230, 0.28),
+    (350, 490, 150, 0.22), (980, 520, 120, 0.3)
+]
 # (von, bis) in Metern: nur dort starten neue
 voegel_hoehe = (8, 70)
 flugzeug_hoehe = (50, 125)
@@ -83,6 +90,19 @@ einstellungen_bild = "Schild5.png"
 menue_x, menue_y = 350, 300
 menue_bild = "Schild8.png"
 
+# Lava im Minigame; ohne die Datei wird sie gemalt
+lava_bild = "Lava.png"
+# Bombe im Minigame; ohne die Datei wird sie gemalt
+bombe_bild = "Bombe.png"
+# Seifenblase in der Lava-Flucht; ohne die Datei wird sie gemalt
+blase_bild = "Blase.png"
+# Items im Wettrennen; fehlt eine Datei, wird das Item gemalt
+item_bilder = {
+    "frost": "Item_Eis.png",
+    "tausch": "Item_Verdreht.png",
+    "sprung": "Item_Sprung.png"
+}
+
 # Knopf für das Inventar
 inventar_x, inventar_y = 650, 300
 inventar_bild = "Schild7.png"
@@ -91,6 +111,9 @@ inventar_bild = "Schild7.png"
 musik_lautstaerke = 60
 effekt_lautstaerke = 100
 ton_an = True
+
+# Ganzer Bildschirm (Einstellungen oder Taste M)
+vollbild = False
 
 # ===== Texte und Schrift =====
 
