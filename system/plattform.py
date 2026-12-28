@@ -71,8 +71,8 @@ def lade_statue():
         try:
             _statuen[v.skin] = baue_statue(v.skin)
         except (pygame.error, OSError, ValueError):
-            # Kaputtes Skin-Bild: die alte Statue nehmen
-            return lade_textur(v.bild_statue, (55, 75))
+            # Kaputtes Skin-Bild: die Standardfigur als Statue
+            return baue_statue("Spieler1.png")
 
     return _statuen[v.skin]
 

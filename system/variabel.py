@@ -315,4 +315,3 @@ textur_fallend = "Plattform_Fallend.png"
 textur_beweglich = "Plattform_Beweglich.png"
 
 bild_fahne = "Fahne.png"
-bild_statue = "Statue.png"
