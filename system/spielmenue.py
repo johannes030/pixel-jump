@@ -31,7 +31,8 @@ PRO_SEITE = 5
 GOLD = (255, 215, 0)
 WEISS = (255, 255, 255)
 BLASS = (165, 170, 185)
-# Schwierigkeit der eingebauten Level: (bis zu welcher Nummer, Stufe)
+# Schwierigkeit der eingebauten Level: (bis zu welcher Nummer, Stufe).
+# Eine "stufe" in der Level-Datei geht vor, ohne beides gilt "Extrem"
 STUFEN = ((3, "Leicht"), (7, "Mittel"), (10, "Schwer"), (16, "Extrem"))
 
 
@@ -318,7 +319,9 @@ class SpielenReiter:
         for i, (datei, level) in enumerate(sichtbar):
 
             nummer = start + i + 1
-            stufe = next((s for bis, s in STUFEN if nummer <= bis), "")
+            stufe = level.get("stufe") or next(
+                (s for bis, s in STUFEN if nummer <= bis), "Extrem"
+            )
 
             self.karte(
                 pygame.Rect(x + i * 262, 196, 250, 185), datei, level,

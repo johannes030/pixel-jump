@@ -2,6 +2,7 @@
 # system/level/ des GitHub-Repositorys geholt und in
 # spielerdaten/level_online gemerkt, danach gehen sie auch ohne Internet.
 # Aus dem Quelltext gestartet liegen sie schon da, dann passiert nichts.
+# Was es auf GitHub nicht mehr gibt, wird auch aus dem Merker gelöscht.
 
 import hashlib
 import http.client
@@ -82,6 +83,7 @@ class Nachladen:
 
         os.makedirs(EINGEBAUT, exist_ok=True)
         eintraege = json.loads(hole(URL, MAX_LISTE))
+        self.raeume_auf(eintraege)
 
         for eintrag in eintraege[:MAX_ANZAHL]:
 
@@ -107,6 +109,22 @@ class Nachladen:
                 self.neu = True
             else:
                 os.remove(teil)
+
+    # Zurückgenommene Level aus dem Merker löschen
+    def raeume_auf(self, eintraege):
+
+        oben = {str(e["name"]) for e in eintraege}
+
+        # Nur im Merker der .exe, nie in system/level. Und nie alles auf
+        # einmal, wenn GitHub eine leere Liste schickt
+        if not EXE or not any(NAME.fullmatch(n) for n in oben):
+            return
+
+        for name in os.listdir(EINGEBAUT):
+
+            if NAME.fullmatch(name) and name not in oben:
+                os.remove(os.path.join(EINGEBAUT, name))
+                self.neu = True
 
     # True genau einmal, wenn die Liste neu gelesen werden muss
     def abholen(self):

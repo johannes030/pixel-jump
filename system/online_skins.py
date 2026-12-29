@@ -18,6 +18,7 @@ import menue_grafik
 import online_codes
 import skin_namen
 
+from inventar import GESPERRT
 from online_level import (
     GOLD, GRAU, MAX_LISTE, REPO, OnlineReiter, hole, http_problem
 )
@@ -100,11 +101,33 @@ class OnlineSkinReiter(OnlineReiter):
     kopf = "Figuren von anderen: anklicken zum Herunterladen"
     laedt_text = "Lade Skins ..."
     leer_text = "Noch keine Online-Skins vorhanden."
+    # Freigeschaltete Skins und ein hier angeklickter gesperrter Skin
+    freigeschaltet = ()
+    neu_frei = None
 
     def lies_vorhandene(self):
 
         # Kennung -> Dateiname, gefüllt beim Zeichnen
         self.vorhanden = {}
+
+    # In jedem Bild aufrufen. True, wenn hier ein gesperrter Skin
+    # freigeschaltet wurde (dann müssen die Spielerdaten gespeichert werden)
+    def abholen(self, daten):
+
+        datei, self.neu_frei = self.neu_frei, None
+        neu = datei is not None and datei not in daten["skins"]
+
+        if neu:
+            daten["skins"].append(datei)
+
+        self.freigeschaltet = daten["skins"]
+
+        return neu
+
+    # Mitgeliefert, aber noch gesperrt: hier wird er nur freigeschaltet
+    def gesperrt(self, datei):
+
+        return datei in GESPERRT and datei not in self.freigeschaltet
 
     # ===== Läuft im eigenen Faden: kein pygame, kein t() =====
 
@@ -187,8 +210,18 @@ class OnlineSkinReiter(OnlineReiter):
         self.menue.meldung = ""
         self.hinweis = ""
 
-        if schon_da(daten):
-            self.hinweis = t("{} ist schon da. Schau ins Inventar.").format(name)
+        datei = schon_da(daten)
+
+        if datei:
+            if self.gesperrt(datei):
+                self.neu_frei = datei
+                self.hinweis = t(
+                    "{} heruntergeladen. Du findest es im Inventar."
+                ).format(name)
+            else:
+                self.hinweis = t(
+                    "{} ist schon da. Schau ins Inventar."
+                ).format(name)
             return
 
         try:
@@ -213,6 +246,9 @@ class OnlineSkinReiter(OnlineReiter):
             self.vorhanden[kennung] = schon_da(daten)
 
         datei = self.vorhanden[kennung]
+
+        if datei and self.gesperrt(datei):
+            datei = None
 
         menue.knopf(rect, "", lambda: self.waehle(kennung, name, daten))
 

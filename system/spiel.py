@@ -156,6 +156,9 @@ while v.laeuft:
     if menue.code.fenster.abholen(bestwert):
         spielerdaten.speichern(bestwert)
 
+    if menue.online_skins.abholen(bestwert):
+        spielerdaten.speichern(bestwert)
+
     # Einmalige Ereignisse: Fenster schließen und Tastendrücke
     for event in pygame.event.get():
 

@@ -5,6 +5,7 @@
 # Ein Level: {"name": "...", "plattformen": [{"typ", "x", "hoehe", "breite"}]}
 # "x" ist der linke Rand, "hoehe" die Oberkante in Pixeln über dem Boden.
 # Optional "richtung": -1 lässt eine bewegliche zuerst nach links fahren.
+# Optional "stufe": Schwierigkeit für die Anzeige (siehe STUFEN_NAMEN).
 
 import json
 import os
@@ -17,6 +18,8 @@ TYPEN = (
     "gras", "stein", "eis", "beweglich", "fallend", "stacheln",
     "start", "ziel"
 )
+
+STUFEN_NAMEN = ("Leicht", "Mittel", "Schwer", "Extrem")
 
 MIN_BREITE, MAX_BREITE = 80, 250
 MAX_HOEHE = 30000
@@ -77,7 +80,12 @@ def laden(datei):
         # Nur druckbare Zeichen: andere kann die Schrift nicht zeichnen
         name = "".join(z for z in str(daten["name"]) if z.isprintable())
 
-        return {"name": name[:MAX_NAME], "plattformen": platten}
+        level = {"name": name[:MAX_NAME], "plattformen": platten}
+
+        if daten.get("stufe") in STUFEN_NAMEN:
+            level["stufe"] = daten["stufe"]
+
+        return level
 
     except (OSError, ValueError, TypeError, KeyError,
             ArithmeticError, RecursionError):
