@@ -7,6 +7,15 @@ from sprache import t
 from helfer import pfad
 
 
+def zeit_text(zeit):
+
+    return (
+        f"{zeit // 60000:02}:"
+        f"{zeit // 1000 % 60:02}."
+        f"{zeit % 1000 // 10:02}"
+    )
+
+
 class Anzeige:
 
     def __init__(self):
@@ -91,11 +100,7 @@ class Anzeige:
     # Millisekunden als Minuten:Sekunden.Hundertstel
     def zeit_formatieren(self):
 
-        return (
-            f"{self.zeit // 60000:02}:"
-            f"{self.zeit // 1000 % 60:02}."
-            f"{self.zeit % 1000 // 10:02}"
-        )
+        return zeit_text(self.zeit)
 
     # Zeilen untereinander mit Schatten zeichnen
     def zeichnen(self, screen, restzeit=None):

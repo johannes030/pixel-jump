@@ -40,6 +40,8 @@ class Einstellungen:
         self.effekte = effekte
         self.offen = False
         self.zeile = 0
+        # Die Spielschleife startet dann das Tutorial
+        self.tutorial_gewuenscht = False
 
         # Werte aus variabel.py merken, bevor etwas geändert wird
         self.standard = {p[0]: getattr(v, p[0]) for p in PUNKTE}
@@ -112,8 +114,8 @@ class Einstellungen:
 
     def taste(self, taste):
 
-        # Eine Zeile mehr als Werte: "Alles zurücksetzen"
-        anzahl = len(PUNKTE) + 1
+        # Zwei Zeilen mehr als Werte: "Alles zurücksetzen" und Tutorial
+        anzahl = len(PUNKTE) + 2
 
         if taste in (pygame.K_ESCAPE, pygame.K_q):
             self.schliessen()
@@ -126,12 +128,22 @@ class Einstellungen:
 
         elif self.zeile == len(PUNKTE):
 
-            if taste == pygame.K_RETURN:
+            if taste in (
+                pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+            ):
 
                 for name, standard in self.standard.items():
                     setattr(v, name, standard)
 
                 self.anwenden()
+
+        elif self.zeile == len(PUNKTE) + 1:
+
+            if taste in (
+                pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+            ):
+                self.tutorial_gewuenscht = True
+                self.schliessen()
 
         elif taste in (pygame.K_a, pygame.K_LEFT):
             self.aendern(-1)
@@ -182,6 +194,7 @@ class Einstellungen:
             for name, beschriftung, *_ in PUNKTE
         ]
         zeilen.append("Alles zurücksetzen (ENTER)")
+        zeilen.append("Tutorial starten (ENTER)")
 
         for i, zeile in enumerate(zeilen):
 
@@ -194,6 +207,6 @@ class Einstellungen:
 
         text_zeichnen(
             screen,
-            "W/S wählen   A/D ändern   ESC zurück",
+            "WASD/Pfeile wählen und ändern   ESC zurück",
             self.schrift, (170, 180, 210), v.breite // 2, 720
         )

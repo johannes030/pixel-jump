@@ -218,6 +218,8 @@ class Maler:
         self.datei = None
         # Liste zum Öffnen: (Datei, Bild, Rechteck) oder None
         self.auswahl = None
+        # Mit der Tastatur gewählter Skin in dieser Liste
+        self.auswahl_wahl = 0
 
         self.zoom = 0
         self.ecke = [0, 0]
@@ -519,6 +521,7 @@ class Maler:
             liste.append((datei, bild, rect))
         if liste:
             self.auswahl = liste
+            self.auswahl_wahl = 0
         else:
             self.meldung = "Noch keine eigenen Skins gespeichert."
 
@@ -743,8 +746,31 @@ class Maler:
             return
 
         if self.auswahl is not None:
+            # Schritte in der Liste: 7 Skins je Reihe
+            schritt = {
+                pygame.K_a: -1, pygame.K_LEFT: -1,
+                pygame.K_d: 1, pygame.K_RIGHT: 1,
+                pygame.K_w: -7, pygame.K_UP: -7,
+                pygame.K_s: 7, pygame.K_DOWN: 7
+            }.get(e.key)
+
             if e.key == pygame.K_ESCAPE:
                 self.auswahl = None
+            elif schritt:
+                neu = self.auswahl_wahl + schritt
+                if 0 <= neu < len(self.auswahl):
+                    self.auswahl_wahl = neu
+            elif e.key in (
+                pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+            ):
+                datei, bild, _ = self.auswahl[self.auswahl_wahl]
+                self.oeffne(datei, bild)
+                self.auswahl = None
+            return
+
+        # ESC schließt wie das X, mit derselben Nachfrage
+        if e.key == pygame.K_ESCAPE:
+            self.beenden()
             return
 
         if strg and e.key == pygame.K_s:
@@ -921,7 +947,7 @@ class Maler:
     def zeichne_auswahl(self):
 
         self.screen.fill(HINTERGRUND)
-        self.text("Welchen Skin öffnen?  (ESC = zurück)", 40, 40, GOLD)
+        self.text("Welchen Skin öffnen?  (ENTER: öffnen   ESC: zurück)", 40, 40, GOLD)
         for datei, bild, rect in self.auswahl:
             pygame.draw.rect(self.screen, (150, 200, 240), rect)
             self.screen.blit(pygame.transform.scale(bild, (130, 130)), (rect.x + 10, rect.y))
@@ -929,6 +955,9 @@ class Maler:
                 skin_namen.name_von(datei), rect.centerx, rect.bottom - 10,
                 (0, 0, 0), self.klein, mitte=True
             )
+
+        rect = self.auswahl[self.auswahl_wahl][2]
+        pygame.draw.rect(self.screen, GOLD, rect.inflate(6, 6), 4)
 
     def zeichnen(self):
 
@@ -984,7 +1013,7 @@ class Maler:
         self.eingabefeld(self.skin_feld, "skin", "Skin-Name")
         self.text(self.meldung, 700, 730, (120, 235, 150), self.klein)
         self.text(
-            "Rad: Zoom   Mitte ziehen: schieben   Rechts: Pipette",
+            "Rad: Zoom   Mitte ziehen: schieben   Rechts: Pipette   ESC: schließen",
             10, 735, RAHMEN, self.klein
         )
 

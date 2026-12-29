@@ -1,6 +1,6 @@
 # Level von Spielern
 
-Die Level in diesem Ordner erscheinen im Spiel unter **Menü → Online-Level**
+Die Level in diesem Ordner erscheinen im Spiel unter **Menü → Community Level**
 und können dort heruntergeladen werden.
 
 ## Ein Level vorschlagen

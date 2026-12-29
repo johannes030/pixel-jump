@@ -10,13 +10,17 @@ import subprocess
 import sys
 
 import pygame
+import bestzeiten
 import level_daten
 import vollbild
 import menue_grafik
 import variabel as v
 
+from anzeige import zeit_text
 from codes import CodeFenster
+from level_nachladen import Nachladen
 from online_level import OnlineReiter
+from online_skins import OnlineSkinReiter
 from helfer import pfad
 from himmel import Himmel
 from orte import EXE, SYSTEM
@@ -64,6 +68,8 @@ class SpielenReiter:
         # Datei des gewählten Levels
         self.gewaehlt = None
         self.eingebaute = level_daten.eingebaute()
+        # Die .exe holt diese Level erst aus dem Netz
+        self.nachladen = Nachladen()
         self.eigene = []
         self.seite = 0
         # Seite der eingebauten Level
@@ -74,14 +80,19 @@ class SpielenReiter:
         self.prozess = None
         # Kleine Level-Bilder, nach Datei gemerkt
         self.bilder = {}
+        # Bestzeiten nach Datei
+        self.zeiten = {}
         self.szene = menue_grafik.SpringerSzene()
 
     def oeffnen(self):
 
         # Bei jedem Öffnen neu lesen
+        self.nachladen.starte()
+        self.eingebaute = level_daten.eingebaute()
         self.eigene = level_daten.liste()
         self.loesch_frage = None
         self.bilder = {}
+        self.lies_zeiten()
 
         dateien = [
             d for d, l in self.eingebaute + self.eigene
@@ -97,6 +108,13 @@ class SpielenReiter:
         if self.gewaehlt in fest:
             self.seite_eingebaut = fest.index(self.gewaehlt) // PRO_SEITE
 
+    def lies_zeiten(self):
+
+        self.zeiten = {
+            d: bestzeiten.beste(d, l)
+            for d, l in self.eingebaute + self.eigene if l
+        }
+
     # Das gewählte Level frisch von der Platte; None, wenn es nicht geht
     def level(self):
 
@@ -111,6 +129,19 @@ class SpielenReiter:
 
         self.modus = modus
         self.menue.meldung = ""
+
+    # Taste X / Entf: das gewählte eigene Level, wenn man es gerade sieht
+    def loeschen_gewaehlt(self):
+
+        if self.modus != "level" or self.gewaehlt is None:
+            return
+
+        eigene = [d for d, _ in self.eigene]
+
+        if self.gewaehlt not in eigene:
+            self.menue.meldung = "Dieses Level kann man nicht löschen."
+        elif eigene.index(self.gewaehlt) // PRO_SEITE == self.seite:
+            self.loeschen(self.gewaehlt)
 
     # Erst beim zweiten Klick wird wirklich gelöscht
     def loeschen(self, datei):
@@ -186,6 +217,9 @@ class SpielenReiter:
     # In jedem Bild: Editor zugemacht, dann Liste neu lesen
     def aktualisieren(self):
 
+        if self.nachladen.abholen():
+            self.oeffnen()
+
         if self.prozess is None or self.prozess.poll() is None:
             return
 
@@ -219,6 +253,14 @@ class SpielenReiter:
             (rect.x + 9, rect.y + 9, groesse[0] + 6, groesse[1] + 6)
         )
         screen.blit(self.bilder[datei], (rect.x + 12, rect.y + 12))
+
+        zeit = self.zeiten.get(datei)
+
+        if zeit is not None:
+            menue_grafik.schild_text(
+                screen, zeit_text(zeit), menue.klein,
+                rect.centerx, rect.y + 28, GOLD
+            )
 
         farbe = BLASS if blass else WEISS
 
@@ -261,6 +303,14 @@ class SpielenReiter:
         menue_grafik.schild_text(
             screen, titel, menue.klein, mitte, 174, GOLD
         )
+
+        if not sichtbar:
+            menue_grafik.schild_text(
+                screen,
+                "Lade Level ..." if self.nachladen.laedt
+                else "Für diese Level braucht es einmal Internet.",
+                menue.klein, mitte, 290
+            )
 
         # Die letzte, nicht volle Seite steht mittig
         x = mitte - (len(sichtbar) * 262 - 12) // 2
@@ -406,7 +456,11 @@ class SpielMenue:
         self.code = CodeReiter(self)
         self.online = OnlineReiter(self)
         self.zwei = ZweiReiter(self)
-        self.reiter = [self.spielen, self.zwei, self.online, self.code]
+        self.online_skins = OnlineSkinReiter(self)
+        # Neue Reiter hinten anhängen: das Tutorial zählt die vorderen ab
+        self.reiter = [
+            self.spielen, self.zwei, self.online, self.code, self.online_skins
+        ]
         self.nummer = 0
         self.offen = False
         self.meldung = ""
@@ -426,6 +480,12 @@ class SpielMenue:
     def codes_offen(self):
 
         return self.aktuell is self.code
+
+    # Gerade wird Text getippt: Buchstaben sind dann keine Kürzel
+    @property
+    def tippt(self):
+
+        return self.codes_offen or self.zwei.eingabe is not None
 
     # Solange der Editor offen ist, wartet das Menü
     @property
@@ -457,6 +517,17 @@ class SpielMenue:
         if self.wartet:
             return False
 
+        # Beim Tippen eines Namens gehören alle Tasten dem Namen,
+        # ein Klick beendet die Eingabe und zählt dann ganz normal
+        if self.zwei.eingabe is not None:
+
+            if event.type == pygame.KEYDOWN:
+                self.zwei.taste(event)
+                return False
+
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self.zwei.fertig()
+
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
             for rect, aktion in self.knoepfe:
@@ -486,7 +557,15 @@ class SpielMenue:
             ):
                 self.wahl += 1
 
-            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+            elif (
+                event.key in (pygame.K_x, pygame.K_DELETE)
+                and self.aktuell is self.spielen
+            ):
+                self.spielen.loeschen_gewaehlt()
+
+            elif event.key in (
+                pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+            ):
                 if self.knoepfe:
                     self.knoepfe[self.wahl % len(self.knoepfe)][1]()
 
@@ -527,9 +606,11 @@ class SpielMenue:
         y = rect.centery - (len(zeilen) - 1) * 13
 
         for zeile in zeilen:
+            # Zu lange Texte werden kleiner geschrieben
+            passt = self.schrift.size(zeile)[0] <= rect.width - 16
             menue_grafik.schreiben(
-                screen, zeile, self.schrift, BLASS if blass else WEISS,
-                center=(rect.centerx, y)
+                screen, zeile, self.schrift if passt else self.klein,
+                BLASS if blass else WEISS, center=(rect.centerx, y)
             )
             y += 26
 
@@ -581,6 +662,8 @@ class SpielMenue:
         menue_grafik.umriss_text(
             screen,
             "TAB Reiter wechseln   ESC zurück" if self.codes_offen
-            else "Maus oder W/S + ENTER   TAB Reiter   ESC zurück",
+            else "Name tippen   ENTER oder ESC: fertig"
+            if self.zwei.eingabe is not None
+            else "Maus oder WASD/Pfeile + ENTER   TAB Reiter   ESC zurück",
             self.klein, WEISS, v.breite // 2, 760
         )

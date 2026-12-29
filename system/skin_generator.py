@@ -772,6 +772,9 @@ def main():
     knopf_speichern = pygame.Rect(650, 630, 220, 46)
     name = ""
     tippt = False
+    # Skin erzeugt, aber noch nicht gespeichert; schon einmal gewarnt?
+    ungespeichert = False
+    gewarnt = False
 
     modell = None
     foto = None
@@ -825,27 +828,32 @@ def main():
             (255, 255, 255) if inhalt else (130, 135, 165)
         )
         text("Speichern (Enter)", knopf_speichern.x + 30, knopf_speichern.y + 9)
+        text("ESC: schließen", 830, 12, (150, 160, 200))
         pygame.display.flip()
 
     while True:
 
         waehlen = False
         speichern = False
+        schliessen = False
 
         for event in pygame.event.get():
 
             if event.type == pygame.QUIT:
-                pygame.quit()
-                return
+                schliessen = True
 
             if event.type == pygame.KEYDOWN:
-                if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER) or (
+                    event.key == pygame.K_s and event.mod & pygame.KMOD_CTRL
+                ):
                     speichern = True
                 elif tippt:
                     if event.key == pygame.K_BACKSPACE:
                         name = name[:-1]
                     elif event.key == pygame.K_ESCAPE:
                         tippt = False
+                elif event.key == pygame.K_ESCAPE:
+                    schliessen = True
                 else:
                     waehlen |= event.key == pygame.K_f
 
@@ -857,6 +865,16 @@ def main():
                 waehlen |= knopf_foto.collidepoint(event.pos)
                 speichern |= knopf_speichern.collidepoint(event.pos)
                 tippt = feld_name.collidepoint(event.pos)
+
+        # Wie im Maler: Ungespeichertes geht erst beim zweiten Mal verloren
+        if schliessen:
+
+            if not ungespeichert or gewarnt:
+                pygame.quit()
+                return
+
+            gewarnt = True
+            meldung = ["Nicht gespeichert! Nochmal schließen = weg."]
 
         if waehlen:
             datei = foto_waehlen()
@@ -871,11 +889,14 @@ def main():
 
                 foto, skin, hinweise = skin_aus_foto(modell, datei)
                 meldung = ["Fertig! Gib dem Skin unten einen Namen."] + hinweise
+                ungespeichert = True
+                gewarnt = False
                 # Neues Foto, neuer Name
                 name = ""
                 tippt = True
             except Exception as fehler:
                 foto = skin = None
+                ungespeichert = False
                 meldung = [t("Fehler: {}").format(t(str(fehler)))]
                 print(meldung[0])
 
@@ -893,6 +914,7 @@ def main():
                     skin_namen.merke(datei_neu)
                     meldung = [t("Gespeichert: {}").format(datei_neu)]
                     tippt = False
+                    ungespeichert = False
                 except (pygame.error, OSError) as fehler:
                     meldung = [t("Speichern ging nicht: {}").format(fehler)]
 

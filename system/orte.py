@@ -17,9 +17,12 @@ else:
 
 BILDER = os.path.join(SYSTEM, "bilder")
 SCHRIFT = os.path.join(SYSTEM, "schrift")
-# Mitgelieferte Level
-EINGEBAUT = os.path.join(SYSTEM, "level")
 DATEN = os.path.join(SPIELORDNER, "spielerdaten")
+# Level des Level-Modus. Nicht in der .exe: die holt sie von GitHub
+# (level_nachladen.py) und merkt sie sich hier
+EINGEBAUT = os.path.join(
+    DATEN if EXE else SYSTEM, "level_online" if EXE else "level"
+)
 # Private Figuren (nicht auf GitHub) und selbst gemachte Skins
 PRIVAT = os.path.join(DATEN, "privat")
 SKINS = os.path.join(DATEN, "skins")

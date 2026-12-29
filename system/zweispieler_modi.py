@@ -13,7 +13,7 @@ from menue_grafik import umriss_text
 from plattform import Plattform
 from sprache import t
 from zweispieler import (
-    FARBEN, GOLD, WEISS, KletterModus, Modus, bilder, daten_laden
+    FARBEN, GOLD, WEISS, KletterModus, Modus, bilder, daten_laden, klartext
 )
 
 
@@ -352,9 +352,8 @@ class Wettrennen(KletterModus):
     titel = "Wettrennen"
     ziel = (
         "Wer unten rausfällt oder in Stacheln landet, verliert.",
-        "Die Kamera folgt dem Höheren.",
-        "Von oben auf den anderen springen drückt ihn runter.",
-        "Items: Eis, vertauschte Tasten, höher springen. Best of 3."
+        "Kopfsprung drückt den anderen runter. Items helfen!",
+        "Ihr spielt 3 Runden. Wer mehr gewinnt, siegt."
     )
     duell = True
 
@@ -376,7 +375,8 @@ class Wettrennen(KletterModus):
 
     def schritt(self, tasten, dt):
 
-        raus = [False, False]
+        # Je Figur: warum sie raus ist, sonst None
+        raus = [None, None]
         vorher_unten = [f.rect.bottom for f in self.figuren]
 
         for figur in self.figuren:
@@ -401,7 +401,7 @@ class Wettrennen(KletterModus):
             war = figur.am_boden
 
             if self.bewege(figur, (links, rechts, sprung), platten):
-                raus[figur.nummer] = True
+                raus[figur.nummer] = "{} ist in den Stacheln gelandet."
 
             if rest["sprung"] and war and figur.sprungkraft < 0:
                 figur.sprungkraft *= 1.3
@@ -421,14 +421,15 @@ class Wettrennen(KletterModus):
 
         for figur in self.figuren:
             if figur.rect.top > v.hoehe:
-                raus[figur.nummer] = True
+                raus[figur.nummer] = "{} ist unten rausgefallen."
 
         if all(raus):
             self.ergebnis = (None, "Beide sind gleichzeitig rausgeflogen.")
         elif any(raus):
-            verlierer = raus.index(True)
+            verlierer = 0 if raus[0] else 1
             self.ergebnis = (
-                1 - verlierer, t("P{} ist raus!").format(verlierer + 1)
+                1 - verlierer,
+                t(raus[verlierer]).format(self.figuren[verlierer].name)
             )
 
     def kopfsprung(self, vorher_unten):
@@ -575,7 +576,7 @@ class Wettrennen(KletterModus):
         for figur in self.figuren:
             x = 160 if figur.nummer == 0 else v.breite - 160
             y = 25
-            umriss_text(
+            klartext(
                 screen, figur.name, self.spiel.schrift, figur.farbe, x, y
             )
 
@@ -600,8 +601,7 @@ class Lava(KletterModus):
     ziel = (
         "Von unten steigt Lava, immer schneller.",
         "Wer reinfällt, wird zur Blase.",
-        "Berührt die Blase, um den anderen zurückzuholen.",
-        "Beide gleichzeitig Blase = verloren."
+        "Blase berühren befreit. Beide Blase = verloren."
     )
     rekord = "lava"
 
@@ -844,7 +844,7 @@ class Lava(KletterModus):
             pygame.draw.circle(huelle, (255, 255, 255, 200), (24, 22), 7)
             screen.blit(huelle, kasten)
 
-        umriss_text(
+        klartext(
             screen, figur.name, self.spiel.klein, WEISS,
             kasten.centerx, kasten.top - 16
         )
@@ -874,8 +874,8 @@ class Bombe(Modus):
     titel = "Heiße Bombe"
     ziel = (
         "Einer trägt die Bombe. Berühren gibt sie weiter!",
-        "Wer sie beim Knall hat, verliert die Runde.",
-        "Mit Bombe läuft man ein bisschen schneller. Best of 3."
+        "Wer sie beim Knall hat (dann läuft man schneller), verliert.",
+        "Ihr spielt 3 Runden. Wer mehr gewinnt, siegt."
     )
     duell = True
 
@@ -997,7 +997,7 @@ class Bombe(Modus):
         )
         umriss_text(
             screen, str(sekunden), self.spiel.gross,
-            FARBEN[self.traeger], v.breite // 2, 60
+            FARBEN[self.traeger], v.breite // 2, 88
         )
 
 

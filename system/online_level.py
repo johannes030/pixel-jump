@@ -174,7 +174,10 @@ def abdruck(level):
 
 class OnlineReiter:
 
-    titel = "Online-Level"
+    titel = "Community Level"
+    kopf = "Level von anderen: anklicken zum Herunterladen"
+    laedt_text = "Lade Level ..."
+    leer_text = "Noch keine Community Level vorhanden."
 
     def __init__(self, menue):
 
@@ -432,7 +435,7 @@ class OnlineReiter:
         self.uebernehmen()
 
         menue_grafik.schild_text(
-            screen, "Level von anderen: anklicken zum Herunterladen",
+            screen, self.kopf,
             menue.klein, mitte, 110, GOLD
         )
 
@@ -451,7 +454,7 @@ class OnlineReiter:
         farben = menue_grafik.STEIN
 
         if self.laedt:
-            status = t("Lade Level ...")
+            status = t(self.laedt_text)
         elif self.hinweis:
             # Die Bestätigung nach dem Klick geht vor
             status, farben = self.hinweis, menue_grafik.GRUEN
@@ -459,7 +462,7 @@ class OnlineReiter:
             status = t(self.fehler[0]).format(self.fehler[1])
             farben = menue_grafik.ROT
         elif not self.level:
-            status = t("Noch keine Online-Level vorhanden.")
+            status = t(self.leer_text)
         else:
             status = ""
 

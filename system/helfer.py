@@ -48,8 +48,9 @@ def anleitung():
         laufen = t("den Pfeiltasten")
 
     return t(
-        "Du bist im Menü\nMit {} springst du\nMit {} läufst du"
-    ).format(t(springen), laufen)
+        "Hallo, schön dass du da bist!\nSpring gegen Start und los geht's\n"
+        "Laufen: {}   Springen: {}"
+    ).format(laufen, t(springen))
 
 
 # Text mittig zeichnen; "\n" beginnt eine neue Zeile

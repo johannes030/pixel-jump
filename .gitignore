@@ -24,3 +24,6 @@ dist/
 
 # Claude-Helfer (Alarm), nur für mich
 .claude/
+
+# Mein Hochlade-Programm, nur für mich
+hochladen.pyw

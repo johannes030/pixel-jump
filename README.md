@@ -30,17 +30,23 @@ diesen Ordner mit.
 | `E` | neu starten |
 | `T` | Ton an / aus |
 | `M` | Vollbild an / aus (auch in den Einstellungen) |
-| `ESC` | im Level zurück ins Hauptmenü |
+| `ESC` | zurück: aus Runde, Level oder 2-Spieler-Partie ins Menü, in Menüs und Fenstern eine Ebene zurück |
+
+In allen Menüs: mit `WASD` oder den Pfeiltasten wählen, `ENTER` oder `Leertaste` bestätigen,
+`X` oder `Entf` löschen (Inventar, eigene Level, Level-Editor). `T` und `M` gehen überall im Spiel,
+nur nicht beim Tippen eines Codes oder Namens.
 
 Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 
 | Schild | Wirkung |
 |---|---|
 | Start | los geht's (Endlos-Modus oder das gewählte Level) |
-| Menü | Reiter „Spielen“, „2 Spieler“, „Online-Level“ und „Code“ |
+| Menü | Reiter „Spielen“, „2 Spieler“, „Community Level“, „Code“ und „Online-Skins“ |
 | Rucksack | Inventar mit deinen Figuren |
 | Zahnrad | Einstellungen |
 | X | Spiel beenden |
+
+Beim ersten Start führt ein Tutorial durch das ganze Spiel. ESC gedrückt halten überspringt es; in den Einstellungen (letzte Zeile) startet man es erneut.
 
 ## Was drin ist
 
@@ -52,10 +58,12 @@ Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 - Der Himmel wird mit der Höhe dunkler
 
 **Level-Modus**
-- 16 Level mit verzweigten Wegen, von leicht bis extrem
+- 16 Level mit verzweigten Wegen, von leicht bis extrem (die `.exe` lädt sie
+  beim ersten Öffnen aus dem Internet, danach gehen sie auch offline)
+- Bestzeit für jedes Level, und ein Geist zeigt deinen schnellsten Lauf
 - Level-Editor: mit der Maus eigene Level bauen und wieder löschen
 - Level als Datei laden und teilen
-- Online-Level direkt im Spiel herunterladen
+- Community Level und Skins direkt im Spiel herunterladen
 
 ![Level-Auswahl](docs/level.png)
 
@@ -64,9 +72,14 @@ Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
 | Modus | Darum geht es |
 |---|---|
 | Am Seil | Zusammen klettern, ohne dass das Seil reißt |
-| Wettrennen | Wer unten rausfällt, verliert. Mit Items und Kopfsprung, Best of 3 |
+| Wettrennen | Wer unten rausfällt, verliert. Mit Items und Kopfsprung, 3 Runden |
 | Lava-Flucht | Zusammen vor der Lava fliehen und den anderen aus der Blase befreien |
-| Heiße Bombe | Die Bombe durch Berühren weitergeben, Best of 3 |
+| Heiße Bombe | Die Bombe durch Berühren weitergeben, 3 Runden |
+
+- Im Reiter „2 Spieler“ aufs Namensfeld klicken und den eigenen Namen tippen (bis 10 Zeichen)
+- Wettrennen und Heiße Bombe gehen immer über 3 Runden. Unentschieden zählt nicht und wird
+  wiederholt, so gibt es immer einen Gesamtsieger
+- Am Ende: „Nochmal spielen“ oder „Menü“ (Maus, oder `A`/`D` bzw. Pfeile und `ENTER`)
 
 | Wirkung | Spieler 1 | Spieler 2 |
 |---|---|---|
@@ -80,7 +93,8 @@ Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
   Foto-Funktion lädt das Spiel beim ersten Mal ein Erkennungs-Modell von Google herunter.
 - Im Inventar: `B` bearbeitet einen Skin (mitgelieferte werden als Kopie gespeichert),
   zweimal `X` löscht einen selbst gemachten
-- Geheime Codes schalten Extras frei
+- Geheime Codes schalten Extras frei, auch neue Codes aus dem Internet (Reiter „Code“).
+  Ein Skin mit Code erscheint nicht unter „Online-Skins“
 
 ## Aus dem Quellcode starten
 
@@ -110,7 +124,9 @@ py -3.13 exe_bauen.py
 |---|---|
 | `main.py` | startet das Spiel |
 | `system/` | Code, Bilder, Schrift und die eingebauten Level |
-| `community_level/` | Level für den Online-Reiter |
+| `community_level/` | Level für den Reiter „Community Level“ |
+| `community_skins/` | Figuren für den Reiter „Online-Skins“ |
+| `community_codes/` | Freischalt-Codes (nur als Prüfsumme) |
 | `spielerdaten/` | wird beim Start angelegt und nicht hochgeladen |
 
 ## Eigenes Level einreichen

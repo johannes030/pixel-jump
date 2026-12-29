@@ -73,6 +73,8 @@ class Editor:
         self.auswahl = None
         self.auswahl_seite = 0
         self.name_tippen = False
+        # Mit der Tastatur gewählter Knopf bei Frage und Level-Liste
+        self.wahl = 0
         # Gezogene Plattform: (Nummer, Abstand zur Maus, Stand vorher)
         self.ziehen = None
         self.test = None
@@ -164,6 +166,8 @@ class Editor:
                 weiter()
 
         self.meldung = ""
+        self.knoepfe = []
+        self.wahl = 0
         self.frage = ("Änderungen speichern?", [
             ("Speichern", erst_speichern),
             ("Verwerfen", weiter),
@@ -183,6 +187,8 @@ class Editor:
 
         self.auswahl = level_daten.liste()
         self.auswahl_seite = 0
+        self.knoepfe = []
+        self.wahl = 0
 
     def loeschen_fragen(self, datei):
 
@@ -198,6 +204,9 @@ class Editor:
 
             self.liste_zeigen()
 
+        self.knoepfe = []
+        # Vorgewählt ist "Abbrechen", damit ENTER nichts löscht
+        self.wahl = 1
         self.frage = (
             t("{} wirklich löschen?").format(os.path.basename(datei)[:-5]),
             [("Löschen", loeschen), ("Abbrechen", lambda: None)]
@@ -385,6 +394,22 @@ class Editor:
                 else:
                     self.auswahl = None
 
+            elif e.type == pygame.KEYDOWN:
+
+                if e.key in (
+                    pygame.K_w, pygame.K_a, pygame.K_UP, pygame.K_LEFT
+                ):
+                    self.wahl -= 1
+                elif e.key in (
+                    pygame.K_s, pygame.K_d, pygame.K_DOWN, pygame.K_RIGHT
+                ):
+                    self.wahl += 1
+                elif e.key in (
+                    pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+                ) and self.knoepfe:
+                    rect = self.knoepfe[self.wahl % len(self.knoepfe)][0]
+                    self.knopf_druecken(rect.center)
+
             elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
                 self.knopf_druecken(e.pos)
 
@@ -502,6 +527,16 @@ class Editor:
 
         elif e.key == pygame.K_HOME:
             self.kamera = 0
+
+        # X / Entf löscht wie der Rechtsklick
+        elif e.key in (pygame.K_x, pygame.K_DELETE):
+            pos = pygame.mouse.get_pos()
+
+            if OBEN <= pos[1] < v.hoehe - UNTEN:
+                self.entfernen(pos)
+
+        elif e.key == pygame.K_ESCAPE:
+            self.sicher(self.beenden)
 
     def knopf_druecken(self, pos):
 
@@ -747,8 +782,8 @@ class Editor:
         )
 
         hilfe = self.klein.render(
-            t("Links: setzen/ziehen  Rechts: löschen  Rad: scrollen  "
-              "Rot: unerreichbar"),
+            t("Links: setzen/ziehen  Rechts/X: löschen  Rad/W/S: scrollen  "
+              "A/D: Breite  Strg+S: speichern  Rot: unerreichbar"),
             True, RAHMEN
         )
         screen.blit(hilfe, hilfe.get_rect(topright=(v.breite - 10, unten)))
@@ -879,6 +914,11 @@ class Editor:
 
         if self.frage:
             self.zeichne_frage()
+
+        # Weißer Rahmen: dort steht die Tastatur
+        if (self.frage or self.auswahl is not None) and self.knoepfe:
+            rect = self.knoepfe[self.wahl % len(self.knoepfe)][0]
+            pygame.draw.rect(self.screen, WEISS, rect.inflate(10, 10), 3)
 
 
 def main():

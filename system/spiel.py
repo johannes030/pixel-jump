@@ -19,9 +19,11 @@ from entwickler import EntwicklerFenster
 from himmel import Himmel
 from inventar import Inventar, finde_skins
 from level_spiel import LevelLauf
+from menue_grafik import umriss_text
 from sprache import t
 from schild import Schild
 from spielmenue import SpielMenue
+from tutorial import Tutorial
 from wetter import Wetter
 from zweispieler import ZweiSpiel
 
@@ -119,6 +121,12 @@ lauf_getrickst = False
     kamera_gesamt
 ) = helfer.neustart()
 
+# Beim allerersten Start führt das Tutorial durch das Spiel
+tutorial = None
+
+if not bestwert.get("tutorial"):
+    tutorial = Tutorial(effekte, einstellungen, bestwert)
+
 # ===== Spielschleife =====
 
 # Ein Durchlauf der Schleife ist ein Bild
@@ -144,17 +152,31 @@ while v.laeuft:
         and menue.reiter[0].prozess is None
     )
 
+    # Antwort auf einen Online-Code, auch wenn das Menü schon zu ist
+    if menue.code.fenster.abholen(bestwert):
+        spielerdaten.speichern(bestwert)
+
     # Einmalige Ereignisse: Fenster schließen und Tastendrücke
     for event in pygame.event.get():
 
-        # M: Vollbild, außer beim Tippen eines Codes
+        # Im Tutorial gehören ihm alle Eingaben
+        if tutorial is not None and event.type != pygame.QUIT:
+            tutorial.ereignis(event)
+            continue
+
+        # M: Vollbild und T: Ton gehen überall,
+        # außer beim Tippen eines Codes oder Namens
         if (
-            event.type == pygame.KEYDOWN and event.key == pygame.K_m
-            and not (
-                menue.offen and menue.reiter[menue.nummer] is menue.code
-            )
+            event.type == pygame.KEYDOWN
+            and event.key in (pygame.K_m, pygame.K_t)
+            and not (menue.offen and menue.tippt)
         ):
-            v.vollbild = not v.vollbild
+            if event.key == pygame.K_m:
+                v.vollbild = not v.vollbild
+            else:
+                v.ton_an = not v.ton_an
+                einstellungen.anwenden()
+
             einstellungen.speichern()
             continue
 
@@ -211,30 +233,45 @@ while v.laeuft:
 
             continue
 
-        # Im Level: E neu, ESC zurück ins Hauptmenü, T Ton
+        # Im Level: E neu, ESC zurück ins Menü
         if level_lauf is not None and event.type != pygame.QUIT:
 
-            if event.type != pygame.KEYDOWN:
-                continue
+            # Im 2-Spieler-Ergebnis: Knöpfe, "Menü" führt in den Reiter
+            zum_reiter = (
+                isinstance(level_lauf, ZweiSpiel)
+                and level_lauf.ereignis(event) == "menue"
+            )
 
-            if event.key == pygame.K_e:
-                level_lauf.neustart()
+            if zum_reiter:
+                menue.zeige(menue.reiter.index(menue.zwei))
+                menue.offen = True
 
-            if event.key == pygame.K_t:
-                v.ton_an = not v.ton_an
-                einstellungen.anwenden()
-                einstellungen.speichern()
+            else:
+                if event.type != pygame.KEYDOWN:
+                    continue
 
-            if event.key != pygame.K_ESCAPE:
-                continue
+                if event.key == pygame.K_e:
+                    level_lauf.neustart()
+
+                if event.key != pygame.K_ESCAPE:
+                    continue
 
             # Zurück ins Hauptmenü: wie E im Endlosspiel
             level_lauf = None
             event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e)
 
+        # ESC: aus der Runde oder vom Game Over zurück ins Menü, wie E
+        if (
+            event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE
+            and (v.spiel or v.game_over) and not einstellungen.offen
+        ):
+            event = pygame.event.Event(pygame.KEYDOWN, key=pygame.K_e)
+
         # Spiel mit E neu starten
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_e:
+
+            # In den Einstellungen nicht: die Änderungen gingen verloren
+            if event.key == pygame.K_e and not einstellungen.offen:
 
                 (
                     spieler,
@@ -258,13 +295,6 @@ while v.laeuft:
                 schild_einst.sichtbar = True
                 schild_menue.sichtbar = True
                 schild_inventar.sichtbar = True
-                einstellungen.offen = False
-
-            # Ton an und aus
-            if event.key == pygame.K_t:
-                v.ton_an = not v.ton_an
-                einstellungen.anwenden()
-                einstellungen.speichern()
 
             # Tasten im Einstellungsmenü
             if einstellungen.offen:
@@ -273,7 +303,10 @@ while v.laeuft:
     # Im Reiter "2 Spieler" wurde gestartet. Die Partie läuft wie ein
     # Level (E, ESC, T), ändert also auch keinen Rekord
     if menue.zwei.start is not None:
-        level_lauf = ZweiSpiel(menue.zwei.start, menue.zwei.skins(), effekte)
+        level_lauf = ZweiSpiel(
+            menue.zwei.start, menue.zwei.skins(), effekte,
+            tuple(menue.zwei.namen)
+        )
         menue.zwei.start = None
         menue.offen = False
 
@@ -286,6 +319,27 @@ while v.laeuft:
         clock.get_time() / 1000 or 1 / 60,
         0.05
     )
+
+    # Aus den Einstellungen erneut gestartet
+    if einstellungen.tutorial_gewuenscht:
+        einstellungen.tutorial_gewuenscht = False
+        tutorial = Tutorial(effekte, einstellungen, bestwert)
+
+    if tutorial is not None:
+        tutorial.schritt(tasten, dt)
+        tutorial.zeichnen(screen)
+
+        # Fertig oder übersprungen: wie E in eine frische Runde
+        if tutorial.ende:
+            tutorial.beenden()
+            tutorial = None
+            pygame.event.post(pygame.event.Event(
+                pygame.KEYDOWN, key=pygame.K_e, mod=0, unicode="e"
+            ))
+
+        pygame.display.flip()
+        clock.tick(v.fps)
+        continue
 
     # Im Einstellungsmenü steht das Spiel still
     if einstellungen.offen:
@@ -379,7 +433,7 @@ while v.laeuft:
                 level = menue.spielen.level()
 
                 if level is not None:
-                    level_lauf = LevelLauf(level, effekte)
+                    level_lauf = LevelLauf(level, effekte, menue.spielen.gewaehlt)
                     continue
 
                 # Gelöscht oder kaputt: im Menü neu wählen
@@ -597,6 +651,15 @@ while v.laeuft:
             v.hoehe // 2 + 200
         )
 
+        helfer.text_zeichnen(
+            screen,
+            "ESC: Menü",
+            font_neustart,
+            (170, 180, 210),
+            v.breite // 2,
+            v.hoehe // 2 + 260
+        )
+
     # Sonst das normale Spielbild zeichnen
     else:
 
@@ -628,6 +691,11 @@ while v.laeuft:
                 v.farbe_ebene1,
                 v.text_x,
                 v.text_y
+            )
+
+            umriss_text(
+                screen, "T: Ton   M: Vollbild", anzeige.schrift_dev,
+                (255, 255, 255), v.breite // 2, v.hoehe - 30
             )
 
             # Unter dem Start-Schild: welches Level gewählt ist
@@ -665,10 +733,18 @@ while v.laeuft:
                 manager.restzeit()
             )
 
+            # Oben rechts dieselben Tasten wie im Level
+            hinweis = anzeige.schrift_dev.render(
+                t("E: Neustart   ESC: Menü   T: Ton"), True, v.farbe_hud
+            )
+            screen.blit(
+                hinweis, hinweis.get_rect(topright=(v.breite - 20, 20))
+            )
+
         if v.entwickler:
             helfer.text_zeichnen(
                 screen, "ENTWICKLERMODUS", anzeige.schrift_dev,
-                (255, 80, 80), v.breite - 170, 30
+                (255, 80, 80), v.breite - 170, 50
             )
 
     # Fertiges Bild anzeigen und auf den nächsten Takt warten

@@ -9,6 +9,7 @@ import sys
 import textwrap
 
 import pygame
+import online_codes
 import privat
 import skin_namen
 import variabel as v
@@ -40,7 +41,8 @@ KARTEN = {
 def finde_skins(freigeschaltet):
 
     namen = set()
-    gesperrt = set(GESPERRT)
+    # Dazu die Skins, die man per Online-Code bekommen hat
+    gesperrt = set(GESPERRT) | online_codes.gesperrte()
 
     for ordner in (BILDER, PRIVAT, SKINS):
         dateien = glob.glob(os.path.join(glob.escape(ordner), "Spieler*.png"))
@@ -179,7 +181,11 @@ class Inventar:
 
         links = taste in (pygame.K_a, pygame.K_LEFT)
         rechts = taste in (pygame.K_d, pygame.K_RIGHT)
-        enter = taste in (pygame.K_RETURN, pygame.K_KP_ENTER)
+        hoch = taste in (pygame.K_w, pygame.K_UP)
+        runter = taste in (pygame.K_s, pygame.K_DOWN)
+        enter = taste in (
+            pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE
+        )
 
         # Auswahl Zeichnen oder Generieren
         if self.neu_wahl is not None:
@@ -212,6 +218,16 @@ class Inventar:
 
         elif rechts:
             self.wahl = (self.wahl + 1) % felder
+
+        # Eine Reihe hoch oder runter
+        elif hoch:
+            if self.wahl >= PRO_REIHE:
+                self.wahl -= PRO_REIHE
+
+        elif runter:
+            # Ist die Reihe darunter kürzer, geht es auf ihr letztes Feld
+            if self.wahl // PRO_REIHE < (felder - 1) // PRO_REIHE:
+                self.wahl = min(self.wahl + PRO_REIHE, felder - 1)
 
         elif taste == pygame.K_b and self.wahl < len(self.skins):
             self.meldung = ""
@@ -263,7 +279,7 @@ class Inventar:
             )
 
         text_zeichnen(
-            screen, "A/D wählen  ENTER anziehen  B bearbeiten  X löschen  ESC zurück",
+            screen, "WASD/Pfeile wählen  ENTER anziehen  B bearbeiten  X löschen  ESC zurück",
             self.schrift, (170, 180, 210), v.breite // 2, 762
         )
 

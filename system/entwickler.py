@@ -107,6 +107,9 @@ class EntwicklerFenster:
         feld = ttk.Entry(unten, textvariable=self.eingabe)
         feld.pack(fill="x", pady=4)
         feld.bind("<Return>", lambda _: self.uebernehmen())
+        feld.bind("<KP_Enter>", lambda _: self.uebernehmen())
+        # ESC versteckt das Fenster wie das X
+        self.fenster.bind("<Escape>", lambda _: self.fenster.withdraw())
 
         knoepfe = ttk.Frame(unten)
         knoepfe.pack(fill="x")

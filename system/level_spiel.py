@@ -1,10 +1,14 @@
 # Ein gebautes Level spielen: nur die gebauten Plattformen,
-# keine Zufallswelt, kein Wetter, kein Ballon, kein Rekord.
+# keine Zufallswelt, kein Wetter, kein Ballon, kein Höhen-Rekord.
+# Gemerkt wird nur die Bestzeit je Level, samt Weg für den Geist.
+
+import bisect
 
 import pygame
+import bestzeiten
 import variabel as v
 
-from anzeige import Anzeige
+from anzeige import Anzeige, zeit_text
 from helfer import LAUF_TASTEN, SPRUNG_TASTEN, pfad, text_zeichnen
 from himmel import Himmel
 from plattform import Plattform
@@ -15,6 +19,8 @@ from sprache import t
 KEIN_BODEN = 10 ** 9
 # Dort erscheint der Start im Fenster, wenn er weit oben liegt
 START_BILD_Y = 550
+# Deckkraft des Geists (0 bis 255)
+GEIST_DECKKRAFT = 100
 
 
 # Steht für den PlattformManager: Spieler.bewegen meldet hier Landungen
@@ -52,9 +58,11 @@ class LevelPlattformen:
 class LevelLauf:
 
     # effekte darf fehlen (Testen im Editor: ohne Ton)
-    def __init__(self, level, effekte=None):
+    # Ohne datei (Testen im Editor) wird keine Bestzeit gemerkt
+    def __init__(self, level, effekte=None, datei=None):
 
         self.level = level
+        self.datei = datei
         self.effekte = effekte
         self.himmel = Himmel()
         self.anzeige = Anzeige()
@@ -69,6 +77,18 @@ class LevelLauf:
     def neustart(self):
 
         v.game_over = False
+        self.bestzeit = (
+            bestzeiten.beste(self.datei, self.level) if self.datei else None
+        )
+        self.neue_bestzeit = False
+        # Der schnellste Lauf zum Nachsehen und der jetzige zum Merken
+        self.geist = (
+            bestzeiten.geist(self.datei, self.level) if self.datei else []
+        )
+        self.geist_zeiten = [punkt[0] for punkt in self.geist]
+        self.weg = []
+        # Zeiten mit Entwicklermodus zählen nicht
+        self.geschummelt = False
 
         start = next(
             p for p in self.level["plattformen"] if p["typ"] == "start"
@@ -108,6 +128,7 @@ class LevelLauf:
         if self.vorbei:
             return
 
+        self.geschummelt = self.geschummelt or v.entwickler
         spieler = self.spieler
         war_am_boden = spieler.am_boden
         war_platte = spieler.rutsch_platte
@@ -141,6 +162,13 @@ class LevelLauf:
 
         self.anzeige.aktualisieren(0)
 
+        # Ohne Kameraversatz merken: [Zeit, Mitte, Füße]
+        if self.anzeige.laeuft:
+            self.weg.append([
+                self.anzeige.zeit, spieler.rect.centerx,
+                spieler.rect.bottom - self.kamera
+            ])
+
         if spieler.rect.top > v.hoehe and not self.welt.geschafft:
 
             if v.entwickler:
@@ -163,6 +191,15 @@ class LevelLauf:
             if self.effekte:
                 self.effekte.musik_stopp()
 
+            if self.welt.geschafft and self.datei and not self.geschummelt:
+                zeit = self.anzeige.zeit
+
+                if bestzeiten.melde(
+                    self.datei, self.level, zeit, self.weg
+                ):
+                    self.bestzeit = zeit
+                    self.neue_bestzeit = True
+
             self.spiele("geschafft" if self.welt.geschafft else "ende")
 
     def zeichnen(self, screen, zurueck="ESC: Menü"):
@@ -177,6 +214,7 @@ class LevelLauf:
             if -100 < p.rect.bottom and p.rect.top < v.hoehe + 50:
                 p.zeichnen(screen)
 
+        self.zeichne_geist(screen)
         self.spieler.zeichnen(screen)
 
         if self.effekte:
@@ -184,10 +222,15 @@ class LevelLauf:
 
         schrift = self.anzeige.schrift
 
-        for i, text in enumerate((
+        zeilen = [
             t(self.level["name"]),
             t("ZEIT: {}").format(self.anzeige.zeit_formatieren())
-        )):
+        ]
+
+        if self.bestzeit is not None:
+            zeilen.append(t("BESTZEIT: {}").format(zeit_text(self.bestzeit)))
+
+        for i, text in enumerate(zeilen):
             y = v.hud_y + i * (schrift.get_linesize() + v.hud_abstand)
             screen.blit(
                 schrift.render(text, True, (20, 20, 20)), (v.hud_x + 2, y + 2)
@@ -196,8 +239,11 @@ class LevelLauf:
                 schrift.render(text, True, v.farbe_hud), (v.hud_x, y)
             )
 
+        # Ton gibt es nur im Spiel, nicht beim Testen im Editor
         hinweis = self.anzeige.schrift_dev.render(
-            "E: " + t("Neustart") + "   " + t(zurueck), True, v.farbe_hud
+            "E: " + t("Neustart") + "   " + t(zurueck)
+            + ("   T: " + t("Ton") if self.effekte else ""),
+            True, v.farbe_hud
         )
         screen.blit(hinweis, hinweis.get_rect(topright=(v.breite - 20, 20)))
 
@@ -206,6 +252,21 @@ class LevelLauf:
                 screen, "ENTWICKLERMODUS", self.anzeige.schrift_dev,
                 (255, 80, 80), v.breite - 170, 50
             )
+
+    # Durchsichtige Figur an der Stelle, wo der beste Lauf jetzt war
+    def zeichne_geist(self, screen):
+
+        if not self.geist or not self.anzeige.laeuft:
+            return
+
+        i = bisect.bisect_right(self.geist_zeiten, self.anzeige.zeit) - 1
+        _, x, y = self.geist[max(0, i)]
+
+        bild = self.spieler.bild.copy()
+        bild.set_alpha(GEIST_DECKKRAFT)
+        screen.blit(bild, bild.get_rect(
+            midbottom=(x, y + self.kamera + self.spieler.fuss_rand)
+        ))
 
     # Sieg oder Game Over
     def zeichne_ende(self, screen, zurueck):
@@ -229,6 +290,19 @@ class LevelLauf:
             screen, t("ZEIT: {}").format(self.anzeige.zeit_formatieren()),
             self.schrift, v.farbe_neustart, mitte, hoehe
         )
+
+        if self.neue_bestzeit:
+            text_zeichnen(
+                screen, "NEUE BESTZEIT!", self.schrift,
+                (255, 215, 0), mitte, hoehe + 50
+            )
+        elif self.bestzeit is not None:
+            text_zeichnen(
+                screen,
+                t("BESTZEIT: {}").format(zeit_text(self.bestzeit)),
+                self.schrift, (170, 180, 210), mitte, hoehe + 50
+            )
+
         text_zeichnen(
             screen, v.text_neustart, self.schrift,
             v.farbe_neustart, mitte, hoehe + 100

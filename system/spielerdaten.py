@@ -34,6 +34,10 @@ def laden():
         daten["skin"] = str(gelesen.get("skin", STANDARD_SKIN))
         daten["skins"] = [str(s) for s in gelesen.get("skins", [])]
 
+        # Fehlt in neu(), damit der Code RESET den Merker behält
+        if gelesen.get("tutorial"):
+            daten["tutorial"] = True
+
     except (OSError, ValueError, TypeError, AttributeError):
         pass
 
