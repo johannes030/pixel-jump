@@ -2,10 +2,5 @@
   "version": 1,
   "salz": "97014b0c932361b47be5943e8a1d7cf7",
   "runden": 200000,
-  "codes": [
-    {
-      "summe": "2a24762deaa324fdf22ec9917dc1bad26a6552154da02793b117c3e7bc5a6563",
-      "skin": "Spieler_Astronaut.png"
-    }
-  ]
+  "codes": []
 }
