@@ -2,15 +2,18 @@
 
 import pygame
 import menue_grafik
+import netz
 import spielerdaten
 import variabel as v
 
 from helfer import lade_bild
+from sprache import t
 from inventar import finde_skins
 from zweispieler import (
     BLASS, FARBEN, GOLD, MAX_NAME, WEISS, daten_laden, daten_speichern
 )
 from zweispieler_modi import MINIGAMES, MODI
+from zweispieler_netz import Gast, Gastgeber
 
 TASTEN_TEXT = ("A / D laufen, W springen", "Pfeile laufen und springen")
 
@@ -32,8 +35,19 @@ class ZweiReiter:
         self.bilder = {}
         self.rekorde = {}
         self.namen = ["", ""]
-        # Wessen Name gerade getippt wird (0 oder 1), sonst None
+        # Was gerade getippt wird: Name 0 oder 1, "netz" (eigener Name
+        # im WLAN), "ip" (Adresse des Gastgebers), sonst None
         self.eingabe = None
+        self.text = ""
+        # Die Ansicht "Im WLAN spielen"
+        self.wlan = False
+        self.netzname = ""
+        self.netzskin = None
+        # Offene Verbindung, solange auf den anderen gewartet wird
+        self.lobby = None
+        # Fertig verbunden: die Spielschleife holt das ab
+        self.netz_start = None
+        self.adresse = ""
 
     def oeffnen(self):
 
@@ -42,6 +56,7 @@ class ZweiReiter:
         self.rekorde = daten["rekorde"]
         self.namen = daten["namen"]
         self.eingabe = None
+        self.netzname = daten["netzname"]
         self.bilder = {name: lade_bild(name) for name in self.alle}
 
         gemerkt = daten["skins"] + ["", ""]
@@ -59,6 +74,12 @@ class ZweiReiter:
                     wunsch = self.alle[0]
 
             self.wahl[i] = wunsch
+
+        if self.netzskin not in self.alle:
+            gemerkt = daten["netzskin"]
+            self.netzskin = (
+                gemerkt if gemerkt in self.alle else self.wahl[0]
+            )
 
     def skins(self):
 
@@ -87,10 +108,23 @@ class ZweiReiter:
         if self.eingabe is None:
             return
 
-        self.namen[self.eingabe] = self.namen[self.eingabe].strip()
-        self.eingabe = None
+        was, self.eingabe = self.eingabe, None
+
+        if was == "ip":
+
+            if self.text:
+                self.beitreten(self.text)
+
+            return
+
+        if was == "netz":
+            self.netzname = self.netzname.strip()
+        else:
+            self.namen[was] = self.namen[was].strip()
+
         daten = daten_laden()
         daten["namen"] = list(self.namen)
+        daten["netzname"] = self.netzname
         daten_speichern(daten)
 
     # Tasten beim Tippen eines Namens: keine davon löst sonst etwas aus
@@ -98,18 +132,40 @@ class ZweiReiter:
 
         i = self.eingabe
 
+        if i == "ip":
+
+            if event.key == pygame.K_ESCAPE:
+                self.eingabe = None
+            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                self.fertig()
+            elif event.key == pygame.K_BACKSPACE:
+                self.text = self.text[:-1]
+            elif event.unicode and event.unicode in "0123456789.":
+                self.text = (self.text + event.unicode)[:15]
+
+            return
+
+        name = self.netzname if i == "netz" else self.namen[i]
+
         if event.key in (pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER):
             self.fertig()
 
         elif event.key == pygame.K_BACKSPACE:
-            self.namen[i] = self.namen[i][:-1]
+            self._setze_name(i, name[:-1])
 
         elif (
-            len(self.namen[i]) < MAX_NAME
+            len(name) < MAX_NAME
             and self.darstellbar(event.unicode)
-            and (self.namen[i] or event.unicode != " ")
+            and (name or event.unicode != " ")
         ):
-            self.namen[i] += event.unicode
+            self._setze_name(i, name + event.unicode)
+
+    def _setze_name(self, i, name):
+
+        if i == "netz":
+            self.netzname = name
+        else:
+            self.namen[i] = name
 
     # Nur Zeichen, die die Pixel-Schrift auch malen kann
     def darstellbar(self, zeichen):
@@ -130,6 +186,78 @@ class ZweiReiter:
         daten_speichern(daten)
         self.start = self.modus or self.minigame
 
+    # ===== Über WLAN =====
+
+    def zeige_wlan(self, an):
+
+        self.abbrechen()
+        self.eingabe = None
+        self.wlan = an
+        self.menue.meldung = ""
+        self.menue.wahl = 0
+
+    def merke_netzskin(self):
+
+        self.fertig()
+        daten = daten_laden()
+        daten["netzskin"] = self.netzskin
+        daten_speichern(daten)
+
+    def eroeffnen(self):
+
+        self.abbrechen()
+        self.merke_netzskin()
+        self.menue.meldung = ""
+        self.lobby = Gastgeber(self.netzname)
+        self.adresse = netz.eigene_adresse()
+
+    def beitreten(self, ziel=""):
+
+        self.abbrechen()
+        self.merke_netzskin()
+        self.menue.meldung = ""
+        self.lobby = Gast(self.netzname, self.netzskin, ziel)
+
+    def tippe_adresse(self):
+
+        self.abbrechen()
+        self.eingabe = "ip"
+        self.text = ""
+        self.menue.meldung = ""
+
+    def abbrechen(self):
+
+        if self.lobby:
+            self.lobby.schliessen()
+            self.lobby = None
+
+    # In jedem Bild, solange das Menü offen ist
+    def aktualisieren(self):
+
+        if not self.lobby:
+            return
+
+        verbunden = self.lobby.lesen()
+
+        if self.lobby.fehler:
+            self.menue.meldung = self.lobby.fehler
+            self.abbrechen()
+
+        elif verbunden:
+            lobby, self.lobby = self.lobby, None
+            modus = self.modus or self.minigame
+            skins = [self.netzskin, self.netzskin]
+            namen = (self.netzname, lobby.partner_name)
+
+            # Die Figur des Gasts nur, wenn es sie hier auch gibt
+            if lobby.gastgeber:
+                skins[1] = (
+                    lobby.partner_skin if lobby.partner_skin in self.alle
+                    else self.wahl[1]
+                )
+
+            self.netz_start = (lobby, modus, skins, namen)
+
     # Eingabefeld für den Namen, anklickbar
     def namensfeld(self, screen, i, x):
 
@@ -142,8 +270,10 @@ class ZweiReiter:
         )
         screen.fill(menue_grafik.SCHATTEN, rect.inflate(-10, -10))
 
-        text = self.namen[i]
-        farbe = FARBEN[i]
+        if i == "netz":
+            text, farbe, leer = self.netzname, FARBEN[0], "Dein Name"
+        else:
+            text, farbe, leer = self.namen[i], FARBEN[i], f"P{i + 1}"
 
         if aktiv:
             # Blinkender Strich hinter dem Text
@@ -152,17 +282,137 @@ class ZweiReiter:
             else:
                 text += " "
         elif not text:
-            text, farbe = f"P{i + 1}", BLASS
+            text, farbe = t(leer), BLASS
 
         menue_grafik.schreiben(
             screen, text, menue.schrift, WEISS if aktiv else farbe,
             center=rect.center
         )
 
+    # Die drei Modus-Knöpfe, darunter die Minigames
+    def zeichne_modi(self):
+
+        menue = self.menue
+        mitte = v.breite // 2
+        knoepfe = [(m, m.titel) for m in MODI] + [(None, "Minigames")]
+
+        for i, (klasse, titel) in enumerate(knoepfe):
+            menue.knopf(
+                pygame.Rect(mitte - 490 + i * 340, 420, 300, 56), titel,
+                lambda klasse=klasse: self.waehle_modus(klasse),
+                gewaehlt=self.modus is klasse
+            )
+
+        if self.modus is None:
+
+            x = mitte - len(MINIGAMES) * 170 + 20
+
+            for i, klasse in enumerate(MINIGAMES):
+                menue.knopf(
+                    pygame.Rect(x + i * 340, 496, 300, 44), klasse.titel,
+                    lambda klasse=klasse: self.waehle_minigame(klasse),
+                    gewaehlt=self.minigame is klasse
+                )
+
+    def zeichne_wlan(self, screen):
+
+        menue = self.menue
+        mitte = v.breite // 2
+
+        menue.knopf(
+            pygame.Rect(30, 92, 235, 46), "< Zurück",
+            lambda: self.zeige_wlan(False)
+        )
+
+        kasten = pygame.Rect(0, 0, 250, 262)
+        kasten.midtop = (mitte, 92)
+        menue_grafik.klotz(screen, kasten, menue_grafik.STEIN, 6)
+        pygame.draw.rect(screen, FARBEN[0], (mitte - 110, 142, 220, 6))
+        self.namensfeld(screen, "netz", mitte)
+        bild = self.bilder[self.netzskin]
+        screen.blit(bild, bild.get_rect(midtop=(mitte, 148)))
+
+        if len(self.alle) > 1:
+
+            def blaettern(richtung):
+                nummer = self.alle.index(self.netzskin) + richtung
+                self.netzskin = self.alle[nummer % len(self.alle)]
+
+            for text, links, richtung in (("<", -186, -1), (">", 132, 1)):
+                menue.knopf(
+                    pygame.Rect(mitte + links, 190, 54, 60), text,
+                    lambda r=richtung: blaettern(r),
+                    farben=menue_grafik.GRUEN
+                )
+
+        for text, x, y, farbe in (
+            ("Eröffnen: du bist P1", -440, 200, FARBEN[0]),
+            ("Beitreten: du bist P2", -440, 244, FARBEN[1]),
+            ("Beide im selben WLAN", 440, 200, GOLD),
+            ("Wer eröffnet, wählt den Modus", 440, 244, WEISS)
+        ):
+            menue_grafik.schild_text(
+                screen, text, menue.klein, mitte + x, y, farbe
+            )
+
+        menue_grafik.schild_text(
+            screen, "Steuerung: WASD oder Pfeile", menue.klein, mitte, 382
+        )
+
+        if self.lobby:
+            text = (
+                t("Warte auf den Mitspieler. Deine Adresse: {}").format(
+                    self.adresse
+                )
+                if self.lobby.gastgeber else t("Suche das Spiel ...")
+            )
+            menue_grafik.schild_text(
+                screen, text, menue.klein, mitte, 600, GOLD
+            )
+
+            if self.lobby.gastgeber:
+                self.zeichne_modi()
+
+            menue.knopf(
+                pygame.Rect(mitte - 160, 672, 320, 42), "Abbrechen",
+                self.abbrechen, farben=menue_grafik.ROT
+            )
+            return
+
+        self.zeichne_modi()
+
+        if self.eingabe == "ip":
+            menue_grafik.schild_text(
+                screen,
+                t("Adresse des Gastgebers: {}").format(self.text + "_"),
+                menue.klein, mitte, 692
+            )
+        else:
+
+            for text, x, aktion in (
+                ("Spiel eröffnen", -500, self.eroeffnen),
+                ("Spiel suchen", -160, self.beitreten),
+                ("Adresse eingeben", 180, self.tippe_adresse)
+            ):
+                menue.knopf(
+                    pygame.Rect(mitte + x, 672, 320, 42), text, aktion,
+                    farben=menue_grafik.GRUEN
+                )
+
+        y = 570
+
+        for zeile in (self.modus or self.minigame).ziel[:3]:
+            menue_grafik.schild_text(screen, zeile, menue.klein, mitte, y)
+            y += 38
+
     def zeichnen(self, screen):
 
         menue = self.menue
         mitte = v.breite // 2
+
+        if self.wlan:
+            self.zeichne_wlan(screen)
+            return
 
         # ===== Figuren =====
 
@@ -202,26 +452,7 @@ class ZweiReiter:
 
         # ===== Modus =====
 
-        knoepfe = [(m, m.titel) for m in MODI] + [(None, "Minigames")]
-
-        for i, (klasse, titel) in enumerate(knoepfe):
-            menue.knopf(
-                pygame.Rect(mitte - 490 + i * 340, 420, 300, 56), titel,
-                lambda klasse=klasse: self.waehle_modus(klasse),
-                gewaehlt=self.modus is klasse
-            )
-
-        if self.modus is None:
-
-            x = mitte - len(MINIGAMES) * 170 + 20
-
-            for i, klasse in enumerate(MINIGAMES):
-                menue.knopf(
-                    pygame.Rect(x + i * 340, 496, 300, 44), klasse.titel,
-                    lambda klasse=klasse: self.waehle_minigame(klasse),
-                    gewaehlt=self.minigame is klasse
-                )
-
+        self.zeichne_modi()
         gewaehlt = self.modus or self.minigame
         y = 570
 
@@ -241,4 +472,8 @@ class ZweiReiter:
         menue.knopf(
             pygame.Rect(mitte - 180, 672, 360, 42), "Start", self.los,
             farben=menue_grafik.GRUEN
+        )
+        menue.knopf(
+            pygame.Rect(mitte + 240, 672, 340, 42), "Im WLAN spielen",
+            lambda: self.zeige_wlan(True)
         )

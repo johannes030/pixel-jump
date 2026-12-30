@@ -14,6 +14,8 @@ from helfer import pfad
 
 DATEI = "turm.json"
 NAME_DATEI = "name.json"
+# Namen, deren Geist ausgeschaltet ist
+AUS_DATEI = "geister_aus.json"
 # So hieß man, bevor man sich einen Namen gegeben hat
 OHNE_NAME = ("Ich", "Me")
 ENDUNG = ".pjgeist"
@@ -24,7 +26,7 @@ MAX_CODE = 20
 MAX_NAME = 12
 MAX_PUNKTE = 30000
 MAX_GEIST_DATEI = 1_500_000
-PLAETZE = 5
+PLAETZE = 6
 # Zeit-Codes ("ZEIT1234"): wer zuerst so viele Meter schafft
 ZIEL = 100
 # So viele Geister von Freunden je Code
@@ -81,6 +83,28 @@ def speichere_name(name):
 
     except OSError as fehler:
         print("Name nicht gespeichert:", fehler)
+
+
+def geister_aus():
+
+    try:
+        with open(pfad(AUS_DATEI), encoding="utf-8") as f:
+            return {str(n) for n in json.load(f)}
+
+    except (OSError, ValueError, TypeError):
+        return set()
+
+
+def schalte_geist(name):
+
+    aus = geister_aus() ^ {name.casefold()}
+
+    try:
+        with open(pfad(AUS_DATEI), "w", encoding="utf-8") as f:
+            json.dump(sorted(aus), f)
+
+    except OSError as fehler:
+        print("Geist-Haken nicht gespeichert:", fehler)
 
 
 def ist_zeit(code):

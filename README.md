@@ -75,6 +75,7 @@ Aus einem Code wird immer derselbe Turm. So spielen alle unter gleichen Bedingun
 Die Rangliste zeigt von jedem Spieler den besten Lauf. Weil das Spiel ohne Server auskommt,
 kommen die Läufe deiner Freunde als **Geist-Datei** zu dir: Sie klicken „Geist verschicken“,
 du „Geist laden“. Dann kletterst du neben ihren Geistern und sie stehen in deiner Rangliste.
+Mit dem Haken hinter einem Namen schaltest du diesen Geist ein oder aus, auch deinen eigenen.
 
 ### Live-Rennen
 
@@ -109,6 +110,21 @@ eingeben“). Fragt Windows nach der Firewall, „Zugriff zulassen“ für priva
 
 Die Namen tippt man direkt im Reiter „2 Spieler“ ein. Wettrennen und Heiße Bombe gehen
 über 3 Runden, ein Unentschieden wird wiederholt.
+
+### 2 Spieler im WLAN
+
+Alle vier Modi gehen auch mit zwei PCs im selben WLAN.
+
+1. Auf beiden PCs im Reiter „2 Spieler“ auf „Im WLAN spielen“ und den eigenen Namen eintragen
+2. Einer wählt den Modus und klickt „Spiel eröffnen“ (Spieler 1)
+3. Der andere klickt „Spiel suchen“ (Spieler 2). Findet er nichts: „Adresse eingeben“ und die
+   Adresse abtippen, die beim ersten PC steht
+
+Beide steuern mit `WASD` oder den Pfeiltasten. Die Partie läuft auf dem PC, der sie eröffnet
+hat, der andere sieht dessen Bild (in dessen Sprache). Dort pausiert `ESC` für beide, beim
+zweiten PC verlässt zweimal `ESC` die Partie. Fragt Windows nach der Firewall, „Zugriff
+zulassen“ für private Netzwerke wählen. Nur in einem Netz spielen, dem du vertraust: Die
+Verbindung ist nicht verschlüsselt.
 
 ## Figuren
 

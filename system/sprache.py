@@ -9,6 +9,31 @@ import variabel as v
 from orte import DATEN
 
 ENGLISCH = {
+    # 2 Spieler über WLAN
+    "Im WLAN spielen": "Play over Wi-Fi",
+    "< Zurück": "< Back",
+    "Dein Name": "Your name",
+    "Eröffnen: du bist P1": "Host: you are P1",
+    "Beitreten: du bist P2": "Join: you are P2",
+    "Beide im selben WLAN": "Both on the same Wi-Fi",
+    "Wer eröffnet, wählt den Modus": "The host picks the mode",
+    "Steuerung: WASD oder Pfeile": "Controls: WASD or arrows",
+    "WASD oder Pfeile\nlaufen und springen": "WASD or arrows\nmove and jump",
+    "Spiel eröffnen": "Host game",
+    "Spiel suchen": "Find game",
+    "Suche das Spiel ...": "Looking for the game ...",
+    "Warte auf den Gastgeber ...": "Waiting for the host ...",
+    "Nochmal ESC: Verlassen": "ESC again: Leave",
+    "E: Neustart   ESC: Pause (Gast: verlassen)   T: Ton":
+        "E: Restart   ESC: Pause (guest: leave)   T: Sound",
+    "Der Anschluss ist belegt. Läuft schon ein Spiel?":
+        "The port is busy. Is a game already running?",
+    "Diese Adresse gibt es nicht.": "That address is not valid.",
+    "Die Suche geht gerade nicht.": "Searching does not work right now.",
+    "Der Mitspieler hat das Spiel verlassen.": "The other player left.",
+    "Die Verbindung ist abgerissen.": "The connection was lost.",
+    "Der Mitspieler ist ins Menü gegangen.":
+        "The other player went to the menu.",
     # Pause, Turm-Duell, Live-Rennen, Update
     "Weiter": "Continue",
     "Neustart": "Restart",
@@ -438,7 +463,7 @@ ENGLISCH = {
     "Turm-Duell bei Pixel Jump! Code: {}":
         "Tower duel in Pixel Jump! Code: {}",
     "Kopiert. Füge es in den Chat ein.": "Copied. Paste it into the chat.",
-    "Geister zum Jagen: {}": "Ghosts to chase: {}",
+
     "{} klettert noch: {}": "{} is still climbing: {}",
     "Du: {}": "You: {}",
     "Turnier: Runde {} von {}   Stand {} : {}":

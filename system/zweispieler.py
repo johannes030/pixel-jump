@@ -56,7 +56,11 @@ ANLAUF = 90
 
 def daten_laden():
 
-    daten = {"rekorde": {}, "skins": [], "namen": ["", ""]}
+    daten = {
+        "rekorde": {}, "skins": [], "namen": ["", ""],
+        # Eigener Name und Figur beim Spielen über WLAN
+        "netzname": "", "netzskin": ""
+    }
 
     try:
         with open(pfad(DATEI), encoding="utf-8") as datei:
@@ -68,6 +72,8 @@ def daten_laden():
         daten["skins"] = [str(s) for s in gelesen.get("skins", [])]
         namen = [str(n)[:MAX_NAME] for n in gelesen.get("namen", [])]
         daten["namen"] = (namen + ["", ""])[:2]
+        daten["netzname"] = str(gelesen.get("netzname", ""))[:MAX_NAME]
+        daten["netzskin"] = str(gelesen.get("netzskin", ""))
 
     except (OSError, ValueError, TypeError, AttributeError):
         pass
@@ -258,6 +264,9 @@ def klartext(screen, text, schrift, farbe, x, y):
 
 # Eine Partie: Erklärbild, Runden, Ergebnis
 class ZweiSpiel:
+
+    # True beim Gastgeber übers WLAN (zweispieler_netz.HostSpiel)
+    netz = False
 
     def __init__(self, modus, skins, effekte, namen=("", "")):
 
@@ -510,7 +519,9 @@ class ZweiSpiel:
             )
 
         umriss_text(
-            screen, "E: Neustart   ESC: Pause   T: Ton", self.klein,
+            screen,
+            "E: Neustart   ESC: Pause (Gast: verlassen)   T: Ton"
+            if self.netz else "E: Neustart   ESC: Pause   T: Ton", self.klein,
             WEISS, v.breite // 2, v.hoehe - 18
         )
 
@@ -739,10 +750,16 @@ class ZweiSpiel:
             text_zeichnen(screen, zeile, self.mittel, WEISS, mitte, y)
             y += 34
 
-        for i, text in enumerate((
+        tasten = (
             "A / D laufen\nW springen",
             "Pfeile laufen\nPfeil hoch springen"
-        )):
+        )
+
+        # Übers WLAN hat jeder seine eigene Tastatur
+        if self.netz:
+            tasten = ("WASD oder Pfeile\nlaufen und springen",) * 2
+
+        for i, text in enumerate(tasten):
             x = mitte - 260 + i * 520
             figur = self.figuren[i]
             screen.blit(figur.bild, figur.bild.get_rect(

@@ -342,6 +342,8 @@ class Effekte:
         self.toene.update(extra_toene())
 
         self.stumm = False
+        # Beim Gastgeber übers WLAN: Liste der Töne für den Gast
+        self.mithoeren = None
 
         # Eigener Kanal, damit Effekte die Musik nicht abbrechen
         self.musik = hintergrund_musik()
@@ -412,6 +414,9 @@ class Effekte:
             self.ton_umschalten()
 
     def spiele(self, name):
+
+        if self.mithoeren is not None:
+            self.mithoeren.append(name)
 
         if not self.stumm and self.toene[name] is not None:
             self.toene[name].play()

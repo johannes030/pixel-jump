@@ -557,6 +557,7 @@ class SpielMenue:
 
         self.turm.abbrechen()
         self.turm.eingabe = None
+        self.zwei.abbrechen()
         self.nummer = nummer % len(self.reiter)
         self.meldung = ""
         self.knoepfe = []
@@ -566,6 +567,7 @@ class SpielMenue:
     def aktualisieren(self):
 
         self.spielen.aktualisieren()
+        self.zwei.aktualisieren()
 
     # Tasten und Maus. True: die Taste gehört dem Code-Feld
     def ereignis(self, event):
@@ -728,6 +730,8 @@ class SpielMenue:
         menue_grafik.umriss_text(
             screen,
             "TAB Reiter wechseln   ESC zurück" if self.codes_offen
+            else "Tippen   ENTER: fertig   ESC: abbrechen"
+            if self.zwei.eingabe == "ip"
             else "Name tippen   ENTER oder ESC: fertig"
             if self.zwei.eingabe is not None
             else "Tippen   ENTER: fertig   ESC: abbrechen"

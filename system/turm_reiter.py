@@ -267,6 +267,20 @@ class TurmAnsicht:
 
     # ===== Zeichnen =====
 
+    def haken(self, screen, x, y, name, an):
+
+        rect = pygame.Rect(0, 0, 18, 16)
+        rect.center = (x, y)
+        self.menue.knopf(
+            rect, "", lambda: turm_daten.schalte_geist(name)
+        )
+
+        if an:
+            pygame.draw.lines(screen, (90, 230, 120), False, [
+                (rect.x + 4, rect.centery), (rect.centerx - 1, rect.bottom - 4),
+                (rect.right - 4, rect.y + 3)
+            ], 4)
+
     def zeichnen(self, screen):
 
         menue = self.menue
@@ -296,12 +310,12 @@ class TurmAnsicht:
         )
         knopf(mitte + 300, 213, 270, t("Name: {}").format(name),
               lambda: self.tippe("name"))
-        knopf(mitte - 570, 420, 270, "Neu: Höhe",
+        knopf(mitte - 570, 442, 270, "Neu: Höhe",
               lambda: self.waehle(turm_daten.neuer_code()))
-        knopf(mitte - 280, 420, 270, "Neu: Zeit",
+        knopf(mitte - 280, 442, 270, "Neu: Zeit",
               lambda: self.waehle(turm_daten.neuer_code(zeit=True)))
-        knopf(mitte + 10, 420, 270, "Code teilen", self.teile)
-        knopf(mitte + 300, 420, 270, "Code eingeben",
+        knopf(mitte + 10, 442, 270, "Code teilen", self.teile)
+        knopf(mitte + 300, 442, 270, "Code eingeben",
               lambda: self.tippe("code"))
 
         # Bestenliste
@@ -313,28 +327,27 @@ class TurmAnsicht:
                 mitte, 340
             )
 
+        # Hinter jedem Namen mit Geist ein Haken zum Ein- und Ausschalten
+        mit_geist = {g["name"].casefold() for g in self.daten["fremde"]}
+
+        if self.daten["geist"]:
+            mit_geist.add(self.daten["geist"]["name"].casefold())
+
+        aus = turm_daten.geister_aus()
+
         for i, platz in enumerate(liste):
+            y = 272 + i * 29
             menue_grafik.umriss_text(
                 screen,
                 "%d. %s  %s" % (i + 1, platz["name"], turm_daten.wert_text(
                     self.code, platz["meter"], platz["zeit"]
                 )),
-                menue.klein, WEISS, mitte, 290 + i * 25
+                menue.klein, WEISS, mitte, y
             )
 
-        fremde = self.daten["fremde"]
-
-        if fremde:
-            menue_grafik.schild_text(
-                screen,
-                t("Geister zum Jagen: {}").format(", ".join(
-                    "%s (%s)" % (g["name"], turm_daten.wert_text(
-                        self.code, g["meter"], g["zeit"]
-                    ))
-                    for g in fremde
-                )),
-                menue.klein, mitte, 490, GOLD
-            )
+            if platz["name"].casefold() in mit_geist:
+                self.haken(screen, mitte + 200, y, platz["name"],
+                           platz["name"].casefold() not in aus)
 
         knopf(mitte - 340, 515, 320, "Geist verschicken", self.verschicke,
               menue_grafik.GRUEN)

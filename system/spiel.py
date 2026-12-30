@@ -30,6 +30,7 @@ from tutorial import Tutorial
 from update import Update
 from wetter import Wetter
 from zweispieler import ZweiSpiel
+from zweispieler_netz import GastSpiel, HostSpiel, partie
 
 # Kleiner Puffer, damit Töne ohne Verzögerung kommen
 pygame.mixer.pre_init(22050, -16, 1, 512)
@@ -182,6 +183,13 @@ while v.laeuft:
     if menue.online_skins.abholen(bestwert):
         spielerdaten.speichern(bestwert)
 
+    # 2 Spieler über WLAN: Verbindung weg, also zurück in den Reiter
+    if isinstance(level_lauf, (HostSpiel, GastSpiel)) and (
+        level_lauf.ende is not None
+    ):
+        pause_bild.schliessen()
+        pygame.event.post(pygame.event.Event(pygame.USEREVENT))
+
     # Einmalige Ereignisse: Fenster schließen und Tastendrücke
     for event in pygame.event.get():
 
@@ -290,9 +298,13 @@ while v.laeuft:
 
             # Im 2-Spieler-Ergebnis: Knöpfe, "Menü" führt in den Reiter
             zum_reiter = (
-                isinstance(level_lauf, ZweiSpiel)
+                isinstance(level_lauf, (ZweiSpiel, GastSpiel))
                 and level_lauf.ereignis(event) == "menue"
             )
+
+            # Beim Gast entscheidet allein ereignis(), auch über ESC
+            if isinstance(level_lauf, GastSpiel) and not zum_reiter:
+                continue
 
             # Im Rennen: erst beim zweiten ESC raus, E gibt es nicht
             if isinstance(level_lauf, Rennen) and level_lauf.behaelt(event):
@@ -306,6 +318,10 @@ while v.laeuft:
             elif zum_reiter:
                 menue.zeige(menue.reiter.index(menue.zwei))
                 menue.offen = True
+
+                if isinstance(level_lauf, (HostSpiel, GastSpiel)):
+                    menue.meldung = level_lauf.ende or ""
+                    level_lauf.schliessen()
 
             else:
                 if event.type != pygame.KEYDOWN:
@@ -371,6 +387,12 @@ while v.laeuft:
         menue.zwei.start = None
         menue.offen = False
 
+    # Dasselbe übers WLAN, sobald beide verbunden sind
+    if menue.zwei.netz_start is not None:
+        level_lauf = partie(*menue.zwei.netz_start, effekte)
+        menue.zwei.netz_start = None
+        menue.offen = False
+
     # Verbunden: das Live-Rennen beginnt
     if menue.turm.start is not None:
         level_lauf = Rennen(menue.turm.start, effekte)
@@ -380,6 +402,9 @@ while v.laeuft:
     # Wer das Menü schließt, wartet nicht mehr auf Mitspieler
     elif not menue.offen:
         menue.turm.abbrechen()
+
+    if not menue.offen:
+        menue.zwei.abbrechen()
 
     menue.update.neustart_wenn_fertig()
 
@@ -396,6 +421,10 @@ while v.laeuft:
     # In der Pause steht alles
     if pause_bild.offen:
         pause_bild.zeichnen(screen)
+
+        if isinstance(level_lauf, HostSpiel):
+            level_lauf.sende_bild(screen, pause=True)
+
         pygame.display.flip()
         clock.tick(v.fps)
         continue
@@ -454,6 +483,10 @@ while v.laeuft:
     if level_lauf is not None:
         level_lauf.schritt(tasten, dt)
         level_lauf.zeichnen(screen)
+
+        if isinstance(level_lauf, HostSpiel):
+            level_lauf.sende_bild(screen)
+
         pygame.display.flip()
         clock.tick(v.fps)
         continue
@@ -848,5 +881,8 @@ while v.laeuft:
     # Fertiges Bild anzeigen und auf den nächsten Takt warten
     pygame.display.flip()
     clock.tick(v.fps)
+
+if isinstance(level_lauf, (HostSpiel, GastSpiel)):
+    level_lauf.schliessen()
 
 pygame.quit()

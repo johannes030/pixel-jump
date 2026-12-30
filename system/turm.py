@@ -112,10 +112,13 @@ class TurmLauf:
         self.beste = turm_daten.rangliste(self.code, daten)
         # [(Beschriftung, Zeiten, Weg)]
         eigene = [(t("Dein Bester"), daten["geist"])] if daten["geist"] else []
+        # Ohne Haken in der Rangliste bleibt der Geist weg
+        aus = turm_daten.geister_aus()
         self.geister = [
             (name, [p[0] for p in lauf["weg"]], lauf["weg"])
             for name, lauf in
             eigene + [(g["name"], g) for g in daten["fremde"]]
+            if lauf["name"].casefold() not in aus
         ]
 
         self.anzeige.zuruecksetzen()
