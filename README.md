@@ -1,25 +1,42 @@
 # Pixel Jump
 
-Ein vertikaler Plattformer im Pixel-Stil: Spring so hoch du kannst, spiele 16 Level
-oder baue deine eigenen. Geschrieben in Python mit pygame.
+Ein vertikaler Plattformer im Pixel-Stil für Windows: Spring so hoch du kannst, tritt gegen
+Freunde an, spiele 16 Level oder baue deine eigenen. Geschrieben in Python mit pygame.
 
-*A pixel-art vertical platformer with an endless mode, 16 levels and a level editor.
-The game is in English by default; German can be selected in the settings.*
+*A pixel-art vertical platformer with an endless mode, tower duels with friends, 16 levels,
+two-player modes and a level editor. The game is in English by default; German can be
+selected in the settings.*
 
 ![Startbildschirm](docs/start.png)
 
-## Spielen
+## Herunterladen und spielen
 
-**[PixelJump.exe herunterladen](https://github.com/johannes030/pixel-jump/releases/latest/download/PixelJump.exe)** (Windows)
+**[PixelJump.exe herunterladen](https://github.com/johannes030/pixel-jump/releases/latest/download/PixelJump.exe)**
 
 Herunterladen, starten, fertig. Python wird dafür nicht gebraucht.
 
 > Die Datei ist nicht signiert, deshalb kann Windows beim ersten Start warnen.
 > Dann auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken.
 
-Neben der `.exe` legt das Spiel den Ordner `spielerdaten` an. Dort liegen Rekord,
-Einstellungen, eigene Skins und eigene Level. Wer die `.exe` verschiebt, nimmt
-diesen Ordner mit.
+- **Updates:** Gibt es eine neue Version, meldet sich das Spiel. Im Menü auf „Neue Version
+  laden“ klicken, den Rest macht es selbst.
+- **Deine Daten:** Neben der `.exe` legt das Spiel den Ordner `spielerdaten` an (Rekord,
+  Einstellungen, eigene Skins und Level). Wer die `.exe` verschiebt, nimmt ihn mit.
+
+Beim ersten Start führt ein Tutorial durch das Spiel. ESC gedrückt halten überspringt es;
+in den Einstellungen (letzte Zeile) startet man es erneut.
+
+## Das Hauptmenü
+
+Es ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
+
+| Schild | Wirkung |
+|---|---|
+| Start | los geht's (Endlos, das gewählte Level oder Turm-Duell) |
+| Menü | „Spielen“, „2 Spieler“, „Community Level“, „Code“ und „Online-Skins“ |
+| Rucksack | Inventar mit deinen Figuren |
+| Zahnrad | Einstellungen |
+| X | Spiel beenden |
 
 ## Steuerung
 
@@ -28,72 +45,61 @@ diesen Ordner mit.
 | `A` / `D` | laufen (in den Einstellungen auf Pfeiltasten änderbar) |
 | `Leertaste` | springen (auch auf `W` oder Pfeil hoch änderbar) |
 | `E` | neu starten |
-| `T` | Ton an / aus |
-| `M` | Vollbild an / aus (auch in den Einstellungen) |
-| `ESC` / `P` | Pause in einer laufenden Runde (auch von selbst, wenn das Fenster nicht mehr vorne ist) |
+| `ESC` / `P` | Pause in einer laufenden Runde |
 | `ESC` | sonst: eine Ebene zurück |
+| `T` | Ton an / aus |
+| `M` | Vollbild an / aus |
 
-In allen Menüs: mit `WASD` oder den Pfeiltasten wählen, `ENTER` oder `Leertaste` bestätigen,
-`X` oder `Entf` löschen (Inventar, eigene Level, Level-Editor). `T` und `M` gehen überall im Spiel,
-nur nicht beim Tippen eines Codes oder Namens.
+In Menüs wählt man mit `WASD` oder den Pfeiltasten, bestätigt mit `ENTER` oder `Leertaste`
+und löscht mit `X` oder `Entf`.
 
-Das Hauptmenü ist selbst spielbar: Spring gegen ein Schild, um es auszulösen.
+## Spielarten
 
-| Schild | Wirkung |
-|---|---|
-| Start | los geht's (Endlos-Modus oder das gewählte Level) |
-| Menü | Reiter „Spielen“, „2 Spieler“, „Community Level“, „Code“ und „Online-Skins“ |
-| Rucksack | Inventar mit deinen Figuren |
-| Zahnrad | Einstellungen |
-| X | Spiel beenden |
+### Endlos
 
-Beim ersten Start führt ein Tutorial durch das ganze Spiel. ESC gedrückt halten überspringt es; in den Einstellungen (letzte Zeile) startet man es erneut.
-
-## Was drin ist
-
-**Endlos-Modus**
 - Plattformen aus Gras, Stein und Eis, dazu fahrende, fallende und Stachel-Plattformen
-- Je höher, desto schwerer
+- Je höher, desto schwerer, und der Himmel wird dunkler
 - Zeit-Challenges, Meilensteine und eine Linie bei deinem Rekord
 - Windböen, Schneezonen und ein Heißluftballon, der dich nach oben tragen kann
-- Der Himmel wird mit der Höhe dunkler
 
-**Level-Modus**
-- 16 Level mit verzweigten Wegen, von leicht bis extrem (die `.exe` lädt sie
-  beim ersten Öffnen aus dem Internet, danach gehen sie auch offline)
+### Turm-Duell
+
+Aus einem Code wird immer derselbe Turm. So spielen alle unter gleichen Bedingungen.
+
+1. Im Menü unter „Spielen“ auf „Turm-Duell“ klicken
+2. Deinen Namen eintragen (Knopf „Name“)
+3. „Neu: Höhe“ (wer kommt am höchsten?) oder „Neu: Zeit“ (wer ist zuerst auf 100 m?)
+4. „Code teilen“ und an Freunde schicken. Sie tippen ihn bei „Code eingeben“ ein
+5. Gegen das Start-Schild springen und klettern
+
+Die Rangliste zeigt von jedem Spieler den besten Lauf. Weil das Spiel ohne Server auskommt,
+kommen die Läufe deiner Freunde als **Geist-Datei** zu dir: Sie klicken „Geist verschicken“,
+du „Geist laden“. Dann kletterst du neben ihren Geistern und sie stehen in deiner Rangliste.
+
+### Live-Rennen
+
+Zwei PCs im selben WLAN spielen denselben Turm gleichzeitig. Drei Runden sind ein Turnier.
+Einer klickt „Rennen eröffnen“, der andere „Rennen suchen“ (findet er nichts: „Adresse
+eingeben“). Fragt Windows nach der Firewall, „Zugriff zulassen“ für private Netzwerke wählen.
+
+### Level
+
+- 16 Level mit verzweigten Wegen, von leicht bis extrem (die `.exe` lädt sie beim ersten
+  Öffnen aus dem Internet, danach gehen sie auch offline)
 - Bestzeit für jedes Level, und ein Geist zeigt deinen schnellsten Lauf
-- Level-Editor: mit der Maus eigene Level bauen und wieder löschen
-- Level als Datei laden und teilen
-- Community Level und Skins direkt im Spiel herunterladen
+- Level-Editor: mit der Maus eigene Level bauen, als Datei speichern und teilen
+- Community Level direkt im Spiel herunterladen
 
 ![Level-Auswahl](docs/level.png)
 
-**Turm-Duell** (Menü, Reiter „Spielen“)
-- Aus einem Code wird immer derselbe Turm: Code erstellen, teilen, der Freund gibt ihn ein
-- Höhen-Turm (`TURM1234`): Wer kommt am höchsten? Zeit-Turm (`ZEIT1234`): Wer ist zuerst
-  auf 100 m?
-- Rangliste je Code mit dem besten Lauf jedes Spielers, deinen Namen wählst du selbst
-- Ein Geist zeigt deinen besten Lauf
-- Geist als Datei verschicken und gegen die Geister mehrerer Freunde klettern
-- **Live-Rennen:** zwei PCs im selben WLAN, drei Runden sind ein Turnier. Einer klickt
-  „Rennen eröffnen“, der andere „Rennen suchen“. Fragt Windows beim ersten Mal nach
-  der Firewall, „Zugriff zulassen“ für private Netzwerke wählen
-
-**Updates:** Die `.exe` meldet neue Versionen und lädt sie im Menü mit einem Klick.
-
-**2 Spieler** (an einer Tastatur)
+### 2 Spieler an einer Tastatur
 
 | Modus | Darum geht es |
 |---|---|
 | Am Seil | Zusammen klettern, ohne dass das Seil reißt |
-| Wettrennen | Wer unten rausfällt, verliert. Mit Items und Kopfsprung, 3 Runden |
+| Wettrennen | Wer unten rausfällt, verliert. Mit Items und Kopfsprung |
 | Lava-Flucht | Zusammen vor der Lava fliehen und den anderen aus der Blase befreien |
-| Heiße Bombe | Die Bombe durch Berühren weitergeben, 3 Runden |
-
-- Im Reiter „2 Spieler“ aufs Namensfeld klicken und den eigenen Namen tippen (bis 10 Zeichen)
-- Wettrennen und Heiße Bombe gehen immer über 3 Runden. Unentschieden zählt nicht und wird
-  wiederholt, so gibt es immer einen Gesamtsieger
-- Am Ende: „Nochmal spielen“ oder „Menü“ (Maus, oder `A`/`D` bzw. Pfeile und `ENTER`)
+| Heiße Bombe | Die Bombe durch Berühren weitergeben |
 
 | Wirkung | Spieler 1 | Spieler 2 |
 |---|---|---|
@@ -101,14 +107,18 @@ Beim ersten Start führt ein Tutorial durch das ganze Spiel. ESC gedrückt halte
 | springen | `W` | Pfeil hoch |
 | Seil einholen | `S` | Pfeil runter |
 
-**Figuren**
-- Inventar mit verschiedenen Skins, die Statue im Spiel trägt immer deinen Skin
-- Eigene Skins malen oder aus einem Foto erzeugen (Plus-Feld im Inventar). Für die
-  Foto-Funktion lädt das Spiel beim ersten Mal ein Erkennungs-Modell von Google herunter.
-- Im Inventar: `B` bearbeitet einen Skin (mitgelieferte werden als Kopie gespeichert),
-  zweimal `X` löscht einen selbst gemachten
-- Geheime Codes schalten Extras frei, auch neue Codes aus dem Internet (Reiter „Code“).
-  Ein Skin mit Code erscheint nicht unter „Online-Skins“
+Die Namen tippt man direkt im Reiter „2 Spieler“ ein. Wettrennen und Heiße Bombe gehen
+über 3 Runden, ein Unentschieden wird wiederholt.
+
+## Figuren
+
+- Verschiedene Skins im Inventar, die Statue im Spiel trägt immer deinen
+- Eigene Skins malen oder aus einem Foto erzeugen (Plus-Feld). Für die Foto-Funktion lädt
+  das Spiel beim ersten Mal ein Erkennungs-Modell von Google herunter
+- `B` bearbeitet einen Skin (mitgelieferte werden als Kopie gespeichert), zweimal `X`
+  löscht einen selbst gemachten
+- Weitere Skins unter „Online-Skins“
+- Geheime Codes (Reiter „Code“) schalten Extras frei
 
 ## Aus dem Quellcode starten
 
