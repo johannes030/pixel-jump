@@ -21,6 +21,7 @@ from codes import CodeFenster
 from level_nachladen import Nachladen
 from online_level import OnlineReiter
 from online_skins import OnlineSkinReiter
+from turm_reiter import TurmAnsicht
 from helfer import pfad
 from himmel import Himmel
 from orte import EXE, SYSTEM
@@ -87,6 +88,8 @@ class SpielenReiter:
 
     def oeffnen(self):
 
+        self.menue.turm.oeffnen()
+
         # Bei jedem Öffnen neu lesen
         self.nachladen.starte()
         self.eingebaute = level_daten.eingebaute()
@@ -129,6 +132,8 @@ class SpielenReiter:
     def waehle_modus(self, modus):
 
         self.modus = modus
+        self.menue.turm.abbrechen()
+        self.menue.turm.eingabe = None
         self.menue.meldung = ""
 
     # Taste X / Entf: das gewählte eigene Level, wenn man es gerade sieht
@@ -218,6 +223,8 @@ class SpielenReiter:
     # In jedem Bild: Editor zugemacht, dann Liste neu lesen
     def aktualisieren(self):
 
+        self.menue.turm.aktualisieren()
+
         if self.nachladen.abholen():
             self.oeffnen()
 
@@ -286,6 +293,27 @@ class SpielenReiter:
                 midtop=(rect.centerx, rect.bottom - 26)
             )
 
+    # Nur in der .exe und nur, wenn GitHub eine neuere hat
+    def zeichne_update(self):
+
+        update = self.menue.update
+
+        if update is None or update.neu is None:
+            return
+
+        if update.laedt:
+            text = t("Lade ... {} %").format(update.prozent)
+        else:
+            text = "Neue Version laden"
+
+        self.menue.knopf(
+            pygame.Rect(30, 92, 235, 52), text, update.laden,
+            farben=menue_grafik.GRUEN
+        )
+
+        if update.fehler:
+            self.menue.meldung = update.fehler
+
     # Fünf eingebaute Level je Seite, mit Pfeilen links und rechts
     def zeichne_eingebaute(self, screen):
 
@@ -351,10 +379,20 @@ class SpielenReiter:
             (("endlos", "Endlos-Modus"), ("level", "Level-Modus"))
         ):
             menue.knopf(
-                pygame.Rect(mitte - 340 + i * 360, 92, 320, 52), text,
+                pygame.Rect(mitte - 465 + i * 320, 92, 290, 52), text,
                 lambda modus=modus: self.waehle_modus(modus),
                 gewaehlt=self.modus == modus
             )
+
+        menue.knopf(
+            pygame.Rect(mitte + 175, 92, 290, 52), "Turm-Duell",
+            lambda: self.waehle_modus("turm"), gewaehlt=self.modus == "turm"
+        )
+        self.zeichne_update()
+
+        if self.modus == "turm":
+            menue.turm.zeichnen(screen)
+            return
 
         if self.modus == "endlos":
             menue_grafik.schild_text(
@@ -455,8 +493,12 @@ class SpielMenue:
 
         self.schrift = pygame.font.Font(pfad(v.schrift_hud), 18)
         self.klein = pygame.font.Font(pfad(v.schrift_hud), 14)
+        # Die Spielschleife setzt das Update ein (im Tutorial bleibt es None)
+        self.update = None
+        self.turm = TurmAnsicht(self)
         self.spielen = SpielenReiter(self)
         self.code = CodeReiter(self)
+        self.code.fenster.turm = self.waehle_turm
         self.online = OnlineReiter(self)
         self.zwei = ZweiReiter(self)
         self.online_skins = OnlineSkinReiter(self)
@@ -488,13 +530,22 @@ class SpielMenue:
     @property
     def tippt(self):
 
-        return self.codes_offen or self.zwei.eingabe is not None
+        return (
+            self.codes_offen or self.zwei.eingabe is not None
+            or self.turm.eingabe is not None
+        )
 
     # Solange der Editor offen ist, wartet das Menü
     @property
     def wartet(self):
 
         return self.spielen.prozess is not None
+
+    # Ein Turm-Code wurde im Code-Fenster eingegeben
+    def waehle_turm(self, code):
+
+        self.turm.waehle(code)
+        self.spielen.modus = "turm"
 
     def oeffnen(self):
 
@@ -504,6 +555,8 @@ class SpielMenue:
 
     def zeige(self, nummer):
 
+        self.turm.abbrechen()
+        self.turm.eingabe = None
         self.nummer = nummer % len(self.reiter)
         self.meldung = ""
         self.knoepfe = []
@@ -530,6 +583,16 @@ class SpielMenue:
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 self.zwei.fertig()
+
+        # Dasselbe für Code und Adresse im Turm-Duell
+        if self.turm.eingabe is not None:
+
+            if event.type == pygame.KEYDOWN:
+                self.turm.taste(event)
+                return False
+
+            if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                self.turm.fertig()
 
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
 
@@ -667,6 +730,8 @@ class SpielMenue:
             "TAB Reiter wechseln   ESC zurück" if self.codes_offen
             else "Name tippen   ENTER oder ESC: fertig"
             if self.zwei.eingabe is not None
+            else "Tippen   ENTER: fertig   ESC: abbrechen"
+            if self.turm.eingabe is not None
             else "Maus oder WASD/Pfeile + ENTER   TAB Reiter   ESC zurück",
             self.klein, WEISS, v.breite // 2, 760
         )

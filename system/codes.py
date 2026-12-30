@@ -1,5 +1,6 @@
 # Das Code-Fenster: Code eintippen und damit etwas freischalten.
 
+import re
 import pygame
 import menue_grafik
 import online_codes
@@ -58,6 +59,9 @@ CODES = {
 
 MAX_LAENGE = 20
 
+# Codes aus dem Turm-Duell (ältere mit Minus)
+TURM_CODE = re.compile(r"(TURM|ZEIT)-?[0-9]{4}")
+
 # Meldungen, wenn ein Online-Code nicht klappt
 ONLINE_FEHLER = {
     "falsch": "Unbekannter Code",
@@ -73,6 +77,8 @@ class CodeFenster:
 
         self.schrift = pygame.font.Font(pfad(v.schrift_hud), 20)
         self.offen = False
+        # Wählt einen Turm aus; setzt das Spielmenü ein
+        self.turm = None
         # Fragt im Hintergrund nach Online-Codes
         self.online = online_codes.Pruefung()
         self.oeffnen()
@@ -98,9 +104,17 @@ class CodeFenster:
         elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             return self.pruefen(daten)
 
-        # Nur Buchstaben, Zahlen und Unterstrich annehmen
-        elif (event.unicode.isalnum() or event.unicode == "_") and len(self.eingabe) < MAX_LAENGE:
-            self.eingabe += event.unicode.upper()
+        elif len(self.eingabe) < MAX_LAENGE:
+
+            # Nur Buchstaben, Zahlen, Unterstrich und Minus annehmen
+            if event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
+                if event.unicode != "_":
+                    self.eingabe += "-"
+                else:
+                    self.eingabe += "_"
+
+            elif event.unicode.isalnum() or event.unicode in ("_", "-"):
+                self.eingabe += event.unicode.upper()
 
         return False
 
@@ -119,6 +133,11 @@ class CodeFenster:
             figur = eigene[self.eingabe]
             freischalten(daten, figur["bild"])
             self.meldung = t("{} im Inventar!").format(figur["name"])
+
+        elif self.turm and TURM_CODE.fullmatch(self.eingabe):
+            self.turm(self.eingabe)
+            self.richtig = True
+            self.meldung = "Turm gewählt! Spring gegen Start."
 
         elif self.richtig:
             funktion, self.meldung = CODES[self.eingabe]

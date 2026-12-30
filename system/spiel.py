@@ -7,6 +7,7 @@ import random
 import pygame
 import variabel as v
 import helfer
+import pause
 import plattform
 import spielerdaten
 import vollbild
@@ -20,10 +21,13 @@ from himmel import Himmel
 from inventar import Inventar, finde_skins
 from level_spiel import LevelLauf
 from menue_grafik import umriss_text
+from rennen import Rennen
 from sprache import t
 from schild import Schild
 from spielmenue import SpielMenue
+from turm import TurmLauf
 from tutorial import Tutorial
+from update import Update
 from wetter import Wetter
 from zweispieler import ZweiSpiel
 
@@ -127,6 +131,25 @@ tutorial = None
 if not bestwert.get("tutorial"):
     tutorial = Tutorial(effekte, einstellungen, bestwert)
 
+# Pause im laufenden Spiel
+pause_bild = pause.Pause()
+# Neue Version auf GitHub? (nur die .exe)
+menue.update = Update()
+menue.update.pruefen()
+
+
+# Läuft gerade eine Runde, die man anhalten kann?
+def pausierbar():
+
+    if menue.offen or einstellungen.offen or inventar.offen:
+        return False
+
+    if level_lauf is None:
+        return v.spiel and not v.game_over
+
+    return level_lauf.pausierbar
+
+
 # ===== Spielschleife =====
 
 # Ein Durchlauf der Schleife ist ein Bild
@@ -186,6 +209,32 @@ while v.laeuft:
         if event.type == pygame.QUIT:
             v.laeuft = False
 
+        # ESC oder P hält eine laufende Runde an
+        if pause_bild.offen and event.type != pygame.QUIT:
+            aktion = pause_bild.ereignis(event)
+
+            if aktion == "ton":
+                v.ton_an = not v.ton_an
+                einstellungen.anwenden()
+                einstellungen.speichern()
+
+            if aktion not in ("neustart", "menue"):
+                continue
+
+            # Weiter wie mit den Tasten E und ESC
+            pause_bild.schliessen()
+            event = pygame.event.Event(
+                pygame.KEYDOWN,
+                key=pygame.K_e if aktion == "neustart" else pygame.K_ESCAPE
+            )
+
+        elif pausierbar() and (
+            event.type == pygame.KEYDOWN
+            and event.key in (pygame.K_ESCAPE, pygame.K_p)
+            or event.type == pygame.WINDOWFOCUSLOST and not v.entwickler
+        ):
+            pause_bild.oeffnen(screen, level_lauf is not None)
+            continue
         # Im Menü gelten nur dessen Tasten und die Maus
         if menue.offen and event.type != pygame.QUIT:
 
@@ -245,7 +294,16 @@ while v.laeuft:
                 and level_lauf.ereignis(event) == "menue"
             )
 
-            if zum_reiter:
+            # Im Rennen: erst beim zweiten ESC raus, E gibt es nicht
+            if isinstance(level_lauf, Rennen) and level_lauf.behaelt(event):
+                continue
+
+            if isinstance(level_lauf, Rennen):
+                level_lauf.schliessen()
+                menue.zeige(0)
+                menue.offen = True
+
+            elif zum_reiter:
                 menue.zeige(menue.reiter.index(menue.zwei))
                 menue.offen = True
 
@@ -313,6 +371,18 @@ while v.laeuft:
         menue.zwei.start = None
         menue.offen = False
 
+    # Verbunden: das Live-Rennen beginnt
+    if menue.turm.start is not None:
+        level_lauf = Rennen(menue.turm.start, effekte)
+        menue.turm.start = None
+        menue.offen = False
+
+    # Wer das Menü schließt, wartet nicht mehr auf Mitspieler
+    elif not menue.offen:
+        menue.turm.abbrechen()
+
+    menue.update.neustart_wenn_fertig()
+
     # Gehaltene Tasten (Laufen und Springen)
     tasten = pygame.key.get_pressed()
 
@@ -322,6 +392,13 @@ while v.laeuft:
         clock.get_time() / 1000 or 1 / 60,
         0.05
     )
+
+    # In der Pause steht alles
+    if pause_bild.offen:
+        pause_bild.zeichnen(screen)
+        pygame.display.flip()
+        clock.tick(v.fps)
+        continue
 
     # Aus den Einstellungen erneut gestartet
     if einstellungen.tutorial_gewuenscht:
@@ -433,6 +510,11 @@ while v.laeuft:
                 schild2.pruefe_schild3(spieler.rect)
 
             elif spieler.rect.colliderect(schild2.rect):
+
+                if menue.spielen.modus == "turm":
+                    level_lauf = TurmLauf(menue.turm.code, effekte)
+                    continue
+
                 level = menue.spielen.level()
 
                 if level is not None:
@@ -707,6 +789,19 @@ while v.laeuft:
                 if menue.spielen.modus == "level" else None
             )
 
+            if menue.spielen.modus == "turm":
+                umriss_text(
+                    screen, menue.turm.code, anzeige.schrift_dev,
+                    (255, 215, 0), schild2.rect.centerx,
+                    schild2.rect.bottom + 28
+                )
+
+            if menue.update.neu:
+                umriss_text(
+                    screen, "Neue Version! Im Menü laden.",
+                    anzeige.schrift_dev, (90, 230, 120), v.breite // 2, 30
+                )
+
             if level is not None:
                 helfer.text_zeichnen(
                     screen,
@@ -738,7 +833,7 @@ while v.laeuft:
 
             # Oben rechts dieselben Tasten wie im Level
             hinweis = anzeige.schrift_dev.render(
-                t("E: Neustart   ESC: Menü   T: Ton"), True, v.farbe_hud
+                t("E: Neustart   ESC: Pause   T: Ton"), True, v.farbe_hud
             )
             screen.blit(
                 hinweis, hinweis.get_rect(topright=(v.breite - 20, 20))

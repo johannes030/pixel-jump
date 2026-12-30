@@ -298,6 +298,11 @@ class ZweiSpiel:
         self.wahl = 0
 
     @property
+    def pausierbar(self):
+
+        return self.zustand in ("anlauf", "lauf")
+
+    @property
     def gespielt(self):
 
         return sum(self.punkte)
@@ -505,7 +510,7 @@ class ZweiSpiel:
             )
 
         umriss_text(
-            screen, "E: Neustart   ESC: Menü   T: Ton", self.klein,
+            screen, "E: Neustart   ESC: Pause   T: Ton", self.klein,
             WEISS, v.breite // 2, v.hoehe - 18
         )
 

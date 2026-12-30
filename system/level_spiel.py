@@ -113,6 +113,11 @@ class LevelLauf:
             self.effekte.zuruecksetzen()
 
     @property
+    def pausierbar(self):
+
+        return not self.vorbei and self.anzeige.laeuft
+
+    @property
     def vorbei(self):
 
         return v.game_over or self.welt.geschafft
@@ -241,7 +246,7 @@ class LevelLauf:
 
         # Ton gibt es nur im Spiel, nicht beim Testen im Editor
         hinweis = self.anzeige.schrift_dev.render(
-            "E: " + t("Neustart") + "   " + t(zurueck)
+            "E: " + t("Neustart") + "   " + t("ESC: Pause" if zurueck == "ESC: Menü" else zurueck)
             + ("   T: " + t("Ton") if self.effekte else ""),
             True, v.farbe_hud
         )

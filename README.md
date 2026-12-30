@@ -30,7 +30,8 @@ diesen Ordner mit.
 | `E` | neu starten |
 | `T` | Ton an / aus |
 | `M` | Vollbild an / aus (auch in den Einstellungen) |
-| `ESC` | zurück: aus Runde, Level oder 2-Spieler-Partie ins Menü, in Menüs und Fenstern eine Ebene zurück |
+| `ESC` / `P` | Pause in einer laufenden Runde (auch von selbst, wenn das Fenster nicht mehr vorne ist) |
+| `ESC` | sonst: eine Ebene zurück |
 
 In allen Menüs: mit `WASD` oder den Pfeiltasten wählen, `ENTER` oder `Leertaste` bestätigen,
 `X` oder `Entf` löschen (Inventar, eigene Level, Level-Editor). `T` und `M` gehen überall im Spiel,
@@ -66,6 +67,19 @@ Beim ersten Start führt ein Tutorial durch das ganze Spiel. ESC gedrückt halte
 - Community Level und Skins direkt im Spiel herunterladen
 
 ![Level-Auswahl](docs/level.png)
+
+**Turm-Duell** (Menü, Reiter „Spielen“)
+- Aus einem Code wird immer derselbe Turm: Code erstellen, teilen, der Freund gibt ihn ein
+- Höhen-Turm (`TURM1234`): Wer kommt am höchsten? Zeit-Turm (`ZEIT1234`): Wer ist zuerst
+  auf 100 m?
+- Rangliste je Code mit dem besten Lauf jedes Spielers, deinen Namen wählst du selbst
+- Ein Geist zeigt deinen besten Lauf
+- Geist als Datei verschicken und gegen die Geister mehrerer Freunde klettern
+- **Live-Rennen:** zwei PCs im selben WLAN, drei Runden sind ein Turnier. Einer klickt
+  „Rennen eröffnen“, der andere „Rennen suchen“. Fragt Windows beim ersten Mal nach
+  der Firewall, „Zugriff zulassen“ für private Netzwerke wählen
+
+**Updates:** Die `.exe` meldet neue Versionen und lädt sie im Menü mit einem Klick.
 
 **2 Spieler** (an einer Tastatur)
 

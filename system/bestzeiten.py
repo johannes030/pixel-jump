@@ -97,7 +97,7 @@ def melde(datei, level, zeit, weg):
 # Für den Code RESET
 def loeschen():
 
-    for name in (DATEI, GEISTER):
+    for name in (DATEI, GEISTER, "turm.json"):
         try:
             os.remove(pfad(name))
 

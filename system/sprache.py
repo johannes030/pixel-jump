@@ -9,6 +9,68 @@ import variabel as v
 from orte import DATEN
 
 ENGLISCH = {
+    # Pause, Turm-Duell, Live-Rennen, Update
+    "Weiter": "Continue",
+    "Neustart": "Restart",
+    "Zum Menü": "To menu",
+    "Ton: an": "Sound: on",
+    "Ton: aus": "Sound: off",
+    "W/S wählen   ENTER bestätigen   ESC weiter":
+        "W/S choose   ENTER confirm   ESC continue",
+    "E: Neustart   ESC: Pause   T: Ton": "E: Restart   ESC: Pause   T: Sound",
+    "ESC: Rennen verlassen": "ESC: Leave race",
+    "Ich": "Me",
+    "Dein Bester": "Your best",
+    "Beste Läufe mit diesem Code": "Best runs with this code",
+    "Zu diesem Code hast du noch keinen Lauf.": "No run with this code yet.",
+    "Speichern ging nicht.": "Saving failed.",
+    "Diese Datei ist zu groß.": "This file is too big.",
+    "Das ist keine gültige Geist-Datei.": "Not a valid ghost file.",
+    "Der Geist stammt aus einer anderen Spielversion.":
+        "This ghost is from another game version.",
+    "Turm-Duell": "Tower duel",
+    "Gleicher Code, gleicher Turm. Das Start-Schild startet ihn.":
+        "Same code, same tower. The start sign starts it.",
+    "Neuer Code": "New code",
+    "Code eingeben": "Enter code",
+    "Noch kein Lauf mit diesem Code.": "No run with this code yet.",
+    "Geist zum Jagen: {} ({} m)": "Ghost to chase: {} ({} m)",
+    "Geist verschicken": "Send my ghost",
+    "Geist laden": "Load a ghost",
+    "Live-Rennen im selben WLAN": "Live race on the same Wi-Fi",
+    "Warte auf den Mitspieler. Deine Adresse: {}":
+        "Waiting for the other player. Your address: {}",
+    "Suche das Rennen ...": "Looking for the race ...",
+    "Abbrechen": "Cancel",
+    "Adresse des Gastgebers: {}": "Host's address: {}",
+    "Rennen eröffnen": "Host a race",
+    "Rennen suchen": "Find a race",
+    "Adresse eingeben": "Enter address",
+    "Gespeichert. Schick die Datei an deine Freunde.":
+        "Saved. Send the file to your friends.",
+    "Geist geladen. Spring gegen Start!": "Ghost loaded. Jump into Start!",
+    "Tippen   ENTER: fertig   ESC: abbrechen":
+        "Type   ENTER: done   ESC: cancel",
+    "Der Anschluss ist belegt. Läuft schon ein Rennen?":
+        "The port is busy. Is a race already running?",
+    "Der andere hat eine andere Spielversion.":
+        "The other one has a different game version.",
+    "{} klettert noch: {} m": "{} is still climbing: {} m",
+    "Du bist unten.": "You're out.",
+    "GEWONNEN!": "YOU WIN!",
+    "Verloren.": "You lose.",
+    "Unentschieden!": "Draw!",
+    "Du: {} m": "You: {} m",
+    "ENTER: nächstes Rennen": "ENTER: next race",
+    "Der Gastgeber startet das nächste Rennen.":
+        "The host starts the next race.",
+    "Verbindung getrennt. ESC: Menü": "Connection lost. ESC: Menu",
+    "Nochmal ESC: Rennen verlassen": "ESC again: leave race",
+    "Neue Version! Im Menü laden.": "New version! Get it in the menu.",
+    "Lade ... {} %": "Loading ... {} %",
+    "Neue Version laden": "Get new version",
+    "Das Update hat nicht geklappt.": "The update failed.",
+    "Bitte das Spiel selbst neu starten.": "Please restart the game yourself.",
     # Tutorial
     'Lauf mit {laufen} zu beiden Sternen.':
         'Walk to both stars with {laufen}.',
@@ -363,6 +425,34 @@ ENGLISCH = {
     "CODE EINGEBEN": "ENTER CODE",
     "ENTER bestätigen   ESC zurück": "ENTER confirm   ESC back",
     "Unbekannter Code": "Unknown code",
+    "Neu: Höhe": "New: height",
+    "Neu: Zeit": "New: time",
+    "Höhen-Turm: Wer kommt am höchsten? Start-Schild startet.":
+        "Height tower: who climbs highest? Jump into Start.",
+    "Zeit-Turm: Wer ist zuerst auf {} m? Start-Schild startet.":
+        "Time tower: who reaches {} m first? Jump into Start.",
+    "ZIEL: {} m": "GOAL: {} m",
+    "GESCHAFFT!": "DONE!",
+    "Schlag meine {} bei Pixel Jump! Code: {}":
+        "Beat my {} in Pixel Jump! Code: {}",
+    "Turm-Duell bei Pixel Jump! Code: {}":
+        "Tower duel in Pixel Jump! Code: {}",
+    "Kopiert. Füge es in den Chat ein.": "Copied. Paste it into the chat.",
+    "Geister zum Jagen: {}": "Ghosts to chase: {}",
+    "{} klettert noch: {}": "{} is still climbing: {}",
+    "Du: {}": "You: {}",
+    "Turnier: Runde {} von {}   Stand {} : {}":
+        "Tournament: round {} of {}   score {} : {}",
+    "TURNIER GEWONNEN!": "TOURNAMENT WON!",
+    "Turnier verloren.": "Tournament lost.",
+    "Turnier unentschieden.": "Tournament drawn.",
+    "ENTER: neues Turnier": "ENTER: new tournament",
+    "ENTER: nächste Runde": "ENTER: next round",
+    "Code erstellen": "Create code",
+    "Code teilen": "Share code",
+    "Code kopiert. Schick ihn deinen Freunden.": "Code copied. Send it to your friends.",
+    "Kopieren ging nicht. Schreib den Code ab.": "Copying failed. Write the code down.",
+    "Turm gewählt! Spring gegen Start.": "Tower selected! Jump into Start.",
     "Prüfe Code ...": "Checking code ...",
     "Keine Verbindung: Code nicht prüfbar.":
         "No connection: cannot check the code.",
