@@ -8,7 +8,7 @@ import * as code_liste from './code_liste.js';
 import { name_von, datei_fuer } from './skin_namen.js';
 
 const REPO = 'johannes030/pixel-jump';
-const ROH = `https://raw.githubusercontent.com/${REPO}/main/`;
+export const ROH = `https://raw.githubusercontent.com/${REPO}/main/`;
 const HOSTS = { 'api.github.com': `/repos/${REPO}/`, 'raw.githubusercontent.com': `/${REPO}/` };
 export const MAX_LEVEL_DATEI = 200000, MAX_SKIN = 500000, MAX_KANTE = 2048;
 const MAX_LISTE = 2000000, MAX_ANZAHL = 40, GUELTIG = 600000, NACH_FEHLER = 60000;
@@ -65,7 +65,7 @@ export async function hole(url, grenze) {
   return lese_begrenzt(antwort, grenze);
 }
 
-async function hole_lokal(pfad, grenze) {
+export async function hole_lokal(pfad, grenze) {
   const antwort = await fetch(adresse(pfad), { cache: 'no-cache' });
   if (!antwort.ok) throw new Error('fehlt');
   return lese_begrenzt(antwort, grenze);

@@ -66,7 +66,7 @@ export class HostNetz {
   }
 
   _tasten(n) {
-    this.gehalten = Number.isInteger(n.b) ? n.b & 15 : 0;
+    this.gehalten = Number.isInteger(n.b) ? n.b & 7 : 0;
     // Auch ein ganz kurzer Tipper zählt
     this.getippt |= this.gehalten;
   }
@@ -100,7 +100,7 @@ export class HostNetz {
 
   tasten() {
     const bits = this.gehalten | this.getippt;
-    return [0, 1, 2, 3].map((i) => !!(bits >> i & 1));
+    return [0, 1, 2].map((i) => !!(bits >> i & 1));
   }
 
   nach_schritt() {
@@ -110,7 +110,7 @@ export class HostNetz {
     const zustand = this.spiel.zustand;
     if (zustand !== this.zustand) {
       this.zustand = zustand;
-      this.verbindung.sende({ a: 'zustand', z: zustand, ziehen: this.spiel.modus_klasse.ziehen });
+      this.verbindung.sende({ a: 'zustand', z: zustand });
     }
   }
 

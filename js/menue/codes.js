@@ -14,6 +14,7 @@ import { spielwahl } from '../spiel/spielwahl.js';
 import * as bestzeiten from '../spiel/bestzeiten.js';
 import * as code_liste from './code_liste.js';
 import * as netz from './netz_inhalt.js';
+import * as geheim from './geheim.js';
 import * as namen from './skin_namen.js';
 import { entwickler } from './entwickler.js';
 
@@ -52,12 +53,35 @@ const ONLINE_FEHLER = {
   skin: 'Der Skin zum Code ging nicht.'
 };
 
+// Speichert die entschlüsselte Figur nur in diesem Browser, gesperrt wie Code-Skins
+async function geheime_figur({ name, spruch_de, spruch_en, bild }) {
+  const datei_soll = namen.datei_fuer(name);
+  if (!datei_soll || !netz.ist_skin(bild)) return { fehler: ONLINE_FEHLER.skin };
+  const url = netz.als_url(bild);
+  let datei = skins.eigeneNamen().find((n) => skins.urlVon(n) === url);
+  if (!datei) {
+    datei = namen.neue_datei(name);
+    try {
+      await skins.speichere(datei, url);
+    } catch {
+      return { fehler: ONLINE_FEHLER.skin };
+    }
+  }
+  namen.merke_code_skin(datei, datei_soll);
+  namen.merke_geheim_spruch(datei, v.sprache === 'en' ? spruch_en : spruch_de);
+  return { datei };
+}
+
 // Die Figur zum Online-Code holen. Gibt {datei} oder {fehler}
 async function online(code) {
   if (!globalThis.crypto?.subtle) return { fehler: 'Codes aus dem Netz gehen nur über https.' };
   const { liste, online: frisch } = await netz.hole_code_liste();
+  const skin = liste ? await code_liste.suche(code, liste) : null;
+  if (skin === null) {
+    const figur = await geheim.suche(code);
+    if (figur) return geheime_figur(figur);
+  }
   if (!liste) return { fehler: ONLINE_FEHLER.offline };
-  const skin = await code_liste.suche(code, liste);
   if (skin === null) return { fehler: ONLINE_FEHLER[frisch ? 'falsch' : 'offline'] };
   if (!netz.ist_skin_name(skin)) return { fehler: ONLINE_FEHLER.skin };
 

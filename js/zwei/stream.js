@@ -52,11 +52,11 @@ export const stream = {
     return !!(sitz?.conn && !sitz.fort);
   },
 
-  // [links, rechts, springen, ziehen] vom Handy
+  // [links, rechts, springen] vom Handy
   tasten(i) {
     const sitz = this.sitze[i];
     const bits = sitz?.conn ? sitz.bits | sitz.getippt : 0;
-    return [0, 1, 2, 3].map((n) => !!(bits >> n & 1));
+    return [0, 1, 2].map((n) => !!(bits >> n & 1));
   },
 
   schrittEnde() {
@@ -207,7 +207,7 @@ export const stream = {
     const n = lies(daten);
     if (!n) return;
     if (n.a === 'tasten') {
-      sitz.bits = Number.isInteger(n.b) ? n.b & 15 : 0;
+      sitz.bits = Number.isInteger(n.b) ? n.b & 7 : 0;
       // Auch ein ganz kurzer Tipper zählt
       sitz.getippt |= sitz.bits;
       sitz.tasten_zeit = sitz.gehoert;

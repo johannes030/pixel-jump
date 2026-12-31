@@ -11,7 +11,6 @@ import { flaeche, fuelle, umrissText, sichtbarerBereich, GOLD, WEISS } from '../
 import { Plattform } from '../spiel/plattform.js';
 import { Modus, KletterModus } from './partie.js';
 import { FARBEN, klartext, daten_laden } from './daten.js';
-import { seil_text } from './tasten.js';
 
 // Zufällige Zahl der Sekunden in Schritten
 const bilder = (von, bis) => zufall.randint(Math.trunc(von * v.fps), Math.trunc(bis * v.fps));
@@ -48,14 +47,12 @@ export class Seil extends KletterModus {
     'Reißt das Seil, habt ihr verloren. Weiß, gelb, rot!',
     'Wer hängt, holt mit links/rechts Schwung.'
   ];
-  static get extra() { return seil_text(); }
   static rekord = 'seil';
-  static ziehen = true;
 
   constructor(spiel) {
     super(spiel);
     for (const figur of this.figuren) {
-      Object.assign(figur, { haengt: false, zug_x: 0, vx: 0, seil: LAENGE });
+      Object.assign(figur, { haengt: false, zug_x: 0, vx: 0 });
     }
     this.bestwert = daten_laden().rekorde.seil ?? 0;
   }
@@ -74,7 +71,7 @@ export class Seil extends KletterModus {
       const partner = this.figuren[1 - i];
       let stacheln;
       if (figur.haengt) {
-        stacheln = this.pendeln(figur, partner, eingaben[i], eingaben[1 - i]);
+        stacheln = this.pendeln(figur, partner, eingaben[i]);
       } else {
         stacheln = this.bewege(figur, eingaben[i]);
         figur.schiebe(figur.zug_x);
@@ -109,7 +106,6 @@ export class Seil extends KletterModus {
           figur.sprungkraft >= 0 && figur.rect.centery > partner.rect.centery + 60) {
         figur.haengt = true;
         figur.vx = figur.tempo_x + figur.zug_x;
-        figur.seil = LAENGE;
         figur.zug_x = 0;
       }
     }
@@ -133,7 +129,7 @@ export class Seil extends KletterModus {
   }
 
   // Schwingen am Seil, der Partner steht fest
-  pendeln(figur, partner, tasten, ziehen) {
+  pendeln(figur, partner, tasten) {
     // Steht der Partner nicht mehr, fällt man normal weiter
     if (!partner.am_boden) {
       figur.haengt = false;
@@ -144,9 +140,6 @@ export class Seil extends KletterModus {
     figur.vx += (tasten[1] - tasten[0]) * 0.35;
     figur.vx *= 0.992;
     figur.sprungkraft = (figur.sprungkraft + v.sprungmultiplikator) * 0.995;
-
-    // Einholen mit der Zieh-Taste
-    if (ziehen[3]) figur.seil = Math.max(50, figur.seil - 3);
 
     const vorher_unten = figur.rect.bottom;
     figur.schiebe(figur.vx);
@@ -159,23 +152,12 @@ export class Seil extends KletterModus {
     const dx = figur.rect.centerx - partner.rect.centerx;
     const dy = figur.rect.centery - partner.rect.centery;
     const weite = Math.hypot(dx, dy);
-    if (weite > figur.seil) {
+    if (weite > LAENGE) {
       const nx = dx / weite, ny = dy / weite;
       const aussen = figur.vx * nx + figur.sprungkraft * ny;
-      const zurueck = (weite - figur.seil) * 0.03 + Math.max(0, aussen) * 0.12;
+      const zurueck = (weite - LAENGE) * 0.03 + Math.max(0, aussen) * 0.12;
       figur.vx -= nx * zurueck;
       figur.sprungkraft -= ny * zurueck;
-    }
-
-    // Ganz eingeholt: hochklettern
-    if (figur.seil <= 60 && weite < 110) {
-      figur.haengt = false;
-      figur.setze_platz(partner.rect.centerx, partner.rect.bottom);
-      figur.sprungkraft = -6;
-      figur.am_boden = false;
-      figur.stand_plattform = null;
-      this.effekte.spiele('absetzen');
-      return false;
     }
 
     // Auf einer Plattform (oder dem Boden) gelandet?

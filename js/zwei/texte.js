@@ -71,6 +71,11 @@ registriereTexte({
   'Raum-Code für die Handys:': 'Room code for the phones:',
   'oder am Handy: 2 Spieler > Als Steuergerät': 'or on the phone: 2 Players > As controller',
   'Die Handys brauchen nur Internet.': 'The phones only need internet.',
+  'Links wischen: laufen\nRechts tippen: springen': 'Swipe left: move\nTap right: jump',
+  'Rechts wischen: laufen\nLinks tippen: springen': 'Swipe right: move\nTap left: jump',
+  'Steuerung: wischen und tippen': 'Controls: swipe and tap',
+  'Wischen:\nlaufen': 'Swipe:\nmove',
+  'Tippen:\nspringen': 'Tap:\njump',
   'Die Handys verbinden sich über freie Nachrichten-Server (EMQX, HiveMQ).':
     'Phones connect through free public message servers (EMQX, HiveMQ).',
   'Spielernamen und Tasten sind dort nicht geheim.': 'Player names and buttons are not secret there.',

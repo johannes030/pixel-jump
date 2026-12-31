@@ -7,9 +7,7 @@ import { eingabe } from '../kern/eingabe.js';
 import { szenen } from '../kern/szenen.js';
 import { registriereSzene } from '../kern/registry.js';
 import { fuelle, klotz, schreiben, umrissText, STEIN, GOLD, WEISS } from '../kern/grafik.js';
-import { Finger } from './finger.js';
-import { alle_tasten, oder, zeichne_netz_tasten } from './partie.js';
-import { seil_text } from './tasten.js';
+import { alle_tasten, oder, wisch, zeichne_netz_tasten } from './partie.js';
 import { drin } from './daten.js';
 
 const TOENE = new Set(['sprung', 'landung', 'start', 'geschafft', 'verpasst', 'meilenstein', 'rekord',
@@ -23,9 +21,7 @@ class GastSpiel {
   constructor({ verbindung, zurueck = null }) {
     this.verbindung = verbindung;
     this.beim_ende = zurueck;
-    this.finger = new Finger();
     this.zustand = 'erklaerung';
-    this.ziehen = false;
     this.pause = false;
     this.gesendet = 0;
     // Zeitpunkt des ersten ESC
@@ -35,7 +31,7 @@ class GastSpiel {
   }
 
   get pausierbar() { return false; }
-  get steuerung() { return false; }
+  get steuerung() { return !this.pause && (this.zustand === 'anlauf' || this.zustand === 'lauf'); }
 
   betreten() {
     const video = this.video = document.createElement('video');
@@ -56,7 +52,6 @@ class GastSpiel {
     document.removeEventListener('visibilitychange', this.los);
     this.video.srcObject = null;
     this.video.remove();
-    this.finger.ende();
     this.verbindung.schliessen();
   }
 
@@ -89,8 +84,9 @@ class GastSpiel {
       else if (VOR.includes(e.code)) this._knopf('vor');
       return true;
     }
-    if (this.finger.ereignis(e)) return true;
     if (e.art === 'zeiger_runter') {
+      // Weiterreichen an die Wisch-Steuerung
+      if (this.steuerung && e.zeiger !== 'mouse' && !drin(X_KASTEN, e.x, e.y)) return false;
       if (eingabe.istTouch && drin(X_KASTEN, e.x, e.y)) this._verlassen();
       else if (e.knopf === 0) this.zeiger = e.id;
     } else if (e.art === 'zeiger_hoch' && this.zeiger === e.id) {
@@ -106,7 +102,6 @@ class GastSpiel {
         for (const name of n.t.slice(0, 8)) if (TOENE.has(name)) klang.spiele(name);
       } else if (n.a === 'zustand') {
         this.zustand = String(n.z);
-        this.ziehen = n.ziehen === true;
       } else if (n.a === 'pause') {
         this.pause = n.an === true;
       }
@@ -116,10 +111,7 @@ class GastSpiel {
       return;
     }
     this._bild_holen();
-    const laeuft = this.zustand === 'anlauf' || this.zustand === 'lauf';
-    this.finger.stelle(laeuft && eingabe.istTouch, false, this.ziehen);
-    const tasten = oder(alle_tasten(), this.finger.tasten(0));
-    this.finger.schrittEnde();
+    const tasten = oder(alle_tasten(), wisch());
     this._sende_tasten(tasten.reduce((bits, an, i) => bits | (an ? 1 << i : 0), 0));
   }
 
@@ -146,13 +138,12 @@ class GastSpiel {
       umrissText(ctx, 'Warte auf den Gastgeber ...', 14, WEISS, mitte, v.hoehe / 2);
     }
     if (this.zustand === 'erklaerung' && this.video.videoWidth) {
-      zeichne_netz_tasten(ctx, this.ziehen ? seil_text() : '');
+      zeichne_netz_tasten(ctx);
     }
     if (this.pause) {
       fuelle(ctx, 'rgba(0,0,0,0.5)', 0, 0, v.breite, v.hoehe);
       umrissText(ctx, 'Pause beim Gastgeber', 20, GOLD, mitte, v.hoehe / 2 - 20);
     }
-    this.finger.zeichnen(ctx);
     if (eingabe.istTouch) {
       ctx.globalAlpha = 0.7;
       klotz(ctx, X_KASTEN, STEIN, 4);

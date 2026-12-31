@@ -92,8 +92,16 @@ export function merke_quelle(datei, quelle) {
   if (quellen[datei] !== quelle) speicher.schreibe('skin_quellen', { ...quellen, [datei]: quelle });
 }
 
+// Sprüche der verschlüsselten Figuren: stehen in keiner öffentlichen Liste
+const geheim_sprueche = () => speicher.lese('geheim_sprueche', {}) ?? {};
+export function merke_geheim_spruch(datei, spruch) {
+  speicher.schreibe('geheim_sprueche', { ...geheim_sprueche(), [datei]: spruch });
+}
+
 // Der Spruch einer Datei hier, sonst null
 export function spruch_von(datei) {
+  const eigener = geheim_sprueche()[datei];
+  if (typeof eigener === 'string' && eigener) return eigener;
   const quellen = skin_quellen();
   const quelle = Object.hasOwn(quellen, datei) ? quellen[datei]
     : skins.MITGELIEFERT.includes(datei) ? datei : null;

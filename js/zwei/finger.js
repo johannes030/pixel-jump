@@ -1,33 +1,22 @@
-// Knöpfe für die Finger: je Figur links, rechts, springen und (Am Seil)
-// ziehen. Mehrere Finger gleichzeitig, man darf von Knopf zu Knopf rutschen.
+// Knöpfe für zwei an einem Handy: je Figur links, rechts, springen.
+// Mehrere Finger gleichzeitig, man darf von Knopf zu Knopf rutschen.
 
-import { v } from '../kern/variabel.js';
-import { klotz, fuelle, STEIN, WEISS } from '../kern/grafik.js';
+import { klotz, fuelle, WEISS } from '../kern/grafik.js';
 import { eingabe } from '../kern/eingabe.js';
 import { drin } from './daten.js';
 
 const BLAU = [[70, 140, 220], [140, 200, 255], [35, 85, 150]];
 const ROT = [[220, 90, 70], [255, 160, 140], [150, 45, 35]];
 
-// Reihenfolge wie bei den Tasten: links, rechts, springen, ziehen
-const RICHTUNG = [-Math.PI / 2, Math.PI / 2, 0, Math.PI];
+// Reihenfolge wie bei den Tasten: links, rechts, springen
+const RICHTUNG = [-Math.PI / 2, Math.PI / 2, 0];
 
-function liste(zu_zweit, ziehen) {
-  const k = (spieler, taste, x, w = 130) => ({ spieler, taste, kasten: [x, 650, w, 134] });
-  let knoepfe;
-  if (zu_zweit) {
-    // Außen laufen, zur Mitte hin springen
-    knoepfe = [
-      k(0, 0, 14, 126), k(0, 1, 150, 126), k(0, 2, 596), k(0, 3, 456),
-      k(1, 0, 1224, 126), k(1, 1, 1360, 126), k(1, 2, 774), k(1, 3, 914)
-    ];
-  } else {
-    knoepfe = [k(0, 0, 16, 156), k(0, 1, 188, 156), k(0, 2, 1328, 156), k(0, 3, 1156, 156)];
-    if (v.touch_getauscht) for (const q of knoepfe) if (q.taste >= 2) q.kasten[0] = q.taste === 2 ? 16 : 188;
-    if (v.touch_getauscht) for (const q of knoepfe) if (q.taste < 2) q.kasten[0] = q.taste ? 1328 : 1156;
-  }
-  return ziehen ? knoepfe : knoepfe.filter((q) => q.taste !== 3);
-}
+// Außen laufen, zur Mitte hin springen
+const k = (spieler, taste, x, w = 130) => ({ spieler, taste, kasten: [x, 650, w, 134] });
+const KNOEPFE = [
+  k(0, 0, 14, 126), k(0, 1, 150, 126), k(0, 2, 596),
+  k(1, 0, 1224, 126), k(1, 1, 1360, 126), k(1, 2, 774)
+];
 
 export class Finger {
   constructor() {
@@ -47,8 +36,8 @@ export class Finger {
 
   // Jeden Schritt: was gerade zu sehen ist
   // ohne: Spieler, die anderswo steuern (Handy beim Streamen)
-  stelle(sichtbar, zu_zweit, ziehen, ohne = []) {
-    this.knoepfe = sichtbar ? liste(zu_zweit, ziehen).filter((q) => !ohne.includes(q.spieler)) : [];
+  stelle(sichtbar, ohne = []) {
+    this.knoepfe = sichtbar ? KNOEPFE.filter((q) => !ohne.includes(q.spieler)) : [];
     if (!sichtbar) this.leeren();
   }
 
@@ -80,9 +69,9 @@ export class Finger {
     return true;
   }
 
-  // [links, rechts, springen, ziehen] einer Figur
+  // [links, rechts, springen] einer Figur
   tasten(spieler) {
-    const werte = [0, 1, 2, 3].map((i) => this.neu.has(spieler * 4 + i));
+    const werte = [0, 1, 2].map((i) => this.neu.has(spieler * 4 + i));
     for (const k of this.auf.values()) if (k.spieler === spieler) werte[k.taste] = true;
     return werte;
   }
@@ -93,9 +82,8 @@ export class Finger {
     const gehalten = new Set(this.auf.values());
     for (const k of this.knoepfe) {
       const [x, y, w, h] = k.kasten;
-      const zwei = this.knoepfe.some((q) => q.spieler === 1 || k.spieler === 1);
       ctx.globalAlpha = gehalten.has(k) ? 0.85 : 0.5;
-      klotz(ctx, k.kasten, zwei ? (k.spieler ? ROT : BLAU) : STEIN, 8, gehalten.has(k));
+      klotz(ctx, k.kasten, k.spieler ? ROT : BLAU, 8, gehalten.has(k));
       ctx.globalAlpha = 0.9;
       ctx.save();
       ctx.translate(x + w / 2, y + h / 2);

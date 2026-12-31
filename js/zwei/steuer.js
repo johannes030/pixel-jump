@@ -28,7 +28,10 @@ const ABSAGEN = {
   spiel: 'Das ist ein normaler Raum. Tritt mit "Raum beitreten" bei.',
   ersetzt: 'Ein anderes Fenster hat diesen Platz übernommen.'
 };
-const TASTEN = [['links', 0], ['rechts', 1], ['ziehen', 3], ['springen', 2]];
+// Wie beim Spielen am Handy (kern/eingabe.js): auf der Laufseite wischen, auf der
+// anderen tippen. Maße wie dort, in Spielpixeln von 1500 Breite
+const TOT = 16, RADIUS = 60;
+const massstab = () => Math.max(innerWidth, innerHeight) / 1500;
 
 function kennung() {
   const neu = () => [...crypto.getRandomValues(new Uint32Array(3))].map((n) => n.toString(36)).join('');
@@ -75,7 +78,8 @@ class Steuer {
     // Meldung, solange keine Verbindung steht
     this.fehler = '';
     this.abgesagt = false;
-    this.finger = new Map();      // pointerId -> Taste
+    this.stick = null;            // {id, x0, y0, x}
+    this.spruenge = new Set();    // Finger auf der Sprungseite
     this.bits = 0;
     this.gesendet = 0;
   }
@@ -173,28 +177,59 @@ class Steuer {
     }
   }
 
-  // ===== Tasten =====
-
-  _bei(x, y) {
-    const e = document.elementFromPoint(x, y)?.closest('[data-taste]');
-    return e && this.decke.contains(e) ? Number(e.dataset.taste) : null;
-  }
+  // ===== Wischen und Tippen =====
 
   _neu_bits() {
-    let bits = 0;
-    for (const taste of this.finger.values()) if (taste !== null) bits |= 1 << taste;
-    for (const [e, taste] of this.tastenfelder) e.classList.toggle('an', !!(bits >> taste & 1));
+    const s = this.stick;
+    const dx = s ? s.x - s.x0 : 0, tot = TOT * massstab();
+    const bits = (dx < -tot ? 1 : 0) | (dx > tot ? 2 : 0) | (this.spruenge.size ? 4 : 0);
+    this.sprung_seite?.classList.toggle('an', !!this.spruenge.size);
+    this.kreis.hidden = !s;
+    if (s) {
+      const r = this.feld.getBoundingClientRect();
+      this.kreis.style.left = `${s.x0 - r.left}px`;
+      this.kreis.style.top = `${s.y0 - r.top}px`;
+      this.kreis.style.setProperty('--weg', `${dx}px`);
+    }
     if (bits === this.bits) return;
-    // Neu gedrückt: kurz rütteln, man schaut ja auf den anderen Bildschirm
-    if (bits & ~this.bits) navigator.vibrate?.(12);
+    // Neu gesprungen: kurz rütteln, man schaut ja auf den anderen Bildschirm
+    if (bits & ~this.bits & 4) navigator.vibrate?.(12);
     this.bits = bits;
     this.gesendet = performance.now();
     this._sende({ a: 'tasten', b: bits });
   }
 
+  _auf(ev) {
+    const r = this.feld.getBoundingClientRect();
+    const links = ev.clientX < r.left + r.width / 2;
+    if (links !== v.touch_getauscht) {
+      this.stick ??= { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, x: ev.clientX };
+    } else {
+      this.spruenge.add(ev.pointerId);
+    }
+    this._neu_bits();
+  }
+
+  _bewegt(ev) {
+    const s = this.stick;
+    if (s?.id !== ev.pointerId) return;
+    const radius = RADIUS * massstab();
+    s.x = ev.clientX;
+    // Weiter zieht der Nullpunkt mit, damit die Richtung schnell wechselt
+    s.x0 = Math.min(Math.max(s.x0, s.x - radius), s.x + radius);
+    this._neu_bits();
+  }
+
+  _weg(id) {
+    const war_stick = this.stick?.id === id;
+    if (war_stick) this.stick = null;
+    if (this.spruenge.delete(id) || war_stick) this._neu_bits();
+  }
+
   _loslassen() {
-    this.finger.clear();
-    if (this.tastenfelder) this._neu_bits();
+    this.stick = null;
+    this.spruenge.clear();
+    if (this.feld) this._neu_bits();
   }
 
   // ===== Aufbau =====
@@ -216,7 +251,7 @@ class Steuer {
       this._loslassen();
       this._sende({ a: 'fort', an: true });
     };
-    this.hoch = (ev) => { if (this.finger.delete(ev.pointerId)) this._neu_bits(); };
+    this.hoch = (ev) => this._weg(ev.pointerId);
     document.addEventListener('visibilitychange', this.sichtbar);
     addEventListener('blur', this.los);
     addEventListener('pagehide', this.seite_weg);
@@ -308,27 +343,16 @@ class Steuer {
     }
 
     const feld = this.feld = element('div', 'tasten', decke);
-    if (v.touch_getauscht) feld.classList.add('getauscht');
-    const laufen = element('div', 'gruppe', feld);
-    const rest = element('div', 'gruppe', feld);
-    this.tastenfelder = TASTEN.map(([art, taste]) => {
-      const e = element('div', `taste ${art}`, taste < 2 ? laufen : rest);
-      e.dataset.taste = taste;
-      element('i', '', e);
-      if (taste === 3) this.zieh_taste = e;
-      return [e, taste];
-    });
+    this.haelften = [element('div', 'haelfte', feld), element('div', 'haelfte', feld)];
+    this.sprung_seite = this.haelften[v.touch_getauscht ? 0 : 1];
+    this.kreis = element('div', 'kreis', feld);
+    element('i', '', this.kreis);
+    this.kreis.hidden = true;
     feld.addEventListener('pointerdown', (ev) => {
       ev.preventDefault();
-      this.finger.set(ev.pointerId, this._bei(ev.clientX, ev.clientY));
-      this._neu_bits();
+      this._auf(ev);
     });
-    // Von Taste zu Taste rutschen
-    feld.addEventListener('pointermove', (ev) => {
-      if (!this.finger.has(ev.pointerId)) return;
-      this.finger.set(ev.pointerId, this._bei(ev.clientX, ev.clientY));
-      this._neu_bits();
-    });
+    feld.addEventListener('pointermove', (ev) => this._bewegt(ev));
   }
 
   _blaettere(richtung) {
@@ -435,7 +459,7 @@ class Steuer {
     const tasten = MIT_TASTEN.includes(lage);
     if (!tasten && !this.feld.hidden) this._loslassen();
     this.feld.hidden = !tasten;
-    this.zieh_taste.hidden = !stand?.modus?.ziehen;
+    for (const h of this.haelften) h.textContent = t(h === this.sprung_seite ? 'Tippen:\nspringen' : 'Wischen:\nlaufen');
     this.decke.classList.toggle('spielt', tasten);
   }
 

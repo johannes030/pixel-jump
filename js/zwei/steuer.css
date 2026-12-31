@@ -70,45 +70,51 @@
 #steuer.spielt .mitte { flex: 0 1 auto; max-height: 40%; }
 
 #steuer .tasten {
+  position: relative;
   flex: 1;
-  min-height: 42%;
+  min-height: 50%;
   display: flex;
-  gap: 4%;
+  gap: 8px;
+  overflow: hidden;
   touch-action: none;
 }
 
-#steuer .tasten.getauscht { flex-direction: row-reverse; }
-#steuer .gruppe { flex: 1; display: flex; gap: 8px; }
-
-#steuer .taste {
+#steuer .haelfte {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--farbe);
-  border: 5px solid rgba(0, 0, 0, 0.35);
+  text-align: center;
+  white-space: pre-line;
+  font-size: 14px;
+  background: color-mix(in srgb, var(--farbe) 30%, transparent);
+  border: 3px solid var(--farbe);
   border-radius: 14px;
-  opacity: 0.75;
-}
-
-#steuer .taste.springen { flex: 1.5; }
-#steuer .taste.an { opacity: 1; border-color: #fff; transform: translateY(3px); }
-
-/* Pfeile */
-#steuer .taste i {
-  width: min(11vw, 17vh);
-  height: min(11vw, 17vh);
-  background: #fff;
   pointer-events: none;
-  clip-path: polygon(50% 0, 100% 50%, 70% 50%, 70% 100%, 30% 100%, 30% 50%, 0 50%);
 }
 
-#steuer .taste.links i { transform: rotate(-90deg); }
-#steuer .taste.rechts i { transform: rotate(90deg); }
-#steuer .taste.ziehen i { transform: rotate(180deg); }
+#steuer .haelfte.an { background: var(--farbe); border-color: #fff; }
 
-@media (orientation: portrait) {
-  #steuer .tasten, #steuer .tasten.getauscht { flex-direction: column-reverse; gap: 8px; }
-  #steuer .tasten { min-height: 50%; }
-  #steuer .taste i { width: 14vw; height: 14vw; }
+/* Der Stick: Ring am Aufsetzpunkt, der Punkt folgt dem Finger */
+#steuer .kreis {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  pointer-events: none;
 }
+
+#steuer .kreis i {
+  position: absolute;
+  left: 19px;
+  top: 19px;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  transform: translateX(var(--weg, 0));
+}
+
+#steuer [hidden] { display: none; }

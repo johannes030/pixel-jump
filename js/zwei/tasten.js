@@ -1,5 +1,5 @@
 // Die Tasten für zwei an einer Tastatur: je Spieler links, rechts, springen,
-// ziehen (event.code). Änderbar im Reiter "2 Spieler", dazu alle Hinweistexte.
+// (event.code). Änderbar im Reiter "2 Spieler", dazu alle Hinweistexte.
 
 import { speicher } from '../kern/speicher.js';
 import { t } from '../kern/sprache.js';
@@ -7,8 +7,8 @@ import { t } from '../kern/sprache.js';
 const ABLAGE = 'zweispieler_tasten';
 
 export const STANDARD = [
-  ['KeyA', 'KeyD', 'KeyW', 'KeyS'],
-  ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
+  ['KeyA', 'KeyD', 'KeyW'],
+  ['ArrowLeft', 'ArrowRight', 'ArrowUp']
 ];
 
 // Kürzel des Spiels und Tasten, die der Browser selbst braucht
@@ -30,11 +30,13 @@ function lade() {
   if (gemerkt) return gemerkt;
   const g = speicher.lese(ABLAGE, {}) ?? {};
   const alle = Array.isArray(g.tasten) ? g.tasten.flat() : [];
-  const gut = alle.length === 8 && alle.every(gueltig) && new Set(alle).size === 8;
+  // Früher waren es je vier (mit Ziehen): die vierte fällt weg
+  const n = alle.length / 2;
+  const gut = (n === 3 || n === 4) && alle.every(gueltig) && new Set(alle).size === alle.length;
   const aufschrift = new Map();
   for (const [code, key] of Object.entries(g.namen ?? {})) if (zeichen(key)) aufschrift.set(code, zeichen(key));
   gemerkt = {
-    tasten: gut ? [alle.slice(0, 4), alle.slice(4)] : STANDARD.map((s) => [...s]),
+    tasten: gut ? [alle.slice(0, 3), alle.slice(n, n + 3)] : STANDARD.map((s) => [...s]),
     aufschrift
   };
   return gemerkt;
@@ -89,10 +91,6 @@ export const zeile_text = (spieler) => (pfeile(spieler) ? t('Pfeile laufen und s
 
 export const erklaer_text = (spieler) => (pfeile(spieler) ? t('Pfeile laufen\nPfeil hoch springen')
   : t('{} / {} laufen\n{} springen', ...[0, 1, 2].map((i) => taste_name(spieler, i))));
-
-export const seil_text = () => (tasten(0)[3] === STANDARD[0][3] && tasten(1)[3] === STANDARD[1][3]
-  ? t('Auf festem Boden S / Pfeil runter halten: Seil einholen')
-  : t('Auf festem Boden {} / {} halten: Seil einholen', taste_name(0, 3), taste_name(1, 3)));
 
 // Online hat jeder sein eigenes Gerät: dort gehen beide Sätze
 export const netz_text = () => (alles_standard() ? t('WASD oder Pfeile\nlaufen und springen')

@@ -21,7 +21,7 @@ import { Raum, Beitritt, raum_sauber, raum_link, RAUM_LAENGE } from './netz.js';
 import { stream, steuer_link } from './stream.js';
 import { einstellungen } from '../kern/einstellungen.js';
 
-const TASTEN_ZEILEN = ['Links', 'Rechts', 'Springen', 'Ziehen'];
+const TASTEN_ZEILEN = ['Links', 'Rechts', 'Springen'];
 const DATENSCHUTZ = [
   'Verbunden wird über den freien Dienst PeerJS (mit Google-STUN).',
   'Dein Mitspieler kann dabei deine IP-Adresse sehen.'
@@ -263,7 +263,6 @@ class ZweiReiter {
     }, { farben: GRUEN });
     schildText(ctx, 'Feld anklicken, dann Taste drücken. ESC bricht ab.', 14, mitte, 650);
     schildText(ctx, 'Nicht möglich: ESC, E, M, T, P, Enter', 10, mitte, 700, BLASS);
-    schildText(ctx, 'Ziehen braucht man nur im Modus "Am Seil".', 10, mitte, 738, BLASS);
   }
 
   // In jedem Schritt, solange das Menü offen ist
@@ -433,9 +432,9 @@ class ZweiReiter {
     for (const [text, x, y, farbe] of [
       ['Eröffnen: du bist P1', -440, 200, FARBEN[0]], ['Beitreten: du bist P2', -440, 244, FARBEN[1]],
       ['Jeder spielt an seinem Gerät', 440, 200, GOLD], ['Wer eröffnet, wählt den Modus', 440, 244, WEISS],
-      ['Nur ein Bildschirm? Einstellungen > Streamen', 0, 405, BLASS]
+      ['Nur ein Bildschirm? Einstellungen > Streamen', 0, 362, BLASS]
     ]) schildText(ctx, text, 10, mitte + x, y, farbe);
-    schildText(ctx, eingabe.istTouch ? 'Steuerung: Knöpfe unten im Bild' : tasten.online_text(),
+    schildText(ctx, eingabe.istTouch ? 'Steuerung: wischen und tippen' : tasten.online_text(),
       10, mitte, 382);
 
     if (lobby && !lobby.gastgeber) {

@@ -21,7 +21,7 @@ import { tasten, erklaer_text, netz_text } from './tasten.js';
 import { HostNetz } from './netz_host.js';
 import { stream } from './stream.js';
 
-// Links, rechts, springen, ziehen (änderbar, siehe tasten.js)
+// Links, rechts, springen (änderbar, siehe tasten.js)
 const tastatur = (i) => tasten(i).map((c) => eingabe.gedrueckt(c));
 export const oder = (a, b) => a.map((x, i) => x || b[i]);
 // Beide Tastensätze (online hat jeder sein eigenes Gerät)
@@ -37,13 +37,21 @@ const ANLAUF = 90;
 const BESTAETIGEN = ['Enter', 'NumpadEnter', 'Space'];
 const ROT = 'rgb(255,110,90)';
 
+// Online am Handy: wischen und tippen wie im Einzelspiel
+export function wisch() {
+  const finger = eingabe.touch();
+  return [finger.links, finger.rechts, finger.springen];
+}
+
+const wisch_text = () => (v.touch_getauscht ? 'Rechts wischen: laufen\nLinks tippen: springen'
+  : 'Links wischen: laufen\nRechts tippen: springen');
+
 // Die Tasten auf dem Erklärbild einer Online-Partie. Jedes Gerät malt seine
 // eigenen darüber (nicht ins gesendete Bild)
-export function zeichne_netz_tasten(ctx, extra) {
+export function zeichne_netz_tasten(ctx) {
   const mitte = v.breite / 2;
-  const text = eingabe.istTouch ? 'Knöpfe unten:\nlaufen und springen' : netz_text();
+  const text = eingabe.istTouch ? wisch_text() : netz_text();
   for (const dx of [-260, 260]) textZeichnen(ctx, text, 14, WEISS, mitte + dx, 545);
-  if (extra) textZeichnen(ctx, extra, 14, GOLD, mitte, 600);
 }
 
 // Eine Figur mit eigener Farbe und Namen. Die Physik ist die von Spieler
@@ -102,13 +110,10 @@ export class Modus {
   // Zeilen auf dem Erklärbild
   static ziel = [];
   // Zusätzliche Tasten dieses Modus, als Text
-  static extra = '';
   // true: gegeneinander, 3 Runden mit Punktestand
   static duell = false;
   // Schlüssel für den gemeinsamen Rekord (kooperative Modi)
   static rekord = null;
-  // true: braucht die vierte Taste (ziehen)
-  static ziehen = false;
 
   constructor(spiel) {
     this.spiel = spiel;
@@ -203,15 +208,16 @@ export class ZweiSpiel {
     this.wahl = 0;
   }
 
-  // [links, rechts, springen, ziehen] einer Figur
+  // [links, rechts, springen] einer Figur
   eingabe_von(i) {
     // Beim Streamen kommt das Handy dazu (sonst lauter false)
     if (!this.netz) return oder(oder(tastatur(i), this.finger.tasten(i)), stream.tasten(i));
-    return i === 0 ? oder(alle_tasten(), this.finger.tasten(0)) : this.netz.tasten();
+    return i === 0 ? oder(alle_tasten(), wisch()) : this.netz.tasten();
   }
 
   get pausierbar() { return this.zustand === 'anlauf' || this.zustand === 'lauf'; }
-  get steuerung() { return false; }
+  // Online darf der Gastgeber wischen (szenen.js malt dann auch den Stick)
+  get steuerung() { return !!this.netz && (this.zustand === 'anlauf' || this.zustand === 'lauf'); }
   get pause_hinweis() { return this.netz ? '' : stream.meldung; }
   get gespielt() { return this.punkte[0] + this.punkte[1]; }
   get partie_vorbei() { return this.gespielt >= RUNDEN; }
@@ -271,6 +277,8 @@ export class ZweiSpiel {
       return true;
     }
     if (this.finger.ereignis(e)) return true;
+    // Weiterreichen an die Wisch-Steuerung
+    if (this.steuerung && e.art === 'zeiger_runter' && e.zeiger !== 'mouse') return false;
     const treffer = () => this.knoepfe.findIndex(([kasten]) => drin(kasten, e.x, e.y));
     if (e.art === 'zeiger_bewegt') {
       const nr = treffer();
@@ -300,9 +308,7 @@ export class ZweiSpiel {
     const laeuft = this.zustand === 'anlauf' || this.zustand === 'lauf';
     // false: die Verbindung oder der Gast hat die Partie beendet
     if (this.netz && !this.netz.vor_schritt()) return;
-    this.finger.stelle(laeuft && eingabe.istTouch,
-      !this.netz, this.modus_klasse.ziehen,
-      this.netz ? [] : [0, 1].filter((i) => stream.da(i)));
+    this.finger.stelle(laeuft && eingabe.istTouch && !this.netz, [0, 1].filter((i) => stream.da(i)));
 
     if (this.zustand === 'anlauf') {
       if (--this.anlauf <= 0) this.zustand = 'lauf';
@@ -368,7 +374,7 @@ export class ZweiSpiel {
     }
     // Der Gast sieht das Bild ohne die Knöpfe unter den Fingern des Gastgebers
     this.netz?.bild(ctx);
-    if (this.netz && this.zustand === 'erklaerung') zeichne_netz_tasten(ctx, this.modus_klasse.extra);
+    if (this.netz && this.zustand === 'erklaerung') zeichne_netz_tasten(ctx);
     this.finger.zeichnen(ctx);
   }
 
@@ -528,13 +534,6 @@ export class ZweiSpiel {
       // Online: siehe zeichne_netz_tasten
       if (!this.netz) textZeichnen(ctx, text, 14, WEISS, fx, y + 415);
     });
-    if (modus.extra && !this.netz) {
-      // Zusätzlich gibt es nur "ziehen"; am Handy ist das eine eigene Taste
-      const handys = stream.da(0) && stream.da(1);
-      textZeichnen(ctx, handys ? 'Auf festem Boden die Taste nach unten halten: Seil einholen' : modus.extra,
-        14, GOLD, mitte, y + 470);
-    }
-
     this.knopf(ctx, [mitte - 150, y + 290, 300, 70], t("Los geht's"), () => this.neustart(), true);
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
     if (!eingabe.istTouch) textZeichnen(ctx, "ENTER: Los geht's   ESC: Menü", 14, BLASS, mitte, y + 508);
