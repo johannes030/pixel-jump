@@ -104,7 +104,7 @@ class Seil(KletterModus):
         "Reißt das Seil, habt ihr verloren. Weiß, gelb, rot!",
         "Wer hängt, holt mit links/rechts Schwung."
     )
-    extra = "Auf festem Boden S / Pfeil runter halten: Seil einholen"
+    extra = "Auf festem Boden die Zieh-Taste halten: Seil einholen"
     rekord = "seil"
 
     # Bis hier locker, ab RISS reißt es
@@ -340,9 +340,10 @@ class Seil(KletterModus):
 
 # Items: Art -> (Farbe, Dauer in Bildern, Meldung)
 ITEMS = {
-    "frost": ((150, 220, 255), 120, "{} friert {} ein!"),
+    "frost": ((150, 220, 255), 60, "{} friert {} ein!"),
     "tausch": ((200, 120, 255), 300, "{} verdreht {} die Steuerung!"),
-    "sprung": ((120, 230, 110), 480, "{} springt höher!")
+    # Zählt keine Zeit, sondern Sprünge
+    "sprung": ((120, 230, 110), 3, "{} springt höher!")
 }
 ITEM_NAMEN = {"frost": "EIS", "tausch": "VERTAUSCHT", "sprung": "HOCH"}
 
@@ -405,8 +406,9 @@ class Wettrennen(KletterModus):
 
             if rest["sprung"] and war and figur.sprungkraft < 0:
                 figur.sprungkraft *= 1.3
+                rest["sprung"] -= 1
 
-            for art in rest:
+            for art in ("frost", "tausch"):
                 rest[art] = max(0, rest[art] - 1)
 
             figur.durchfall_rest = max(0, figur.durchfall_rest - 1)
@@ -586,7 +588,8 @@ class Wettrennen(KletterModus):
                     y += 32
                     umriss_text(
                         screen,
-                        f"{t(ITEM_NAMEN[art])} {rest // v.fps + 1}",
+                        f"{t(ITEM_NAMEN[art])} "
+                        f"{rest if art == 'sprung' else rest // v.fps + 1}",
                         self.spiel.mittel, ITEMS[art][0], x, y
                     )
 

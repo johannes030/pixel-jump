@@ -10,12 +10,13 @@ from helfer import lade_bild
 from sprache import t
 from inventar import finde_skins
 from zweispieler import (
-    BLASS, FARBEN, GOLD, MAX_NAME, WEISS, daten_laden, daten_speichern
+    BLASS, FARBEN, GOLD, MAX_NAME, STANDARD_TASTEN, STEUERUNG, WEISS, belege,
+    daten_laden, daten_speichern, setze_tasten, speichere_tasten, tasten_name
 )
 from zweispieler_modi import MINIGAMES, MODI
 from zweispieler_netz import Gast, Gastgeber
 
-TASTEN_TEXT = ("A / D laufen, W springen", "Pfeile laufen und springen")
+TASTEN_ARTEN = ("Links", "Rechts", "Springen", "Ziehen")
 
 
 class ZweiReiter:
@@ -43,6 +44,9 @@ class ZweiReiter:
         self.wlan = False
         self.netzname = ""
         self.netzskin = None
+        # Die Ansicht "Tasten ändern" und das Feld, das auf eine Taste wartet
+        self.belegen = False
+        self.warte = None
         # Offene Verbindung, solange auf den anderen gewartet wird
         self.lobby = None
         # Fertig verbunden: die Spielschleife holt das ab
@@ -56,6 +60,8 @@ class ZweiReiter:
         self.rekorde = daten["rekorde"]
         self.namen = daten["namen"]
         self.eingabe = None
+        self.belegen = False
+        self.warte = None
         self.netzname = daten["netzname"]
         self.bilder = {name: lade_bild(name) for name in self.alle}
 
@@ -110,6 +116,11 @@ class ZweiReiter:
 
         was, self.eingabe = self.eingabe, None
 
+        # Ein Klick bricht das Warten auf eine Taste nur ab
+        if was == "taste":
+            self.warte = None
+            return
+
         if was == "ip":
 
             if self.text:
@@ -131,6 +142,16 @@ class ZweiReiter:
     def taste(self, event):
 
         i = self.eingabe
+
+        if i == "taste":
+
+            if event.key == pygame.K_ESCAPE or belege(*self.warte, event.key):
+                self.eingabe = self.warte = None
+                self.menue.meldung = ""
+            else:
+                self.menue.meldung = "Diese Taste geht nicht."
+
+            return
 
         if i == "ip":
 
@@ -356,7 +377,8 @@ class ZweiReiter:
             )
 
         menue_grafik.schild_text(
-            screen, "Steuerung: WASD oder Pfeile", menue.klein, mitte, 382
+            screen, "Tasten änderst du im 2-Spieler-Menü", menue.klein,
+            mitte, 382
         )
 
         if self.lobby:
@@ -405,10 +427,74 @@ class ZweiReiter:
             menue_grafik.schild_text(screen, zeile, menue.klein, mitte, y)
             y += 38
 
+    # ===== Tasten ändern =====
+
+    def zeige_tasten(self, an):
+
+        self.fertig()
+        self.belegen = an
+        self.menue.meldung = ""
+        self.menue.wahl = 0
+
+    def warte_auf(self, figur, nummer):
+
+        self.fertig()
+        self.eingabe = "taste"
+        self.warte = (figur, nummer)
+        self.menue.meldung = ""
+
+    def standard_tasten(self):
+
+        self.fertig()
+        setze_tasten(STANDARD_TASTEN)
+        speichere_tasten()
+
+    def zeichne_tasten(self, screen):
+
+        menue = self.menue
+        mitte = v.breite // 2
+
+        for i in range(2):
+            x = mitte - 330 + i * 660
+            menue_grafik.schild_text(
+                screen, self.namen[i] or f"P{i + 1}", menue.schrift, x, 130,
+                FARBEN[i]
+            )
+
+            for n, art in enumerate(TASTEN_ARTEN):
+                y = 190 + n * 92
+                menue_grafik.schild_text(
+                    screen, art, menue.klein, x - 160, y + 26, WEISS
+                )
+                aktiv = self.warte == (i, n)
+                menue.knopf(
+                    pygame.Rect(x - 40, y, 270, 54),
+                    "Taste drücken" if aktiv else tasten_name(STEUERUNG[i][n]),
+                    lambda i=i, n=n: self.warte_auf(i, n),
+                    farben=menue_grafik.ORANGE if aktiv else None
+                )
+
+        menue_grafik.schild_text(
+            screen, "Feld anklicken, dann die neue Taste drücken",
+            menue.klein, mitte, 590, GOLD
+        )
+        menue.knopf(
+            pygame.Rect(mitte - 340, 640, 320, 46), "Standard",
+            self.standard_tasten
+        )
+        menue.knopf(
+            pygame.Rect(mitte + 20, 640, 320, 46), "Fertig",
+            lambda: self.zeige_tasten(False), farben=menue_grafik.GRUEN
+        )
+
     def zeichnen(self, screen):
 
         menue = self.menue
         mitte = v.breite // 2
+
+        if self.belegen:
+            self.zeichne_tasten(screen)
+            return
 
         if self.wlan:
             self.zeichne_wlan(screen)
@@ -428,7 +514,11 @@ class ZweiReiter:
                 self.bilder[self.wahl[i]].get_rect(midtop=(x, 148))
             )
             menue_grafik.schild_text(
-                screen, TASTEN_TEXT[i], menue.klein, x, 376, FARBEN[i]
+                screen,
+                t("{} / {} laufen, {} springen").format(
+                    *map(tasten_name, STEUERUNG[i][:3])
+                ),
+                menue.klein, x, 376, FARBEN[i]
             )
 
             if len(self.alle) > 1:
@@ -472,6 +562,10 @@ class ZweiReiter:
         menue.knopf(
             pygame.Rect(mitte - 180, 672, 360, 42), "Start", self.los,
             farben=menue_grafik.GRUEN
+        )
+        menue.knopf(
+            pygame.Rect(mitte - 580, 672, 340, 42), "Tasten ändern",
+            lambda: self.zeige_tasten(True)
         )
         menue.knopf(
             pygame.Rect(mitte + 240, 672, 340, 42), "Im WLAN spielen",

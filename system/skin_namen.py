@@ -10,6 +10,53 @@ from orte import DATEN, SKINS, finde
 # Liste der selbst gemachten Skins: nur die darf man wieder öffnen
 LISTE_DATEI = os.path.join(DATEN, "eigene_skins.json")
 MAX_LAENGE = 16
+# Sprüche, die zu Online-Skins gehören: {Datei: Spruch}
+SPRUCH_DATEI = os.path.join(DATEN, "sprueche.json")
+MAX_SPRUCH = 60
+_sprueche = None
+
+
+# Fremder Text: nur Druckbares, nicht zu lang
+def spruch_sauber(text):
+    if not isinstance(text, str):
+        return ""
+
+    return "".join(
+        z for z in text if z.isprintable() and ord(z) < 0x2000
+    ).strip()[:MAX_SPRUCH]
+
+
+def sprueche():
+    global _sprueche
+
+    if _sprueche is None:
+        try:
+            with open(SPRUCH_DATEI, encoding="utf-8") as f:
+                _sprueche = {
+                    d: spruch_sauber(s) for d, s in json.load(f).items()
+                }
+        except (OSError, ValueError, TypeError, AttributeError):
+            _sprueche = {}
+
+    return _sprueche
+
+
+def merke_spruch(datei, spruch):
+    alle = sprueche()
+
+    if alle.get(datei, "") == spruch:
+        return
+
+    if spruch:
+        alle[datei] = spruch
+    else:
+        del alle[datei]
+
+    try:
+        with open(SPRUCH_DATEI, "w", encoding="utf-8") as f:
+            json.dump(alle, f, ensure_ascii=False)
+    except OSError as fehler:
+        print("Spruch nicht gespeichert:", fehler)
 
 
 # Nur Zeichen, die in einem Dateinamen sicher sind

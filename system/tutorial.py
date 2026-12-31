@@ -192,6 +192,9 @@ class Tutorial:
         # Zuerst die Sprache, sie zählt nicht als Schritt
         self.sprachwahl = True
         self.sprache = v.sprache
+        # Danach die Steuerung: 0 = Laufen, 1 = Springen, 2 = Weiter
+        self.tastenwahl = False
+        self.wahlzeile = 0
         self.knoepfe = []
         self.esc_bilder = 0
 
@@ -318,9 +321,8 @@ class Tutorial:
             Schritt(
                 "menue", "Öffne den Reiter \"2 Spieler\" (TAB oder Klick).",
                 reiter(1),
-                "Zu zweit an einer Tastatur: A/D und W gegen die "
-                "Pfeiltasten. Am Seil, Wettrennen, Lava-Flucht und Heiße "
-                "Bombe."
+                "Zu zweit an einer Tastatur, Tasten frei wählbar. Am Seil, "
+                "Wettrennen, Lava-Flucht und Heiße Bombe."
             ),
             Schritt(
                 "menue",
@@ -534,11 +536,108 @@ class Tutorial:
         self.vorher["sprache"] = sprache
         self.einstellungen.speichern()
         self.sprachwahl = False
+        self.tastenwahl = True
+        self.wahlzeile = 0
+
+    # Die nächste Möglichkeit für Laufen oder Springen
+    def wechsle_taste(self, zeile, richtung=1):
+
+        name, werte = (
+            ("tasten_laufen", tuple(LAUF_TASTEN)),
+            ("taste_springen", tuple(SPRUNG_TASTEN))
+        )[zeile]
+        neu = werte[(werte.index(getattr(v, name)) + richtung) % len(werte)]
+        setattr(v, name, neu)
+
+    # Die Wahl bleibt auch nach dem Tutorial
+    def tasten_fertig(self):
+
+        for name in ("tasten_laufen", "taste_springen"):
+            self.vorher[name] = getattr(v, name)
+
+        self.einstellungen.speichern()
+        self.tastenwahl = False
+
+    def ereignis_tasten(self, event):
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+
+            for rect, zeile in self.knoepfe:
+                if rect.collidepoint(event.pos):
+
+                    if zeile == 2:
+                        self.tasten_fertig()
+                    else:
+                        self.wechsle_taste(zeile)
+
+        elif event.type == pygame.KEYDOWN:
+
+            if event.key in (pygame.K_w, pygame.K_UP):
+                self.wahlzeile = (self.wahlzeile - 1) % 3
+
+            elif event.key in (pygame.K_s, pygame.K_DOWN):
+                self.wahlzeile = (self.wahlzeile + 1) % 3
+
+            elif event.key in (pygame.K_a, pygame.K_LEFT) \
+                    and self.wahlzeile < 2:
+                self.wechsle_taste(self.wahlzeile, -1)
+
+            elif event.key in (pygame.K_d, pygame.K_RIGHT) \
+                    and self.wahlzeile < 2:
+                self.wechsle_taste(self.wahlzeile)
+
+            elif event.key in BESTAETIGEN:
+                self.tasten_fertig()
+
+    def zeichne_tasten(self, screen):
+
+        mitte = v.breite // 2
+        self.himmel.aktualisieren(0, 0)
+        self.himmel.zeichnen(screen)
+
+        tafel = pygame.Rect(0, 0, 900, 460)
+        tafel.center = (mitte, 350)
+        menue_grafik.klotz(screen, tafel, menue_grafik.STEIN, 10)
+        menue_grafik.schreiben(
+            screen, t("Wähle deine Steuerung"), self.gross, GOLD,
+            midtop=(mitte, tafel.y + 36)
+        )
+
+        zeilen = (
+            t("Laufen:  < {} >").format(t(LAUF_TASTEN[v.tasten_laufen][0])),
+            t("Springen:  < {} >").format(
+                t(SPRUNG_TASTEN[v.taste_springen][0])
+            ),
+            t("Weiter")
+        )
+        self.knoepfe = []
+
+        for i, text in enumerate(zeilen):
+            rect = pygame.Rect(mitte - 300, tafel.y + 115 + i * 90, 600, 66)
+            menue_grafik.klotz(
+                screen, rect,
+                menue_grafik.ORANGE if i == self.wahlzeile
+                else menue_grafik.STEIN
+            )
+            menue_grafik.schreiben(
+                screen, text, self.schrift, center=rect.center
+            )
+            self.knoepfe.append((rect, i))
+
+        menue_grafik.schreiben(
+            screen, t("W/S wählen, A/D ändern, ENTER weiter"), self.schrift,
+            GRAU, midtop=(mitte, tafel.y + 395)
+        )
+        self.zeichne_ueberspringen(screen, tafel.right - 30, tafel.y + 428)
 
     def ereignis(self, event):
 
         if self.sprachwahl:
             self.ereignis_sprache(event)
+            return
+
+        if self.tastenwahl:
+            self.ereignis_tasten(event)
             return
 
         art = self.aktuell.art
@@ -734,7 +833,7 @@ class Tutorial:
         else:
             self.esc_bilder = 0
 
-        if self.sprachwahl:
+        if self.sprachwahl or self.tastenwahl:
             return
 
         if self.hinweis_rest > 0:
@@ -875,6 +974,10 @@ class Tutorial:
 
         if self.sprachwahl:
             self.zeichne_sprache(screen)
+            return
+
+        if self.tastenwahl:
+            self.zeichne_tasten(screen)
             return
 
         art = self.aktuell.art

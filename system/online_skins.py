@@ -105,6 +105,9 @@ class OnlineSkinReiter(OnlineReiter):
     freigeschaltet = ()
     neu_frei = None
 
+    # {Datei: Spruch} von GitHub; None, solange unbekannt
+    sprueche = None
+
     def lies_vorhandene(self):
 
         # Kennung -> Dateiname, gefüllt beim Zeichnen
@@ -158,6 +161,7 @@ class OnlineSkinReiter(OnlineReiter):
             and str(e["name"]).lower() not in mit_code
         ][:MAX_SKINS]
 
+        self.sprueche = self.hole_sprueche(eintraege)
         skins, vorrat, verpasst = [], {}, 0
 
         for eintrag in dateien:
@@ -202,6 +206,37 @@ class OnlineSkinReiter(OnlineReiter):
             return skins, ("Nicht alle Skins konnten geladen werden.", "")
 
         return skins, None
+
+    # community_skins/sprueche.json; None, wenn sie nicht zu lesen war
+    def hole_sprueche(self, eintraege):
+
+        eintrag = next(
+            (e for e in eintraege if e.get("name") == "sprueche.json"), None
+        )
+
+        if eintrag is None:
+            return {}
+
+        try:
+            roh = json.loads(hole(eintrag["download_url"], 20_000))
+            sprueche = {}
+
+            for name, spruch in roh.items():
+                stamm = str(name)[:-4]
+
+                if stamm.startswith("Spieler_"):
+                    stamm = stamm[len("Spieler_"):]
+
+                datei = skin_namen.datei_fuer(stamm)
+
+                if datei:
+                    sprueche[datei] = skin_namen.spruch_sauber(spruch)
+
+            return sprueche
+
+        except (OSError, ValueError, KeyError, TypeError, AttributeError,
+                http.client.HTTPException):
+            return None
 
     # ===== Wieder im Spiel =====
 
@@ -249,6 +284,12 @@ class OnlineSkinReiter(OnlineReiter):
 
         if datei and self.gesperrt(datei):
             datei = None
+
+        # Geänderte Sprüche kommen auch bei schon geladenen Skins an
+        if datei and self.sprueche is not None:
+            skin_namen.merke_spruch(
+                datei, self.sprueche.get(skin_namen.datei_fuer(name), "")
+            )
 
         menue.knopf(rect, "", lambda: self.waehle(kennung, name, daten))
 

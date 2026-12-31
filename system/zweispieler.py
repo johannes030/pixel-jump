@@ -24,11 +24,75 @@ from sprache import t
 # Eigene Datei in spielerdaten: Rekorde, gewählte Figuren und Namen
 DATEI = "zweispieler.json"
 
-# Feste Tasten: (links, rechts, springen, ziehen)
-STEUERUNG = (
+# Tasten je Figur: (links, rechts, springen, ziehen). Im Reiter "2 Spieler"
+# änderbar; die Listen werden dabei nur umgefüllt, nie ersetzt
+STANDARD_TASTEN = (
     (pygame.K_a, pygame.K_d, pygame.K_w, pygame.K_s),
     (pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN)
 )
+STEUERUNG = [list(satz) for satz in STANDARD_TASTEN]
+# Diese Tasten bedienen schon etwas anderes
+VERBOTEN = (
+    pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE,
+    pygame.K_TAB, pygame.K_e, pygame.K_m, pygame.K_t, pygame.K_p
+)
+TASTEN_NAMEN = {
+    pygame.K_LEFT: "Pfeil links", pygame.K_RIGHT: "Pfeil rechts",
+    pygame.K_UP: "Pfeil hoch", pygame.K_DOWN: "Pfeil runter"
+}
+
+
+def tasten_name(taste):
+
+    if taste in TASTEN_NAMEN:
+        return t(TASTEN_NAMEN[taste])
+
+    return (pygame.key.name(taste) or "?").upper()
+
+
+def _gueltig(saetze):
+
+    try:
+        alle = [int(k) for satz in saetze for k in satz]
+    except (TypeError, ValueError):
+        return False
+
+    return (
+        [len(s) for s in saetze] == [4, 4] and len(set(alle)) == 8
+        and not set(alle) & set(VERBOTEN)
+    )
+
+
+def setze_tasten(saetze):
+
+    if not _gueltig(saetze):
+        saetze = STANDARD_TASTEN
+
+    for ziel, satz in zip(STEUERUNG, saetze):
+        ziel[:] = [int(k) for k in satz]
+
+
+# Eine Taste neu belegen und merken. Lag sie schon woanders, wird getauscht
+def belege(figur, nummer, taste):
+
+    if taste in VERBOTEN:
+        return False
+
+    alt = STEUERUNG[figur][nummer]
+
+    for satz in STEUERUNG:
+        if taste in satz:
+            satz[satz.index(taste)] = alt
+
+    STEUERUNG[figur][nummer] = taste
+    speichere_tasten()
+
+    return True
+
+
+def speichere_tasten():
+
+    daten_speichern(daten_laden())
 FARBEN = ((70, 170, 255), (255, 105, 80))
 
 # Mit diesen Tasten geht es vom Erklärbild los
@@ -59,7 +123,8 @@ def daten_laden():
     daten = {
         "rekorde": {}, "skins": [], "namen": ["", ""],
         # Eigener Name und Figur beim Spielen über WLAN
-        "netzname": "", "netzskin": ""
+        "netzname": "", "netzskin": "",
+        "tasten": [list(satz) for satz in STEUERUNG]
     }
 
     try:
@@ -81,6 +146,17 @@ def daten_laden():
     return daten
 
 
+# Beim Start die gemerkte Belegung holen
+def lade_tasten():
+
+    try:
+        with open(pfad(DATEI), encoding="utf-8") as datei:
+            setze_tasten(json.load(datei)["tasten"])
+
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+
+
 def daten_speichern(daten):
 
     try:
@@ -89,6 +165,9 @@ def daten_speichern(daten):
 
     except OSError as fehler:
         print("2-Spieler-Daten nicht gespeichert:", fehler)
+
+
+lade_tasten()
 
 
 # Eine Figur mit eigenen Tasten. Die Physik ist die von Spieler
@@ -750,14 +829,16 @@ class ZweiSpiel:
             text_zeichnen(screen, zeile, self.mittel, WEISS, mitte, y)
             y += 34
 
-        tasten = (
-            "A / D laufen\nW springen",
-            "Pfeile laufen\nPfeil hoch springen"
-        )
+        tasten = [
+            t("{} / {} laufen\n{} springen").format(
+                *map(tasten_name, satz[:3])
+            )
+            for satz in STEUERUNG
+        ]
 
         # Übers WLAN hat jeder seine eigene Tastatur
         if self.netz:
-            tasten = ("WASD oder Pfeile\nlaufen und springen",) * 2
+            tasten = ("Deine Tasten aus\ndem 2-Spieler-Menü",) * 2
 
         for i, text in enumerate(tasten):
             x = mitte - 260 + i * 520

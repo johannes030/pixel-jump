@@ -308,6 +308,10 @@ class Inventar:
                 (datei[len("Spieler"):-4].lstrip("_"), "Selbst gemacht!")
             )
 
+            # Ein Spruch von GitHub geht vor, außer bei privaten Figuren
+            if datei not in privat.karten():
+                spruch = skin_namen.sprueche().get(datei, spruch)
+
         if datei == v.skin:
             text_zeichnen(
                 screen, "AKTIV", self.klein,

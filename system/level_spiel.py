@@ -6,6 +6,7 @@ import bisect
 
 import pygame
 import bestzeiten
+import turm_daten
 import variabel as v
 
 from anzeige import Anzeige, zeit_text
@@ -86,6 +87,14 @@ class LevelLauf:
             bestzeiten.geist(self.datei, self.level) if self.datei else []
         )
         self.geist_zeiten = [punkt[0] for punkt in self.geist]
+        # Die Geister der Freunde, ohne die ausgeschalteten
+        aus = turm_daten.geister_aus()
+        self.freunde = [
+            (g["name"], g["weg"], [p[0] for p in g["weg"]])
+            for g in (bestzeiten.freunde(self.level) if self.datei else [])
+            if g["name"].casefold() not in aus
+        ]
+        self.name_schrift = pygame.font.Font(pfad(v.schrift_hud), 12)
         self.weg = []
         # Zeiten mit Entwicklermodus zählen nicht
         self.geschummelt = False
@@ -220,6 +229,7 @@ class LevelLauf:
                 p.zeichnen(screen)
 
         self.zeichne_geist(screen)
+        self.zeichne_freunde(screen)
         self.spieler.zeichnen(screen)
 
         if self.effekte:
@@ -272,6 +282,26 @@ class LevelLauf:
         screen.blit(bild, bild.get_rect(
             midbottom=(x, y + self.kamera + self.spieler.fuss_rand)
         ))
+
+    def zeichne_freunde(self, screen):
+
+        if not self.freunde or not self.anzeige.laeuft:
+            return
+
+        bild = self.spieler.bild.copy()
+        bild.set_alpha(GEIST_DECKKRAFT)
+
+        for name, weg, zeiten in self.freunde:
+            i = bisect.bisect_right(zeiten, self.anzeige.zeit) - 1
+            _, x, y = weg[max(0, i)]
+            stelle = bild.get_rect(
+                midbottom=(x, y + self.kamera + self.spieler.fuss_rand)
+            )
+            screen.blit(bild, stelle)
+            text = self.name_schrift.render(name, True, (255, 255, 255))
+            screen.blit(text, text.get_rect(
+                midbottom=(x, y + self.kamera - self.spieler.rect.height - 4)
+            ))
 
     # Sieg oder Game Over
     def zeichne_ende(self, screen, zurueck):

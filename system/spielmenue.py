@@ -12,6 +12,7 @@ import sys
 import pygame
 import bestzeiten
 import level_daten
+import turm_daten
 import vollbild
 import menue_grafik
 import variabel as v
@@ -314,6 +315,95 @@ class SpielenReiter:
         if update.fehler:
             self.menue.meldung = update.fehler
 
+    def datei_fenster(self, speichern):
+
+        import tkinter
+        from tkinter import filedialog
+
+        # Sonst läge das Datei-Fenster hinter dem Spiel
+        vollbild.setze(False)
+        fenster = None
+
+        try:
+            fenster = tkinter.Tk()
+            fenster.withdraw()
+            fenster.attributes("-topmost", True)
+            arten = [("Geister (*.pjgeister)", "*" + bestzeiten.ENDUNG)]
+
+            if speichern:
+                return filedialog.asksaveasfilename(
+                    parent=fenster, filetypes=arten,
+                    initialfile="meine_geister" + bestzeiten.ENDUNG,
+                    defaultextension=bestzeiten.ENDUNG
+                ) or ""
+
+            return filedialog.askopenfilename(
+                parent=fenster, filetypes=arten
+            ) or ""
+
+        except Exception as fehler:
+            self.menue.meldung = t("Start ging nicht: {}").format(fehler)
+            return ""
+
+        finally:
+            if fenster:
+                fenster.destroy()
+
+            pygame.event.clear()
+
+    def geister_speichern(self):
+
+        ziel = self.datei_fenster(True)
+
+        if not ziel:
+            return
+
+        anzahl, fehler = bestzeiten.exportiere(
+            ziel, turm_daten.lade_name() or "?",
+            [l for _, l in self.eingebaute + self.eigene if l]
+        )
+        self.menue.meldung = fehler or t("{} Geister gespeichert.").format(
+            anzahl
+        )
+
+    def geister_laden(self):
+
+        quelle = self.datei_fenster(False)
+
+        if not quelle:
+            return
+
+        name, anzahl, fehler = bestzeiten.importiere(quelle)
+        self.menue.meldung = fehler or t("{} Geister von {} geladen.").format(
+            anzahl, name
+        )
+
+    # Haken je Freund, der im gewählten Level einen Geist hat
+    def zeichne_freunde(self, screen):
+
+        menue = self.menue
+        level = self.level()
+
+        if level is None:
+            return
+
+        aus = turm_daten.geister_aus()
+
+        for i, geist in enumerate(bestzeiten.freunde(level)):
+            name = geist["name"]
+            an = name.casefold() not in aus
+            menue.knopf(
+                pygame.Rect(v.breite // 2 - 600 + i * 244, 710, 232, 26), "",
+                lambda name=name: turm_daten.schalte_geist(name),
+                gewaehlt=an
+            )
+            menue_grafik.schreiben(
+                screen,
+                t("Geist {}: {}").format(name, t("An" if an else "Aus")),
+                menue.klein,
+                center=(v.breite // 2 - 484 + i * 244, 723)
+            )
+
     # Fünf eingebaute Level je Seite, mit Pfeilen links und rechts
     def zeichne_eingebaute(self, screen):
 
@@ -405,6 +495,16 @@ class SpielenReiter:
         # ===== Eingebaute Level =====
 
         self.zeichne_eingebaute(screen)
+
+        menue.knopf(
+            pygame.Rect(mitte - 465, 152, 290, 38), "Geister speichern",
+            self.geister_speichern
+        )
+        menue.knopf(
+            pygame.Rect(mitte + 175, 152, 290, 38), "Geister laden",
+            self.geister_laden
+        )
+        self.zeichne_freunde(screen)
 
         # ===== Eigene Level =====
 
