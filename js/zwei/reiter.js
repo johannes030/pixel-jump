@@ -13,11 +13,12 @@ import {
   klotz, schildText, umrissText, schreiben, fuelle, STEIN, ORANGE, GRUEN, ROT, GOLD, WEISS, BLASS
 } from '../kern/grafik.js';
 import { eigener_name } from '../spiel/turm_lauf.js';
-import { daten_laden, daten_speichern, figuren_liste, name_sauber, FARBEN, MAX_NAME } from './daten.js';
+import { daten_laden, daten_speichern, figuren_liste, klartext, name_sauber, FARBEN, MAX_NAME } from './daten.js';
 import { MODI, MINIGAMES } from './modi.js';
+import * as tasten from './tasten.js';
 import { Raum, Beitritt, raum_sauber, raum_link, RAUM_LAENGE } from './netz.js';
 
-const TASTEN_TEXT = ['A / D laufen, W springen', 'Pfeile laufen und springen'];
+const TASTEN_ZEILEN = ['Links', 'Rechts', 'Springen', 'Ziehen'];
 const DATENSCHUTZ = [
   'Verbunden wird über den freien Dienst PeerJS (mit Google-STUN).',
   'Dein Mitspieler kann dabei deine IP-Adresse sehen.'
@@ -68,11 +69,19 @@ class ZweiReiter {
     this.lobby = null;
     this.meldung = '';
     this.veraltet = false;
+    // Die Ansicht "Tasten ändern" und das Feld, das auf eine Taste wartet
+    this.belegen = false;
+    this.wartet = null;
   }
+
+  // Beim Warten sind auch T und M ganz normale Tasten (und werden abgelehnt)
+  get tippt() { return this.wartet !== null; }
 
   get gewaehlt() { return this.modus ?? this.minigame; }
 
   oeffnen() {
+    this.belegen = false;
+    this.wartet = null;
     this.alle = figuren_liste();
     const daten = daten_laden();
     this.rekorde = daten.rekorde;
@@ -163,7 +172,66 @@ class ZweiReiter {
     this.lobby = null;
   }
 
-  schliessen() { this.abbrechen(); }
+  schliessen() {
+    this.wartet = null;
+    this.abbrechen();
+  }
+
+  // ===== Tasten ändern =====
+
+  zeige_belegung(menue, an) {
+    this.belegen = an;
+    this.wartet = null;
+    menue.meldung = '';
+    menue.ui.wahl = -1;
+  }
+
+  ereignis(e, menue) {
+    if (!this.belegen || e.art !== 'taste') return false;
+    if (this.wartet) {
+      if (e.wiederholung) return true;
+      if (e.code === 'Escape') {
+        this.wartet = null;
+        menue.meldung = '';
+        return true;
+      }
+      const grund = tasten.setze(this.wartet[0], this.wartet[1], e.code, e.key);
+      menue.meldung = grund ? t(grund) : '';
+      if (!grund) this.wartet = null;
+      return true;
+    }
+    if (e.code === 'Escape') {
+      this.zeige_belegung(menue, false);
+      return true;
+    }
+    return false;
+  }
+
+  zeichne_belegung(ctx, menue) {
+    const mitte = v.breite / 2;
+    menue.knopf([30, 92, 235, 46], '< Zurück', () => this.zeige_belegung(menue, false));
+    schildText(ctx, 'Tasten für zwei an einer Tastatur', 16, mitte, 115, GOLD);
+    for (let s = 0; s < 2; s++) {
+      klartext(ctx, this.namen[s] || `P${s + 1}`, 20, FARBEN[s], mitte - 100 + s * 360, 172);
+    }
+    TASTEN_ZEILEN.forEach((zeile, i) => {
+      const y = 215 + i * 78;
+      schildText(ctx, zeile, 16, mitte - 420, y + 29);
+      for (let s = 0; s < 2; s++) {
+        const an = this.wartet?.[0] === s && this.wartet[1] === i;
+        menue.knopf([mitte - 260 + s * 360, y, 320, 58], an ? t('Taste drücken ...') : tasten.taste_name(s, i),
+          () => { this.wartet = [s, i]; menue.meldung = ''; }, { roh: true, gewaehlt: an });
+      }
+    });
+    menue.knopf([mitte - 160, 555, 320, 50], 'Standard', () => {
+      tasten.standard();
+      this.wartet = null;
+      menue.meldung = '';
+    }, { farben: GRUEN });
+    schildText(ctx, 'Feld anklicken, dann Taste drücken. ESC bricht ab.', 14, mitte, 650);
+    schildText(ctx, 'Nicht möglich: ESC, E, M, T, P, Enter', 10, mitte, 700, BLASS);
+    schildText(ctx, 'Ziehen braucht man nur im Modus "Am Seil".', 10, mitte, 738, BLASS);
+  }
 
   // In jedem Schritt, solange das Menü offen ist
   aktualisieren(menue) {
@@ -226,6 +294,7 @@ class ZweiReiter {
   }
 
   zeichnen(ctx, menue) {
+    if (this.belegen) return this.zeichne_belegung(ctx, menue);
     if (this.online) return this.zeichne_online(ctx, menue);
     const mitte = v.breite / 2;
 
@@ -234,13 +303,17 @@ class ZweiReiter {
       this.zeichne_figur(ctx, menue, x, FARBEN[i], this.namen[i], `P${i + 1}`, this.wahl[i],
         () => this.tippe_name(i),
         (r) => { this.wahl[i] = this.blaettere(this.wahl[i], r); this.merken(); });
-      if (!eingabe.istTouch) schildText(ctx, TASTEN_TEXT[i], 10, x, 376, FARBEN[i]);
+      if (!eingabe.istTouch) schildText(ctx, tasten.zeile_text(i), 10, x, 376, FARBEN[i]);
       else schildText(ctx, 'Knöpfe unten auf deiner Seite', 10, x, 376, FARBEN[i]);
     }
     umrissText(ctx, 'gegen', 10, GOLD, mitte, 190);
     umrissText(ctx, 'oder mit', 10, GOLD, mitte, 216);
     umrissText(ctx, 'Namen ändern:', 10, WEISS, mitte, 278);
     umrissText(ctx, 'oben anklicken', 10, WEISS, mitte, 302);
+    if (!eingabe.istTouch) {
+      menue.knopf([mitte - 100, 324, 200, 36], 'Tasten ändern', () => this.zeige_belegung(menue, true),
+        { groesse: 14 });
+    }
 
     this.zeichne_modi(menue);
     const online = () => this.zeige_online(menue, true);
@@ -267,7 +340,7 @@ class ZweiReiter {
       ['Eröffnen: du bist P1', -440, 200, FARBEN[0]], ['Beitreten: du bist P2', -440, 244, FARBEN[1]],
       ['Jeder spielt an seinem Gerät', 440, 200, GOLD], ['Wer eröffnet, wählt den Modus', 440, 244, WEISS]
     ]) schildText(ctx, text, 10, mitte + x, y, farbe);
-    schildText(ctx, eingabe.istTouch ? 'Steuerung: Knöpfe unten im Bild' : 'Steuerung: WASD oder Pfeile',
+    schildText(ctx, eingabe.istTouch ? 'Steuerung: Knöpfe unten im Bild' : tasten.online_text(),
       10, mitte, 382);
 
     if (lobby && !lobby.gastgeber) {

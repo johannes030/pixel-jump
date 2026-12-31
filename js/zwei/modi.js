@@ -11,6 +11,7 @@ import { flaeche, fuelle, umrissText, sichtbarerBereich, GOLD, WEISS } from '../
 import { Plattform } from '../spiel/plattform.js';
 import { Modus, KletterModus } from './partie.js';
 import { FARBEN, klartext, daten_laden } from './daten.js';
+import { seil_text } from './tasten.js';
 
 // Zufällige Zahl der Sekunden in Schritten
 const bilder = (von, bis) => zufall.randint(Math.trunc(von * v.fps), Math.trunc(bis * v.fps));
@@ -47,7 +48,7 @@ export class Seil extends KletterModus {
     'Reißt das Seil, habt ihr verloren. Weiß, gelb, rot!',
     'Wer hängt, holt mit links/rechts Schwung.'
   ];
-  static extra = 'Auf festem Boden S / Pfeil runter halten: Seil einholen';
+  static get extra() { return seil_text(); }
   static rekord = 'seil';
   static ziehen = true;
 
@@ -231,11 +232,11 @@ export class Seil extends KletterModus {
 // WETTRENNEN (gegeneinander, endlos)
 // ==========================================
 
-// Art: [Farbe, Dauer in Schritten, Meldung]
+// Art: [Farbe, Dauer in Schritten (sprung: Anzahl hoher Sprünge), Meldung]
 const ITEMS = {
-  frost: ['rgb(150,220,255)', 120, '{} friert {} ein!'],
+  frost: ['rgb(150,220,255)', 60, '{} friert {} ein!'],
   tausch: ['rgb(200,120,255)', 300, '{} verdreht {} die Steuerung!'],
-  sprung: ['rgb(120,230,110)', 480, '{} springt höher!']
+  sprung: ['rgb(120,230,110)', 3, '{} springt höher!']
 };
 const ITEM_NAMEN = { frost: 'EIS', tausch: 'VERTAUSCHT', sprung: 'HOCH' };
 
@@ -296,9 +297,13 @@ export class Wettrennen extends KletterModus {
       if (this.bewege(figur, [links, rechts, sprung], platten)) {
         raus[figur.nummer] = '{} ist in den Stacheln gelandet.';
       }
-      if (rest.sprung && war && figur.sprungkraft < 0) figur.sprungkraft *= 1.3;
+      // Hohe Sprünge zählen nach Anzahl, nicht nach Zeit
+      if (rest.sprung && war && figur.sprungkraft < 0) {
+        figur.sprungkraft *= 1.3;
+        rest.sprung--;
+      }
 
-      for (const art of Object.keys(rest)) rest[art] = Math.max(0, rest[art] - 1);
+      for (const art of ['frost', 'tausch']) rest[art] = Math.max(0, rest[art] - 1);
       figur.durchfall_rest = Math.max(0, figur.durchfall_rest - 1);
       figur.benommen = Math.max(0, figur.benommen - 1);
     }
@@ -411,7 +416,7 @@ export class Wettrennen extends KletterModus {
       for (const [art, rest] of Object.entries(figur.effekte_rest)) {
         if (!rest) continue;
         y += 32;
-        umrissText(ctx, `${t(ITEM_NAMEN[art])} ${Math.floor(rest / v.fps) + 1}`, 14, ITEMS[art][0], x, y);
+        umrissText(ctx, `${t(ITEM_NAMEN[art])} ${art === 'sprung' ? rest : Math.ceil(rest / v.fps)}`, 14, ITEMS[art][0], x, y);
       }
     }
   }

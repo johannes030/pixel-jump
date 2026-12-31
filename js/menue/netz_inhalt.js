@@ -149,6 +149,38 @@ export const ist_skin_name = (datei) => datei_fuer(name_von(datei)) === datei;
 
 export const skin_url = (datei) => ROH + 'community_skins/' + encodeURIComponent(datei);
 
+export const MAX_SPRUCH = 60;
+const MAX_SPRUECHE_DATEI = 20000;
+
+// {"Spieler_X.png": "Spruch"}: nur saubere Namen und kurze Texte
+export function lese_sprueche(inhalt) {
+  const daten = JSON.parse(inhalt.replace(/^\uFEFF/, ''));
+  if (!daten || typeof daten !== 'object' || Array.isArray(daten)) throw new Error('keine Liste');
+  return Object.fromEntries(Object.entries(daten)
+    .filter(([datei, spruch]) => ist_skin_name(datei) && typeof spruch === 'string')
+    .map(([datei, spruch]) => [datei, [...spruch.replace(/\p{C}/gu, ' ').trim()].slice(0, MAX_SPRUCH).join('')])
+    .filter(([, spruch]) => spruch));
+}
+
+// Die frischen Sprüche, sonst die gemerkten, sonst die mitgelieferten
+export async function hole_sprueche() {
+  const gemerkt = () => speicher.lese('online_sprueche', null);
+  for (const quelle of [
+    async () => lese_sprueche(text(await hole(ROH + 'community_skins/sprueche.json', MAX_SPRUECHE_DATEI))),
+    gemerkt,
+    async () => lese_sprueche(text(await hole_lokal('inhalt/community_skins/sprueche.json', MAX_SPRUECHE_DATEI)))
+  ]) {
+    try {
+      const sprueche = await quelle();
+      if (sprueche) {
+        speicher.schreibe('online_sprueche', sprueche);
+        return sprueche;
+      }
+    } catch { /* fehlt: nächste */ }
+  }
+  return {};
+}
+
 // Die frische Code-Liste, sonst die gemerkte, sonst die mitgelieferte.
 // {liste | null, online}
 export async function hole_code_liste() {

@@ -23,6 +23,8 @@ class OnlineReiter {
   kopf = 'Level von anderen: anklicken zum Herunterladen';
   laedt_text = 'Lade Level ...';
   leer_text = 'Noch keine Community Level vorhanden.';
+  zeilenhoehe = 225;
+  kartenhoehe = 210;
 
   constructor(menue) {
     this.menue = menue;
@@ -130,7 +132,8 @@ class OnlineReiter {
     const seiten = Math.max(1, Math.ceil(liste.length / PRO_SEITE));
     this.seite = ((this.seite % seiten) + seiten) % seiten;
     liste.slice(this.seite * PRO_SEITE, (this.seite + 1) * PRO_SEITE).forEach((eintrag, nr) => {
-      this.karte(ctx, [mitte - 570 + (nr % 4) * 290, 145 + Math.floor(nr / 4) * 225, 270, 210], eintrag);
+      this.karte(ctx, [mitte - 570 + (nr % 4) * 290, 145 + Math.floor(nr / 4) * this.zeilenhoehe, 270,
+        this.kartenhoehe], eintrag);
     });
 
     let status = '', farben = STEIN;
@@ -156,8 +159,13 @@ class OnlineSkinReiter extends OnlineReiter {
   leer_text = 'Noch keine Online-Skins vorhanden.';
   mit_code = new Set();
   gefunden = new Map();
+  sprueche = {};
+  // Höher als die Level-Karten: darunter steht noch der Spruch
+  zeilenhoehe = 232;
+  kartenhoehe = 225;
 
   async pruefe(dateien) {
+    this.sprueche = await netz.hole_sprueche();
     // Skins mit Code gibt es nur über den Code
     const { liste } = await netz.hole_code_liste();
     this.mit_code = new Set((liste?.codes ?? []).map((e) => e.skin.toLowerCase()));
@@ -168,6 +176,11 @@ class OnlineSkinReiter extends OnlineReiter {
       try {
         gut.push({ name: d.name, url, bild: await ladeBildVon(url) });
       } catch { /* kaputt */ }
+    }
+    // Schon früher geholte bekommen so auch ihren Spruch
+    for (const eintrag of gut) {
+      const datei = this.datei_von(eintrag);
+      if (datei) namen.merke_quelle(datei, eintrag.name);
     }
     return gut;
   }
@@ -188,6 +201,7 @@ class OnlineSkinReiter extends OnlineReiter {
   async waehle(eintrag) {
     this.menue.meldung = '';
     let datei = this.datei_von(eintrag);
+    if (datei) namen.merke_quelle(datei, eintrag.name);
     if (datei && namen.ist_frei(datei)) {
       this.hinweis = t('{} ist schon im Inventar.', namen.anzeige_name(datei));
       return;
@@ -207,6 +221,7 @@ class OnlineSkinReiter extends OnlineReiter {
         return;
       }
       this.gefunden.delete(eintrag);
+      namen.merke_quelle(datei, eintrag.name);
     }
     this.hinweis = t('{} ist jetzt im Inventar!', namen.anzeige_name(datei));
   }
@@ -217,12 +232,14 @@ class OnlineSkinReiter extends OnlineReiter {
     const [, , w, h] = kasten;
     karte(ctx, this.menue, kasten, {
       name: namen.name_von(eintrag.name),
+      zusatz: Object.hasOwn(this.sprueche, eintrag.name) ? this.sprueche[eintrag.name] : '',
       unter: t(frei ? 'Schon da' : 'Herunterladen'),
       gewaehlt: frei && datei === v.skin,
       farbe: frei ? WEISS : BLASS
     }, () => this.waehle(eintrag));
-    const g = h - 74;
-    ctx.drawImage(eintrag.bild, kasten[0] + (w - g * 1.3) / 2, kasten[1] - 14, g * 1.3, g * 1.3);
+    const spruch = Object.hasOwn(this.sprueche, eintrag.name);
+    const g = spruch ? h - 126 : h - 74;
+    ctx.drawImage(eintrag.bild, kasten[0] + (w - g * 1.3) / 2, kasten[1] - (spruch ? 2 : 14), g * 1.3, g * 1.3);
   }
 }
 

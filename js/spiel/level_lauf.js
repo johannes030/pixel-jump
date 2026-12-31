@@ -11,7 +11,7 @@ import { t } from '../kern/sprache.js';
 import { klang } from '../kern/ton.js';
 import { eingabe } from '../kern/eingabe.js';
 import { registriereSzene } from '../kern/registry.js';
-import { textZeichnen, fuelle, GOLD, BLASS } from '../kern/grafik.js';
+import { textZeichnen, fuelle, schreiben, GOLD, WEISS, BLASS } from '../kern/grafik.js';
 import { Lauf } from './lauf.js';
 import { Spieler } from './spieler.js';
 import { Plattform } from './plattform.js';
@@ -20,6 +20,7 @@ import { Effekte } from './effekte.js';
 import { Himmel } from './himmel.js';
 import * as level_daten from './level_daten.js';
 import * as bestzeiten from './bestzeiten.js';
+import * as level_geister from './level_geister.js';
 import { aufbau } from './level_physik.js';
 
 // Kein Boden: wer herunterfällt, ist raus
@@ -80,6 +81,9 @@ export class LevelLauf extends Lauf {
     this.bestzeit = this.id ? bestzeiten.beste(this.id, this.level, this.touch) : null;
     this.neue_bestzeit = false;
     this.geist = this.id ? bestzeiten.geist(this.id, this.level, this.touch) : [];
+    // Die Geister der Freunde (ohne die im Menü abgeschalteten)
+    this.freunde = this.id
+      ? level_geister.fuer(bestzeiten.abdruck(this.id, this.level, this.touch)) : [];
     this.weg = [];
     // Zeiten mit Entwicklermodus zählen nicht
     this.geschummelt = false;
@@ -168,6 +172,7 @@ export class LevelLauf extends Lauf {
       if (p.rect.bottom > -100 && p.rect.top < v.hoehe + 50) p.zeichnen(ctx);
     }
     this.zeichneGeist(ctx);
+    this.zeichneFreunde(ctx);
     this.spieler.zeichnen(ctx);
     this.effekte?.zeichnen(ctx);
 
@@ -185,6 +190,29 @@ export class LevelLauf extends Lauf {
     ctx.globalAlpha = GEIST_DECKKRAFT;
     ctx.drawImage(bild, x - (bild.width >> 1), y + this.kamera + fuss_rand - bild.height);
     ctx.globalAlpha = 1;
+  }
+
+  // Die Freunde durchsichtig mit Namen. Ihr Weg ist ausgedünnt: dazwischen gleiten
+  zeichneFreunde(ctx) {
+    if (!this.anzeige.laeuft) return;
+    const jetzt = this.anzeige.zeit;
+    const { bild, fuss_rand } = this.spieler;
+    for (const { name, weg } of this.freunde) {
+      const i = letzteBis(weg, jetzt, (p) => p[0]);
+      let [zeit, x, y] = weg[i];
+      if (i + 1 < weg.length && weg[i + 1][0] > zeit) {
+        const [z2, x2, y2] = weg[i + 1];
+        const anteil = Math.max(0, Math.min(1, (jetzt - zeit) / (z2 - zeit)));
+        x = Math.trunc(x + (x2 - x) * anteil);
+        y = Math.trunc(y + (y2 - y) * anteil);
+      }
+      const oben = y + this.kamera;
+      if (!(oben > -50 && oben < v.hoehe + 100)) continue;
+      ctx.globalAlpha = GEIST_DECKKRAFT;
+      ctx.drawImage(bild, x - (bild.width >> 1), oben + fuss_rand - bild.height);
+      ctx.globalAlpha = 1;
+      schreiben(ctx, name, 16, WEISS, { center: [x, oben - 138] });
+    }
   }
 
   zeichneEnde(ctx) {

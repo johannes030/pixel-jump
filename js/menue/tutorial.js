@@ -7,7 +7,7 @@ import { t } from '../kern/sprache.js';
 import { registriereSzene, szenenPlaene } from '../kern/registry.js';
 import { szenen } from '../kern/szenen.js';
 import { eingabe } from '../kern/eingabe.js';
-import { einstellungen, NAMEN } from '../kern/einstellungen.js';
+import { einstellungen, NAMEN, AUSWAHL } from '../kern/einstellungen.js';
 import { vollbildUmschalten, vollbildGeht } from '../kern/leinwand.js';
 import { uhr } from '../kern/uhr.js';
 import { Rect } from '../kern/rect.js';
@@ -25,7 +25,8 @@ import { spielwahl } from '../spiel/spielwahl.js';
 import { bestwert, speichern } from '../spiel/spielerdaten.js';
 import { umbrechen, rahmen } from './gemeinsam.js';
 import { neuesInventar } from './inventar.js';
-import { neueEinstellungen } from './einstellungen.js';
+import { neueEinstellungen, LAUF, SPRUNG } from './einstellungen.js';
+import { kurz } from '../zwei/tasten.js';
 
 // So lange ESC halten, um zu überspringen
 const HALTEN = 90;
@@ -120,7 +121,8 @@ function plane(tut) {
     () => spielwahl.modus === 'level',
     'Oben die fertigen Level mit Bestzeit, unten deine eigenen. Gewähltes Level: Start-Schild springen. "+ Neues Level" öffnet den Level-Editor, "Datei laden" holt ein Level.'),
     schritt('menue', 'Öffne den Reiter "2 Spieler".', reiter('zwei'),
-      'Zu zweit an einer Tastatur oder über das Netz.'),
+      finger ? 'Zu zweit an einer Tastatur oder über das Netz.'
+        : 'Zu zweit an einer Tastatur ({p1} gegen {p2}) oder über das Netz. Dort kannst du die Tasten ändern.'),
     schritt('menue', 'Öffne den Reiter "Community Level".', reiter('community'),
       'Level von anderen: anklicken, herunterladen und unter "Spielen" starten.'),
     schritt('menue', 'Öffne den Reiter "Code".', reiter('code'),
@@ -183,6 +185,9 @@ class Tutorial {
     this.blatt = flaeche(v.breite, v.hoehe);
 
     this.sprachwahl = true;
+    // Kommt direkt nach der Sprache (nicht am Handy)
+    this.steuerwahl = false;
+    this.zeile = 0;
     this.sprache = v.sprache;
     this.escSeit = 0;
     this.ueberspringen_frage = false;
@@ -194,13 +199,14 @@ class Tutorial {
 
   // T, M und E gehören dem Tutorial
   get tippt() { return true; }
-  get steuerung() { return !this.sprachwahl && this.aktuell.art === 'welt'; }
+  get steuerung() { return !this.sprachwahl && !this.steuerwahl && this.aktuell.art === 'welt'; }
   get aktuell() { return this.schritte[this.nummer]; }
 
   stelle_zurueck() {
     Object.assign(v, this.vorher);
     v.entwickler = false;
-    einstellungen.anwenden();
+    // Auch im Speicher: der Einstellungs-Schritt hat dort schon geschrieben
+    einstellungen.speichern();
   }
 
   beginne() {
@@ -281,8 +287,38 @@ class Tutorial {
     v.sprache = this.vorher.sprache = sprache;
     einstellungen.speichern();
     this.sprachwahl = false;
+    this.steuerwahl = !eingabe.istTouch;
     this.ui.liste = [];
     this.ui.wahl = -1;
+  }
+
+  // Bleibt auch nach dem Tutorial
+  waehleTaste(name, wert) {
+    v[name] = this.vorher[name] = wert;
+    einstellungen.speichern();
+  }
+
+  steuerungFertig() {
+    this.steuerwahl = false;
+    this.ui.liste = [];
+    this.ui.wahl = -1;
+    eingabe.loslassen();
+    // Die noch gehaltene Taste soll nicht gleich springen
+    this.spieler.sprungtaste = true;
+  }
+
+  steuerEreignis(e) {
+    if (e.art !== 'taste') return this.ui.ereignis(e);
+    const zeilen = [['tasten_laufen'], ['taste_springen'], []];
+    const [name] = zeilen[this.zeile];
+    const links = e.code === 'KeyA' || e.code === 'ArrowLeft';
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') this.zeile = (this.zeile + 2) % 3;
+    else if (e.code === 'KeyS' || e.code === 'ArrowDown') this.zeile = (this.zeile + 1) % 3;
+    else if (name && (links || e.code === 'KeyD' || e.code === 'ArrowRight')) {
+      const werte = AUSWAHL[name];
+      this.waehleTaste(name, werte[(werte.indexOf(v[name]) + (links ? -1 : 1) + werte.length) % werte.length]);
+    } else if (!e.wiederholung && ['Enter', 'NumpadEnter', 'Space'].includes(e.code)) this.steuerungFertig();
+    return true;
   }
 
   // Wo liegt das verkleinerte Menü im Fenster?
@@ -337,6 +373,7 @@ class Tutorial {
       }
       return this.ui.ereignis(e);
     }
+    if (this.steuerwahl) return this.steuerEreignis(e);
     const art = this.aktuell.art;
     if (e.art !== 'taste') {
       // Eigene Knöpfe (Weiter, Überspringen) zuerst
@@ -403,7 +440,7 @@ class Tutorial {
     } else {
       this.escSeit = 0;
     }
-    if (this.sprachwahl) return;
+    if (this.sprachwahl || this.steuerwahl) return;
     if (this.hinweis_rest > 0) this.hinweis_rest--;
     if (this.aktuell.art === 'welt') this.schrittWelt();
     else {
@@ -513,6 +550,27 @@ class Tutorial {
     if (!eingabe.istTouch) schreiben(ctx, 'A/D  +  ENTER', 16, BLASS, { center: [mitte, 495] });
   }
 
+  zeichneSteuerung(ctx) {
+    this.himmel.zeichnen(ctx);
+    const mitte = v.breite / 2;
+    klotz(ctx, [mitte - 500, 130, 1000, 500], STEIN, 10);
+    schreiben(ctx, t('Wähle deine Steuerung'), 26, GOLD, { center: [mitte, 190] });
+    [['tasten_laufen', 'Laufen', LAUF], ['taste_springen', 'Springen', SPRUNG]].forEach(([name, titel, texte], i) => {
+      const y = 260 + i * 110;
+      schreiben(ctx, t(titel), 20, this.zeile === i ? GOLD : WEISS, { midleft: [mitte - 450, y + 35] });
+      AUSWAHL[name].forEach((wert, k) => {
+        this.ui.knopf(ctx, [mitte - 210 + k * 225, y, 210, 70], texte[wert], () => {
+          this.zeile = i;
+          this.waehleTaste(name, wert);
+        }, { farben: v[name] === wert ? ORANGE : undefined });
+      });
+    });
+    this.ui.knopf(ctx, [mitte - 160, 485, 320, 70], 'Weiter', () => this.steuerungFertig(),
+      { farben: GRUEN, gewaehlt: this.zeile === 2 });
+    if (this.zeile === 2) rahmen(ctx, WEISS, [mitte - 165, 480, 330, 80], 3);
+    schreiben(ctx, t('W/S wählen   A/D ändern   ENTER weiter'), 14, BLASS, { center: [mitte, 595] });
+  }
+
   zeichneWelt(ctx) {
     const feld = this.aktuell.feld;
     this.himmel.zeichnen(ctx, feld !== 'stacheln');
@@ -544,7 +602,7 @@ class Tutorial {
   zeichneTafel(ctx, oben) {
     const s = this.aktuell;
     const fertig = this.erledigt && s.danach;
-    let text = t(fertig ? s.danach : s.text);
+    let text = t(fertig ? s.danach : s.text).replace('{p1}', () => kurz(0)).replace('{p2}', () => kurz(1));
     const laufen = v.tasten_laufen === 'ad' ? 'A & D' : t('den Pfeiltasten');
     const springen = { space: 'SPACE', w: 'W', hoch: 'Pfeil hoch' }[v.taste_springen];
     text = text.replace('{laufen}', laufen).replace('{springen}', t(springen));
@@ -578,6 +636,10 @@ class Tutorial {
     this.ui.beginne();
     if (this.sprachwahl) {
       this.zeichneSprache(ctx);
+      return;
+    }
+    if (this.steuerwahl) {
+      this.zeichneSteuerung(ctx);
       return;
     }
     const art = this.aktuell.art;

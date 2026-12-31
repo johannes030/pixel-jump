@@ -73,7 +73,33 @@ export function loesche(datei) {
   const code = code_skins();
   delete code[datei];
   speicher.schreibe('code_skins', code);
+  const quellen = skin_quellen();
+  delete quellen[datei];
+  speicher.schreibe('skin_quellen', quellen);
   skins.loesche(datei);
+}
+
+// ===== Sprüche der Online-Skins =====
+
+// Datei -> Name in community_skins (auch wenn sie hier anders heißt)
+function skin_quellen() {
+  const daten = speicher.lese('skin_quellen', {});
+  return daten && typeof daten === 'object' && !Array.isArray(daten) ? daten : {};
+}
+
+export function merke_quelle(datei, quelle) {
+  const quellen = skin_quellen();
+  if (quellen[datei] !== quelle) speicher.schreibe('skin_quellen', { ...quellen, [datei]: quelle });
+}
+
+// Der Spruch einer Datei hier, sonst null
+export function spruch_von(datei) {
+  const quellen = skin_quellen();
+  const quelle = Object.hasOwn(quellen, datei) ? quellen[datei]
+    : skins.MITGELIEFERT.includes(datei) ? datei : null;
+  const sprueche = speicher.lese('online_sprueche', {}) ?? {};
+  const spruch = quelle !== null && Object.hasOwn(sprueche, quelle) ? sprueche[quelle] : null;
+  return typeof spruch === 'string' ? spruch : null;
 }
 
 // ===== Freischaltungen =====

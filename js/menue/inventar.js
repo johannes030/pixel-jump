@@ -273,10 +273,12 @@ class Inventar {
       name = namen.anzeige_name(datei);
       spruch = namen.KARTEN[datei]?.[1] ?? 'Selbst gemacht!';
     }
+    // Fremde Sprüche werden nicht übersetzt
+    const fremd = datei === '+' ? null : namen.spruch_von(datei);
     if (datei === v.skin) schreiben(ctx, t('AKTIV'), 12, 'rgb(90,230,120)', { center: [mitte, y + 20] });
     passend(ctx, name, 16, GOLD, { center: [mitte, y + 208] }, w - 16);
-    umbrechen(ctx, t(spruch), 12, w - 20).slice(0, 3).forEach((zeile, i) => {
-      schreiben(ctx, zeile, 12, WEISS, { center: [mitte, y + 236 + i * 20] });
+    umbrechen(ctx, fremd ?? t(spruch), 12, w - 20).slice(0, 3).forEach((zeile, i) => {
+      passend(ctx, zeile, 12, WEISS, { center: [mitte, y + 236 + i * 20] }, w - 16);
     });
   }
 

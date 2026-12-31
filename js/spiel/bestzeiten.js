@@ -52,6 +52,18 @@ export function geist(id, level, touch = eingabe.istTouch) {
   return Array.isArray(weg) ? weg : [];
 }
 
+// Fingerabdruck des Levels, wie es gespielt wird
+export const abdruck = (id, level, touch = eingabe.istTouch) => platz(id, level, touch).abdruck;
+
+// Der eigene Geist samt Zeit und Fingerabdruck, sonst null
+export function eigener(id, level, touch) {
+  if (!gemerkt(GEISTER, id)) return null;
+  const ort = platz(id, level, touch);
+  const e = eintrag(GEISTER, ort);
+  if (!e || !Array.isArray(e.weg) || !e.weg.length) return null;
+  return { abdruck: ort.abdruck, zeit: Math.trunc(e.zeit), weg: e.weg };
+}
+
 // Speichert die Zeit, wenn sie besser ist. true bei neuer Bestzeit.
 export function melde(id, level, zeit, weg, touch = eingabe.istTouch) {
   const ort = platz(id, level, touch);
@@ -65,5 +77,5 @@ export function melde(id, level, zeit, weg, touch = eingabe.istTouch) {
 
 // Für den Code RESET
 export function loeschen() {
-  for (const name of [DATEI, GEISTER, 'turm']) speicher.loesche(name);
+  for (const name of [DATEI, GEISTER, 'turm', 'level_geister_fremde']) speicher.loesche(name);
 }

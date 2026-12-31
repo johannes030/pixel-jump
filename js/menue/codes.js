@@ -61,6 +61,8 @@ async function online(code) {
   if (skin === null) return { fehler: ONLINE_FEHLER[frisch ? 'falsch' : 'offline'] };
   if (!netz.ist_skin_name(skin)) return { fehler: ONLINE_FEHLER.skin };
 
+  await netz.hole_sprueche();
+
   // Mitgelieferte und schon geholte brauchen kein Netz
   if (skins.MITGELIEFERT.includes(skin)) {
     return namen.GESPERRT.includes(skin) ? { datei: skin } : { fehler: ONLINE_FEHLER.skin };
@@ -78,7 +80,10 @@ async function online(code) {
   const url = netz.als_url(bytes);
   // Liegt genau dieses Bild schon bei den Skins?
   let datei = skins.eigeneNamen().find((n) => skins.urlVon(n) === url);
-  if (datei && namen.eigene_skins().includes(datei)) return { datei };
+  if (datei && namen.eigene_skins().includes(datei)) {
+    namen.merke_quelle(datei, skin);
+    return { datei };
+  }
   if (!datei) {
     datei = namen.neue_datei(namen.name_von(skin));
     try {
@@ -88,6 +93,7 @@ async function online(code) {
     }
   }
   namen.merke_code_skin(datei, skin);
+  namen.merke_quelle(datei, skin);
   return { datei };
 }
 

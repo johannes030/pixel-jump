@@ -90,7 +90,18 @@ const NEU = {
     'ESC takes you back to the menu (in a run: pause). Press ESC once.',
   'Überspringen': 'Skip',
   'Super!': 'Great!',
-  'Kein Problem, gleich nochmal!': 'No problem, try again!'
+  'Kein Problem, gleich nochmal!': 'No problem, try again!',
+  'Wähle deine Steuerung': 'Choose your controls',
+  'W/S wählen   A/D ändern   ENTER weiter': 'W/S select   A/D change   ENTER continue',
+  'Zu zweit an einer Tastatur ({p1} gegen {p2}) oder über das Netz. Dort kannst du die Tasten ändern.':
+    'Two players on one keyboard ({p1} against {p2}) or over the network. You can change the keys there.',
+  'Geister speichern': 'Save ghosts',
+  'Geister laden': 'Load ghosts',
+  'Du hast noch keine Level-Geister.': 'You have no level ghosts yet.',
+  '{} Geister gespeichert. Schick die Datei an deine Freunde.': '{} ghosts saved. Send the file to your friends.',
+  'Geister von {} geladen: {}, davon passen {} zu deinen Leveln.':
+    'Ghosts from {} loaded: {}, of which {} match your levels.',
+  'Das ist keine gültige Geister-Datei.': 'This is not a valid ghosts file.'
 };
 
 // Texte aus dem Original behalten ihre Übersetzung, neue kommen dazu

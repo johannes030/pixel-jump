@@ -79,13 +79,19 @@ export function levelBild(level, b, h) {
 }
 
 // Karte: oben ein Bild, darunter Name und Unterzeile
-export function karte(ctx, menue, [x, y, w, h], { bild, name, unter = '', oben = '', gewaehlt, farbe = WEISS }, aktion) {
+// zusatz: kurzer Text (höchstens drei Zeilen) zwischen Name und Unterzeile
+export function karte(ctx, menue, [x, y, w, h], { bild, name, unter = '', oben = '', zusatz = '', gewaehlt, farbe = WEISS }, aktion) {
   menue.knopf([x, y, w, h], '', aktion, { gewaehlt });
-  const bh = h - 68;
+  const zeilen = zusatz ? umbrechen(ctx, zusatz, 10, w - 18).slice(0, 3) : [];
+  const zh = zeilen.length * 14;
+  const bh = h - 68 - zh;
   fuelle(ctx, SCHATTEN, x + 9, y + 9, w - 18, bh + 6);
   if (bild) ctx.drawImage(bild, x + 12, y + 12);
   if (oben) klotzText(ctx, oben, x + w / 2, y + 30, GOLD);
-  passend(ctx, name, 18, farbe, { midtop: [x + w / 2, y + h - (unter ? 50 : 38)] }, w - 18);
+  passend(ctx, name, 18, farbe, { midtop: [x + w / 2, y + h - zh - (unter ? 50 : 38)] }, w - 18);
+  zeilen.forEach((zeile, i) => {
+    passend(ctx, zeile, 10, WEISS, { midtop: [x + w / 2, y + h - zh - 27 + i * 14] }, w - 18);
+  });
   if (unter) passend(ctx, unter, 14, gewaehlt ? WEISS : GOLD, { midtop: [x + w / 2, y + h - 24] }, w - 18);
 }
 

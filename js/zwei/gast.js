@@ -8,7 +8,8 @@ import { szenen } from '../kern/szenen.js';
 import { registriereSzene } from '../kern/registry.js';
 import { fuelle, klotz, schreiben, umrissText, STEIN, GOLD, WEISS } from '../kern/grafik.js';
 import { Finger } from './finger.js';
-import { alle_tasten, oder } from './partie.js';
+import { alle_tasten, oder, zeichne_netz_tasten } from './partie.js';
+import { seil_text } from './tasten.js';
 import { drin } from './daten.js';
 
 const TOENE = new Set(['sprung', 'landung', 'start', 'geschafft', 'verpasst', 'meilenstein', 'rekord',
@@ -143,6 +144,9 @@ class GastSpiel {
     } else {
       fuelle(ctx, 'rgb(20,20,30)', 0, 0, v.breite, v.hoehe);
       umrissText(ctx, 'Warte auf den Gastgeber ...', 14, WEISS, mitte, v.hoehe / 2);
+    }
+    if (this.zustand === 'erklaerung' && this.video.videoWidth) {
+      zeichne_netz_tasten(ctx, this.ziehen ? seil_text() : '');
     }
     if (this.pause) {
       fuelle(ctx, 'rgba(0,0,0,0.5)', 0, 0, v.breite, v.hoehe);

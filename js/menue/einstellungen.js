@@ -12,8 +12,8 @@ import { Knoepfe } from '../kern/ui.js';
 import { fuelle, schreiben, GOLD, WEISS, BLASS, ROT, GRUEN, ORANGE } from '../kern/grafik.js';
 import { grund } from './gemeinsam.js';
 
-const LAUF = { ad: 'A / D', pfeile: 'Pfeile' };
-const SPRUNG = { space: 'SPACE', w: 'W', hoch: 'Pfeil hoch' };
+export const LAUF = { ad: 'A / D', pfeile: 'Pfeile' };
+export const SPRUNG = { space: 'SPACE', w: 'W', hoch: 'Pfeil hoch' };
 
 class Einstellungen {
   // nurAnschauen: im Tutorial, ohne Zurücksetzen und Tutorial

@@ -17,14 +17,11 @@ import { Himmel } from '../spiel/himmel.js';
 import { Effekte } from '../spiel/effekte.js';
 import { FARBEN, klartext, daten_laden, daten_speichern, drin } from './daten.js';
 import { Finger } from './finger.js';
+import { tasten, erklaer_text, netz_text } from './tasten.js';
 import { HostNetz } from './netz_host.js';
 
-// Feste Tasten: links, rechts, springen, ziehen
-const STEUERUNG = [
-  ['KeyA', 'KeyD', 'KeyW', 'KeyS'],
-  ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']
-];
-const tastatur = (i) => STEUERUNG[i].map((c) => eingabe.gedrueckt(c));
+// Links, rechts, springen, ziehen (änderbar, siehe tasten.js)
+const tastatur = (i) => tasten(i).map((c) => eingabe.gedrueckt(c));
 export const oder = (a, b) => a.map((x, i) => x || b[i]);
 // Beide Tastensätze (online hat jeder sein eigenes Gerät)
 export const alle_tasten = () => oder(tastatur(0), tastatur(1));
@@ -38,6 +35,15 @@ const ANLAUF = 90;
 
 const BESTAETIGEN = ['Enter', 'NumpadEnter', 'Space'];
 const ROT = 'rgb(255,110,90)';
+
+// Die Tasten auf dem Erklärbild einer Online-Partie. Jedes Gerät malt seine
+// eigenen darüber (nicht ins gesendete Bild)
+export function zeichne_netz_tasten(ctx, extra) {
+  const mitte = v.breite / 2;
+  const text = eingabe.istTouch ? 'Knöpfe unten:\nlaufen und springen' : netz_text();
+  for (const dx of [-260, 260]) textZeichnen(ctx, text, 14, WEISS, mitte + dx, 545);
+  if (extra) textZeichnen(ctx, extra, 14, GOLD, mitte, 600);
+}
 
 // Eine Figur mit eigener Farbe und Namen. Die Physik ist die von Spieler
 export class Figur extends Spieler {
@@ -357,6 +363,7 @@ export class ZweiSpiel {
     }
     // Der Gast sieht das Bild ohne die Knöpfe unter den Fingern des Gastgebers
     this.netz?.bild(ctx);
+    if (this.netz && this.zustand === 'erklaerung') zeichne_netz_tasten(ctx, this.modus_klasse.extra);
     this.finger.zeichnen(ctx);
   }
 
@@ -502,19 +509,18 @@ export class ZweiSpiel {
     textZeichnen(ctx, modus.titel, 20, GOLD, mitte, y + 35);
     modus.ziel.forEach((zeile, i) => textZeichnen(ctx, zeile, 14, WEISS, mitte, y + 95 + i * 34));
 
-    let tasten = ['A / D laufen\nW springen', 'Pfeile laufen\nPfeil hoch springen'];
-    // Online hat jeder sein eigenes Gerät
-    if (this.netz) tasten = Array(2).fill('WASD oder Pfeile\nlaufen und springen');
-    if (eingabe.istTouch) tasten = Array(2).fill('Knöpfe unten:\nlaufen und springen');
+    let texte = [erklaer_text(0), erklaer_text(1)];
+    if (eingabe.istTouch) texte = Array(2).fill('Knöpfe unten:\nlaufen und springen');
 
-    tasten.forEach((text, i) => {
+    texte.forEach((text, i) => {
       const fx = mitte - 260 + i * 520;
       const figur = this.figuren[i];
       ctx.drawImage(figur.bild, fx - figur.bild.width / 2, y + 225);
       klartext(ctx, figur.name, 20, figur.farbe, fx, y + 225);
-      textZeichnen(ctx, text, 14, WEISS, fx, y + 415);
+      // Online: siehe zeichne_netz_tasten
+      if (!this.netz) textZeichnen(ctx, text, 14, WEISS, fx, y + 415);
     });
-    if (modus.extra) textZeichnen(ctx, modus.extra, 14, GOLD, mitte, y + 470);
+    if (modus.extra && !this.netz) textZeichnen(ctx, modus.extra, 14, GOLD, mitte, y + 470);
 
     this.knopf(ctx, [mitte - 150, y + 290, 300, 70], t("Los geht's"), () => this.neustart(), true);
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
