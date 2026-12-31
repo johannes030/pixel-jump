@@ -122,7 +122,7 @@ export class KletterModus extends Modus {
     super(spiel);
     this.kamera = 0;
     this.meter = 0;
-    this.manager = new PlattformManager();
+    this.manager = new PlattformManager(undefined, { weite: v.weite_zufall });
     // Challenges gibt es zu zweit nicht
     this.manager.naechstes_event = 1e9;
     this.manager.starten();

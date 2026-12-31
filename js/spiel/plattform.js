@@ -80,17 +80,18 @@ export function ladeStatue(skin = v.skin) {
 }
 
 // Linker und rechter Wendepunkt einer beweglichen Plattform
-export function bewegungs_grenzen(mitte, breite) {
+// weite: Fahrweg je Seite, rand: Abstand zum Bildschirmrand
+export function bewegungs_grenzen(mitte, breite, weite = v.bewegung_weite, rand = 20) {
   return [
-    Math.max(20, mitte - v.bewegung_weite),
-    Math.min(v.breite - breite - 20, mitte + v.bewegung_weite)
+    Math.max(rand, mitte - weite),
+    Math.min(v.breite - breite - rand, mitte + weite)
   ];
 }
 
 // Gesamte Fläche, die eine Plattform erreichen kann
-export function bewegungs_bereich(rect, typ, mitte) {
+export function bewegungs_bereich(rect, typ, mitte, weite, rand) {
   if (typ !== 'beweglich') return rect.copy();
-  const [links, rechts] = bewegungs_grenzen(mitte, rect.width);
+  const [links, rechts] = bewegungs_grenzen(mitte, rect.width, weite, rand);
   return new Rect(links, rect.y, rechts - links + rect.width, rect.height);
 }
 
@@ -103,7 +104,9 @@ const TEXTUREN = {
 // Typen: gras, stein, start, ziel, stacheln, fallend, beweglich, eis
 export class Plattform {
   constructor(x, y, breite, hoehe, typ = 'gras', meter = 0,
-    { checkpoint = false, meilenstein = false, rng = zufall } = {}) {
+    { checkpoint = false, meilenstein = false, rng = zufall, weite, rand } = {}) {
+    this.weite = weite;
+    this.rand = rand;
     this.rect = new Rect(x, y, breite, hoehe);
     this.typ = typ;
     this.meter = meter;
@@ -166,7 +169,8 @@ export class Plattform {
         Math.min(1, meter / v.schwierigkeit_max_ab) * v.bewegung_zuwachs_schwer +
         Math.floor(meter / 100) * v.bewegung_zuwachs);
       this.x += this.richtung * tempo * dt * 60;
-      const [links, rechts] = bewegungs_grenzen(this.mitte, this.rect.width);
+      const [links, rechts] = bewegungs_grenzen(this.mitte, this.rect.width,
+        this.weite, this.rand);
       if (this.x < links) {
         this.x = links;
         this.richtung = 1;
@@ -207,8 +211,11 @@ export class Plattform {
 
 // Verwaltet alle Plattformen und die laufende Challenge
 export class PlattformManager {
-  constructor(rng = zufall) {
+  // Ohne Angaben wie im Original (Türme müssen überall gleich sein)
+  constructor(rng = zufall, { weite = v.bewegung_weite, rand = 20 } = {}) {
     this.rng = rng;
+    this.weite = weite;
+    this.rand = rand;
     this.plattformen = [];
     this.gestartet = false;
     this.letzte = null;
@@ -227,7 +234,8 @@ export class PlattformManager {
     if (this.gestartet) return;
     this.gestartet = true;
     this.letzte = new Plattform(v.plattform_start_x, v.plattform_start_y, 250,
-      v.plattform_dicke, 'stein', 0, { rng: this.rng });
+      v.plattform_dicke, 'stein', 0,
+      { rng: this.rng, weite: this.weite, rand: this.rand });
     this.plattformen.push(this.letzte);
     this.letzte_reihe = [this.letzte];
     this.letzte_welt_hoehe = v.boden_y - v.plattform_start_y;
@@ -266,9 +274,9 @@ export class PlattformManager {
   // Ist rund um die neue Plattform genug Platz?
   position_frei(rect, typ = 'gras') {
     const abstand = v.plattform_sicherheitsabstand;
-    const pruef = bewegungs_bereich(rect, typ, rect.x).inflate(abstand * 2, abstand);
+    const pruef = bewegungs_bereich(rect, typ, rect.x, this.weite, this.rand).inflate(abstand * 2, abstand);
     for (const p of this.plattformen) {
-      const hitbox = bewegungs_bereich(p.rect, p.typ, p.mitte);
+      const hitbox = bewegungs_bereich(p.rect, p.typ, p.mitte, this.weite, this.rand);
       if (p.typ === 'stacheln') {
         hitbox.y -= STACHEL_HOEHE;
         hitbox.h += STACHEL_HOEHE;
@@ -292,7 +300,7 @@ export class PlattformManager {
       } else {
         x = eltern.rect.centerx - Math.floor(breite / 2) + rng.randint(-maxAbstand, maxAbstand);
       }
-      x = Math.max(20, Math.min(v.breite - breite - 20, x));
+      x = Math.max(this.rand, Math.min(v.breite - breite - this.rand, x));
       const rect = new Rect(x, y, breite, v.plattform_dicke);
       const luecke = Math.max(0, rect.left - eltern.rect.right, eltern.rect.left - rect.right);
       if (luecke > maxAbstand) continue;
@@ -393,7 +401,9 @@ export class PlattformManager {
     const sichereTypen = this.schwierigkeit(meter) >= 1 ? ['beweglich'] : ['gras', 'beweglich'];
     if (ist_schnee(meter)) sichereTypen.push('eis');
 
-    const optionen = { checkpoint: meilenstein, meilenstein, rng };
+    const optionen = {
+      checkpoint: meilenstein, meilenstein, rng, weite: this.weite, rand: this.rand
+    };
 
     for (let i = 0; i < anzahl; i++) {
       let breite = rng.randint(minBreite, maxBreite);
@@ -423,7 +433,7 @@ export class PlattformManager {
       const eltern = rng.choice(sichereEltern);
       const breite = sonder ? 250 : v.plattform_min_breite;
       let x = eltern.rect.centerx - Math.floor(breite / 2);
-      x = Math.max(20, Math.min(v.breite - breite - 20, x));
+      x = Math.max(this.rand, Math.min(v.breite - breite - this.rand, x));
       const p = new Plattform(x, y, breite, v.plattform_dicke, sonder || sichereTypen[0], meter, optionen);
       this.plattformen.push(p);
       neueReihe.push(p);

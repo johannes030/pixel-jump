@@ -50,7 +50,10 @@ export class Endlos extends Lauf {
     this.spieler = new Spieler();
     // Eine noch gehaltene Sprungtaste zählt nicht
     this.spieler.sprungtaste = true;
-    this.manager = new PlattformManager();
+    // Am Handy bleibt der Parcours in der Mitte, außen liegen die Daumen
+    this.manager = new PlattformManager(undefined, {
+      weite: v.weite_zufall, rand: eingabe.istTouch ? v.rand_finger : 20
+    });
     this.kamera = 0;
     this.anzeige.zuruecksetzen();
     this.effekte.zuruecksetzen();

@@ -104,6 +104,8 @@ export const v = {
   fall_verzoegerung: 0.1, fall_beschleunigung: 900,
   bewegung_geschwindigkeit: 1.2, bewegung_zuwachs: 0.8,
   bewegung_zuwachs_schwer: 1.8, bewegung_weite: 80,
+  // Endlos und 2 Spieler: weiterer Fahrweg; Rand für die Daumen am Handy
+  weite_zufall: 220, rand_finger: 260,
   schwierigkeit_max_ab: 150, gras_anteil_max: 0.1,
   anteile_leicht: { beweglich: 0.14, stacheln: 0.07, fallend: 0.07 },
   anteile_schwer: { beweglich: 0.30, stacheln: 0.27, fallend: 0.28 },
