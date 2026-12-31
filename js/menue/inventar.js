@@ -292,9 +292,7 @@ class Inventar {
     }
     grund(ctx, 'INVENTAR');
     this.ui.knopf(ctx, [v.breite - 90, 20, 70, 60], 'X', () => szenen.schliesse(), { farben: ROT });
-    if (!this.nurAnschauen) {
-      this.ui.knopf(ctx, [30, 20, 220, 60], 'Emotes', () => this.zeige_emotes(true), { farben: GRUEN });
-    }
+    this.zeichneReiter(ctx);
 
     const felder = [...this.skins, ...this.zu, '+'];
     const start = Math.floor(this.wahl / SEITE) * SEITE;
@@ -328,11 +326,24 @@ class Inventar {
     }
   }
 
+  // Die zwei Reiter oben links; der offene ist grün
+  zeichneReiter(ctx) {
+    // Im Tutorial gibt es nur die Figuren
+    if (this.nurAnschauen) return;
+    const emotes_offen = this.emote_wahl !== null;
+    const reiter = [['Skins', false], ['Emotes', true]];
+    reiter.forEach(([text, an], i) => {
+      this.ui.knopf(ctx, [30 + i * 210, 20, 200, 60], text, () => {
+        if (an !== emotes_offen) this.zeige_emotes(an);
+      }, { farben: an === emotes_offen ? GRUEN : undefined });
+    });
+  }
+
   zeichneEmotes(ctx) {
     const mitte = v.breite / 2;
-    grund(ctx, 'EMOTES');
-    this.ui.knopf(ctx, [v.breite - 90, 20, 70, 60], 'X', () => this.zeige_emotes(false), { farben: ROT });
-    this.ui.knopf(ctx, [30, 20, 220, 60], '< Figuren', () => this.zeige_emotes(false));
+    grund(ctx, 'INVENTAR');
+    this.ui.knopf(ctx, [v.breite - 90, 20, 70, 60], 'X', () => szenen.schliesse(), { farben: ROT });
+    this.zeichneReiter(ctx);
     const meine = gewaehlte_emotes();
     schreiben(ctx, t('{} von {} gewählt', meine.length, emote_anzahl()), 16, WEISS, { center: [mitte, 120] });
 
