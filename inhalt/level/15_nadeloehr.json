@@ -1,0 +1,995 @@
+{
+ "name": "Nadelöhr",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 650,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 520,
+   "hoehe": 240,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 870,
+   "hoehe": 240,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 240,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 270,
+   "hoehe": 240,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 630,
+   "hoehe": 240,
+   "breite": 240
+  },
+  {
+   "typ": "stacheln",
+   "x": 980,
+   "hoehe": 240,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 1230,
+   "hoehe": 240,
+   "breite": 250
+  },
+  {
+   "typ": "stein",
+   "x": 350,
+   "hoehe": 355,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 690,
+   "hoehe": 355,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1040,
+   "hoehe": 355,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 355,
+   "breite": 165
+  },
+  {
+   "typ": "stacheln",
+   "x": 185,
+   "hoehe": 355,
+   "breite": 165
+  },
+  {
+   "typ": "stacheln",
+   "x": 460,
+   "hoehe": 355,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 800,
+   "hoehe": 355,
+   "breite": 240
+  },
+  {
+   "typ": "stacheln",
+   "x": 1150,
+   "hoehe": 355,
+   "breite": 165
+  },
+  {
+   "typ": "stacheln",
+   "x": 1315,
+   "hoehe": 355,
+   "breite": 165
+  },
+  {
+   "typ": "stein",
+   "x": 180,
+   "hoehe": 470,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1210,
+   "hoehe": 470,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 470,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 290,
+   "hoehe": 470,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 520,
+   "hoehe": 470,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 750,
+   "hoehe": 470,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 980,
+   "hoehe": 470,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 1320,
+   "hoehe": 470,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 350,
+   "hoehe": 585,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 30,
+   "hoehe": 585,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1040,
+   "hoehe": 585,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 140,
+   "hoehe": 585,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 460,
+   "hoehe": 585,
+   "breite": 193
+  },
+  {
+   "typ": "stacheln",
+   "x": 653,
+   "hoehe": 585,
+   "breite": 193
+  },
+  {
+   "typ": "stacheln",
+   "x": 846,
+   "hoehe": 585,
+   "breite": 194
+  },
+  {
+   "typ": "stacheln",
+   "x": 1150,
+   "hoehe": 585,
+   "breite": 165
+  },
+  {
+   "typ": "stacheln",
+   "x": 1315,
+   "hoehe": 585,
+   "breite": 165
+  },
+  {
+   "typ": "stein",
+   "x": 520,
+   "hoehe": 700,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1340,
+   "hoehe": 700,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 870,
+   "hoehe": 700,
+   "breite": 110
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 700,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 270,
+   "hoehe": 700,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 630,
+   "hoehe": 700,
+   "breite": 240
+  },
+  {
+   "typ": "stacheln",
+   "x": 980,
+   "hoehe": 700,
+   "breite": 180
+  },
+  {
+   "typ": "stacheln",
+   "x": 1160,
+   "hoehe": 700,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 430,
+   "hoehe": 815,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 815,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 890,
+   "hoehe": 815,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 310,
+   "hoehe": 930,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1100,
+   "hoehe": 930,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 930,
+   "breite": 145
+  },
+  {
+   "typ": "stacheln",
+   "x": 165,
+   "hoehe": 930,
+   "breite": 145
+  },
+  {
+   "typ": "stacheln",
+   "x": 400,
+   "hoehe": 930,
+   "breite": 233
+  },
+  {
+   "typ": "stacheln",
+   "x": 633,
+   "hoehe": 930,
+   "breite": 233
+  },
+  {
+   "typ": "stacheln",
+   "x": 866,
+   "hoehe": 930,
+   "breite": 234
+  },
+  {
+   "typ": "stacheln",
+   "x": 1190,
+   "hoehe": 930,
+   "breite": 145
+  },
+  {
+   "typ": "stacheln",
+   "x": 1335,
+   "hoehe": 930,
+   "breite": 145
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 1045,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 480,
+   "hoehe": 1045,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 930,
+   "hoehe": 1045,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1045,
+   "breite": 120
+  },
+  {
+   "typ": "stacheln",
+   "x": 230,
+   "hoehe": 1045,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 570,
+   "hoehe": 1045,
+   "breite": 180
+  },
+  {
+   "typ": "stacheln",
+   "x": 750,
+   "hoehe": 1045,
+   "breite": 180
+  },
+  {
+   "typ": "stacheln",
+   "x": 1020,
+   "hoehe": 1045,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 1045,
+   "breite": 230
+  },
+  {
+   "typ": "stein",
+   "x": 300,
+   "hoehe": 1160,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 1160,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 760,
+   "hoehe": 1160,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1160,
+   "breite": 140
+  },
+  {
+   "typ": "stacheln",
+   "x": 160,
+   "hoehe": 1160,
+   "breite": 140
+  },
+  {
+   "typ": "stacheln",
+   "x": 390,
+   "hoehe": 1160,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 850,
+   "hoehe": 1160,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 1060,
+   "hoehe": 1160,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 1270,
+   "hoehe": 1160,
+   "breite": 210
+  },
+  {
+   "typ": "stein",
+   "x": 140,
+   "hoehe": 1275,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 800,
+   "hoehe": 1275,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 920,
+   "hoehe": 1275,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1275,
+   "breite": 120
+  },
+  {
+   "typ": "stacheln",
+   "x": 230,
+   "hoehe": 1275,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 420,
+   "hoehe": 1275,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 610,
+   "hoehe": 1275,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 1010,
+   "hoehe": 1275,
+   "breite": 235
+  },
+  {
+   "typ": "stacheln",
+   "x": 1245,
+   "hoehe": 1275,
+   "breite": 235
+  },
+  {
+   "typ": "stein",
+   "x": 310,
+   "hoehe": 1390,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 1390,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1090,
+   "hoehe": 1390,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1390,
+   "breite": 145
+  },
+  {
+   "typ": "stacheln",
+   "x": 165,
+   "hoehe": 1390,
+   "breite": 145
+  },
+  {
+   "typ": "stacheln",
+   "x": 400,
+   "hoehe": 1390,
+   "breite": 186
+  },
+  {
+   "typ": "stacheln",
+   "x": 586,
+   "hoehe": 1390,
+   "breite": 187
+  },
+  {
+   "typ": "stacheln",
+   "x": 773,
+   "hoehe": 1390,
+   "breite": 187
+  },
+  {
+   "typ": "stacheln",
+   "x": 1180,
+   "hoehe": 1390,
+   "breite": 150
+  },
+  {
+   "typ": "stacheln",
+   "x": 1330,
+   "hoehe": 1390,
+   "breite": 150
+  },
+  {
+   "typ": "stein",
+   "x": 470,
+   "hoehe": 1505,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 930,
+   "hoehe": 1505,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1505,
+   "breite": 225
+  },
+  {
+   "typ": "stacheln",
+   "x": 245,
+   "hoehe": 1505,
+   "breite": 225
+  },
+  {
+   "typ": "stacheln",
+   "x": 560,
+   "hoehe": 1505,
+   "breite": 185
+  },
+  {
+   "typ": "stacheln",
+   "x": 745,
+   "hoehe": 1505,
+   "breite": 185
+  },
+  {
+   "typ": "stacheln",
+   "x": 1020,
+   "hoehe": 1505,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 1505,
+   "breite": 230
+  },
+  {
+   "typ": "stein",
+   "x": 430,
+   "hoehe": 1620,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1620,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 890,
+   "hoehe": 1620,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 550,
+   "hoehe": 1735,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 880,
+   "hoehe": 1735,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1735,
+   "breite": 176
+  },
+  {
+   "typ": "stacheln",
+   "x": 196,
+   "hoehe": 1735,
+   "breite": 177
+  },
+  {
+   "typ": "stacheln",
+   "x": 373,
+   "hoehe": 1735,
+   "breite": 177
+  },
+  {
+   "typ": "stacheln",
+   "x": 630,
+   "hoehe": 1735,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 960,
+   "hoehe": 1735,
+   "breite": 173
+  },
+  {
+   "typ": "stacheln",
+   "x": 1133,
+   "hoehe": 1735,
+   "breite": 173
+  },
+  {
+   "typ": "stacheln",
+   "x": 1306,
+   "hoehe": 1735,
+   "breite": 174
+  },
+  {
+   "typ": "stein",
+   "x": 390,
+   "hoehe": 1850,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 710,
+   "hoehe": 1850,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1060,
+   "hoehe": 1850,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1850,
+   "breite": 185
+  },
+  {
+   "typ": "stacheln",
+   "x": 205,
+   "hoehe": 1850,
+   "breite": 185
+  },
+  {
+   "typ": "stacheln",
+   "x": 470,
+   "hoehe": 1850,
+   "breite": 240
+  },
+  {
+   "typ": "stacheln",
+   "x": 790,
+   "hoehe": 1850,
+   "breite": 135
+  },
+  {
+   "typ": "stacheln",
+   "x": 925,
+   "hoehe": 1850,
+   "breite": 135
+  },
+  {
+   "typ": "stacheln",
+   "x": 1140,
+   "hoehe": 1850,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 1310,
+   "hoehe": 1850,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 230,
+   "hoehe": 1965,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1230,
+   "hoehe": 1965,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 1965,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 310,
+   "hoehe": 1965,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 540,
+   "hoehe": 1965,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 770,
+   "hoehe": 1965,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 1000,
+   "hoehe": 1965,
+   "breite": 230
+  },
+  {
+   "typ": "stacheln",
+   "x": 1310,
+   "hoehe": 1965,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 70,
+   "hoehe": 2080,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 400,
+   "hoehe": 2080,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1350,
+   "hoehe": 2080,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 150,
+   "hoehe": 2080,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 480,
+   "hoehe": 2080,
+   "breite": 217
+  },
+  {
+   "typ": "stacheln",
+   "x": 697,
+   "hoehe": 2080,
+   "breite": 218
+  },
+  {
+   "typ": "stacheln",
+   "x": 915,
+   "hoehe": 2080,
+   "breite": 217
+  },
+  {
+   "typ": "stacheln",
+   "x": 1132,
+   "hoehe": 2080,
+   "breite": 218
+  },
+  {
+   "typ": "stein",
+   "x": 230,
+   "hoehe": 2195,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 560,
+   "hoehe": 2195,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1190,
+   "hoehe": 2195,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 2195,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 310,
+   "hoehe": 2195,
+   "breite": 250
+  },
+  {
+   "typ": "stacheln",
+   "x": 640,
+   "hoehe": 2195,
+   "breite": 183
+  },
+  {
+   "typ": "stacheln",
+   "x": 823,
+   "hoehe": 2195,
+   "breite": 183
+  },
+  {
+   "typ": "stacheln",
+   "x": 1006,
+   "hoehe": 2195,
+   "breite": 184
+  },
+  {
+   "typ": "stacheln",
+   "x": 1270,
+   "hoehe": 2195,
+   "breite": 210
+  },
+  {
+   "typ": "stein",
+   "x": 400,
+   "hoehe": 2310,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 720,
+   "hoehe": 2310,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1020,
+   "hoehe": 2310,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 2310,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 210,
+   "hoehe": 2310,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 480,
+   "hoehe": 2310,
+   "breite": 240
+  },
+  {
+   "typ": "stacheln",
+   "x": 800,
+   "hoehe": 2310,
+   "breite": 220
+  },
+  {
+   "typ": "stacheln",
+   "x": 1100,
+   "hoehe": 2310,
+   "breite": 190
+  },
+  {
+   "typ": "stacheln",
+   "x": 1290,
+   "hoehe": 2310,
+   "breite": 190
+  },
+  {
+   "typ": "stein",
+   "x": 570,
+   "hoehe": 2425,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 860,
+   "hoehe": 2425,
+   "breite": 80
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 2425,
+   "breite": 183
+  },
+  {
+   "typ": "stacheln",
+   "x": 203,
+   "hoehe": 2425,
+   "breite": 183
+  },
+  {
+   "typ": "stacheln",
+   "x": 386,
+   "hoehe": 2425,
+   "breite": 184
+  },
+  {
+   "typ": "stacheln",
+   "x": 650,
+   "hoehe": 2425,
+   "breite": 210
+  },
+  {
+   "typ": "stacheln",
+   "x": 940,
+   "hoehe": 2425,
+   "breite": 180
+  },
+  {
+   "typ": "stacheln",
+   "x": 1120,
+   "hoehe": 2425,
+   "breite": 180
+  },
+  {
+   "typ": "stacheln",
+   "x": 1300,
+   "hoehe": 2425,
+   "breite": 180
+  },
+  {
+   "typ": "ziel",
+   "x": 650,
+   "hoehe": 2540,
+   "breite": 200
+  }
+ ]
+}

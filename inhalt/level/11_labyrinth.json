@@ -1,0 +1,455 @@
+{
+ "name": "Labyrinth",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 695,
+   "hoehe": 125,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 345,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 345,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 345,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 460,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 460,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 460,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 460,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 575,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 575,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 575,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 690,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 690,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 805,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 805,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 805,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 920,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 920,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 920,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1035,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 1035,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 1035,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 1035,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1150,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 1150,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 1150,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 1150,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1265,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 1265,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 1265,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 1265,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 1380,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 1380,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1495,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 1495,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 1495,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 1495,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 1495,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1610,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 1610,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 1725,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 1725,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 1725,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1840,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 1840,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 1840,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 1840,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 1840,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 1955,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 1955,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 1955,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 2070,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 2070,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 2070,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 2070,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 2185,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 2185,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 2300,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 2300,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 695,
+   "hoehe": 2300,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 2300,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 2300,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 65,
+   "hoehe": 2415,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 2415,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1325,
+   "hoehe": 2415,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 275,
+   "hoehe": 2530,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 2530,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1115,
+   "hoehe": 2530,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 485,
+   "hoehe": 2645,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 905,
+   "hoehe": 2645,
+   "breite": 110
+  },
+  {
+   "typ": "ziel",
+   "x": 675,
+   "hoehe": 2760,
+   "breite": 150
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "name": "Uhrwerk",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 650,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 230,
+   "breite": 200
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 340,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 300,
+   "hoehe": 450,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 440,
+   "hoehe": 560,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 330,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1180,
+   "hoehe": 420,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 1350,
+   "hoehe": 505,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1160,
+   "hoehe": 575,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 950,
+   "hoehe": 620,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 670,
+   "breite": 200
+  },
+  {
+   "typ": "beweglich",
+   "x": 920,
+   "hoehe": 780,
+   "breite": 140
+  },
+  {
+   "typ": "beweglich",
+   "x": 1150,
+   "hoehe": 890,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 940,
+   "hoehe": 1000,
+   "breite": 120
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 780,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 450,
+   "hoehe": 1000,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 1110,
+   "breite": 220
+  },
+  {
+   "typ": "beweglich",
+   "x": 400,
+   "hoehe": 1220,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 130,
+   "hoehe": 1320,
+   "breite": 140
+  },
+  {
+   "typ": "beweglich",
+   "x": 360,
+   "hoehe": 1430,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 580,
+   "hoehe": 1540,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 860,
+   "hoehe": 1640,
+   "breite": 150
+  },
+  {
+   "typ": "stein",
+   "x": 780,
+   "hoehe": 1740,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 560,
+   "hoehe": 1835,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 760,
+   "hoehe": 1930,
+   "breite": 110
+  },
+  {
+   "typ": "beweglich",
+   "x": 1200,
+   "hoehe": 1745,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 1240,
+   "hoehe": 1855,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 1240,
+   "hoehe": 1950,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 900,
+   "hoehe": 2030,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 1200,
+   "hoehe": 2120,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 640,
+   "hoehe": 2130,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 420,
+   "hoehe": 2230,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 170,
+   "hoehe": 2330,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 480,
+   "hoehe": 2430,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 690,
+   "hoehe": 2530,
+   "breite": 100
+  },
+  {
+   "typ": "ziel",
+   "x": 980,
+   "hoehe": 2630,
+   "breite": 200
+  }
+ ]
+}

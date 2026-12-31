@@ -1,0 +1,341 @@
+{
+ "name": "Hot Spikes",
+ "plattformen": [
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 150,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 480,
+   "hoehe": 225,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 700,
+   "hoehe": 350,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 500,
+   "hoehe": 425,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 525,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 600,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 140,
+   "hoehe": 600,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 180,
+   "hoehe": 775,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 540,
+   "hoehe": 725,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 360,
+   "hoehe": 875,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 950,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 460,
+   "hoehe": 1025,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 520,
+   "hoehe": 1150,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 1175,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 580,
+   "hoehe": 1275,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 540,
+   "hoehe": 1425,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 280,
+   "hoehe": 1500,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 600,
+   "hoehe": 1600,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 300,
+   "hoehe": 1675,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 200,
+   "hoehe": 1800,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 400,
+   "hoehe": 1900,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 2025,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 760,
+   "hoehe": 100,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 480,
+   "hoehe": 175,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 700,
+   "hoehe": 300,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 500,
+   "hoehe": 375,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 360,
+   "hoehe": 475,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 600,
+   "hoehe": 550,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 180,
+   "hoehe": 725,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 20,
+   "hoehe": 700,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 20,
+   "hoehe": 650,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 540,
+   "hoehe": 675,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 660,
+   "hoehe": 900,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 460,
+   "hoehe": 975,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 520,
+   "hoehe": 1100,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 260,
+   "hoehe": 1125,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 1225,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 540,
+   "hoehe": 1375,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 280,
+   "hoehe": 1450,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 600,
+   "hoehe": 1550,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 300,
+   "hoehe": 1625,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 200,
+   "hoehe": 1750,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 400,
+   "hoehe": 1850,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 260,
+   "hoehe": 1975,
+   "breite": 160
+  },
+  {
+   "typ": "ziel",
+   "x": 200,
+   "hoehe": 2200,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 200,
+   "hoehe": 975,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 200,
+   "hoehe": 925,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 360,
+   "hoehe": 825,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 140,
+   "hoehe": 550,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 820,
+   "hoehe": 825,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 775,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 320,
+   "hoehe": 1325,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 320,
+   "hoehe": 1375,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 500,
+   "hoehe": 2125,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 500,
+   "hoehe": 2075,
+   "breite": 160
+  },
+  {
+   "typ": "start",
+   "x": 520,
+   "hoehe": 25,
+   "breite": 160
+  }
+ ]
+}

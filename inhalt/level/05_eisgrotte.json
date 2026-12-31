@@ -1,0 +1,179 @@
+{
+ "name": "Eisgrotte",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 640,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 230,
+   "breite": 220
+  },
+  {
+   "typ": "eis",
+   "x": 340,
+   "hoehe": 330,
+   "breite": 220
+  },
+  {
+   "typ": "eis",
+   "x": 60,
+   "hoehe": 440,
+   "breite": 220
+  },
+  {
+   "typ": "eis",
+   "x": 320,
+   "hoehe": 550,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 320,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 1180,
+   "hoehe": 400,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 1330,
+   "hoehe": 480,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 1130,
+   "hoehe": 555,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 930,
+   "hoehe": 610,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 665,
+   "breite": 240
+  },
+  {
+   "typ": "eis",
+   "x": 960,
+   "hoehe": 760,
+   "breite": 200
+  },
+  {
+   "typ": "eis",
+   "x": 1220,
+   "hoehe": 860,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1000,
+   "hoehe": 965,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 720,
+   "hoehe": 1060,
+   "breite": 200
+  },
+  {
+   "typ": "eis",
+   "x": 400,
+   "hoehe": 1155,
+   "breite": 220
+  },
+  {
+   "typ": "eis",
+   "x": 130,
+   "hoehe": 1260,
+   "breite": 190
+  },
+  {
+   "typ": "eis",
+   "x": 370,
+   "hoehe": 1370,
+   "breite": 190
+  },
+  {
+   "typ": "fallend",
+   "x": 990,
+   "hoehe": 1170,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 770,
+   "hoehe": 1275,
+   "breite": 110
+  },
+  {
+   "typ": "fallend",
+   "x": 950,
+   "hoehe": 1380,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 1480,
+   "breite": 220
+  },
+  {
+   "typ": "eis",
+   "x": 340,
+   "hoehe": 1550,
+   "breite": 160
+  },
+  {
+   "typ": "beweglich",
+   "x": 940,
+   "hoehe": 1580,
+   "breite": 160
+  },
+  {
+   "typ": "eis",
+   "x": 1240,
+   "hoehe": 1685,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1020,
+   "hoehe": 1790,
+   "breite": 140
+  },
+  {
+   "typ": "eis",
+   "x": 740,
+   "hoehe": 1880,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 500,
+   "hoehe": 1975,
+   "breite": 130
+  },
+  {
+   "typ": "ziel",
+   "x": 160,
+   "hoehe": 2075,
+   "breite": 220
+  }
+ ]
+}

@@ -1,0 +1,329 @@
+{
+ "name": "Polarnacht",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 660,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 230,
+   "breite": 180
+  },
+  {
+   "typ": "eis",
+   "x": 400,
+   "hoehe": 330,
+   "breite": 160
+  },
+  {
+   "typ": "eis",
+   "x": 150,
+   "hoehe": 430,
+   "breite": 150
+  },
+  {
+   "typ": "eis",
+   "x": 380,
+   "hoehe": 540,
+   "breite": 150
+  },
+  {
+   "typ": "beweglich",
+   "x": 1000,
+   "hoehe": 340,
+   "breite": 120
+  },
+  {
+   "typ": "beweglich",
+   "x": 1000,
+   "hoehe": 455,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 1000,
+   "hoehe": 550,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 640,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 430,
+   "hoehe": 750,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 220,
+   "hoehe": 860,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 430,
+   "hoehe": 970,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 735,
+   "breite": 100
+  },
+  {
+   "typ": "stacheln",
+   "x": 1330,
+   "hoehe": 760,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1180,
+   "hoehe": 850,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 955,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 1070,
+   "breite": 200
+  },
+  {
+   "typ": "eis",
+   "x": 940,
+   "hoehe": 1170,
+   "breite": 180
+  },
+  {
+   "typ": "eis",
+   "x": 1210,
+   "hoehe": 1270,
+   "breite": 170
+  },
+  {
+   "typ": "beweglich",
+   "x": 1000,
+   "hoehe": 1375,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 440,
+   "hoehe": 1170,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 320,
+   "hoehe": 1280,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 500,
+   "hoehe": 1380,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1480,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 380,
+   "hoehe": 1590,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 260,
+   "hoehe": 1700,
+   "breite": 100
+  },
+  {
+   "typ": "eis",
+   "x": 40,
+   "hoehe": 1800,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 260,
+   "hoehe": 1905,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 2000,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 940,
+   "hoehe": 1580,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1260,
+   "hoehe": 1570,
+   "breite": 80
+  },
+  {
+   "typ": "stein",
+   "x": 1130,
+   "hoehe": 1675,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1330,
+   "hoehe": 1775,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1150,
+   "hoehe": 1875,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 970,
+   "hoehe": 1975,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 720,
+   "hoehe": 2080,
+   "breite": 200
+  },
+  {
+   "typ": "eis",
+   "x": 970,
+   "hoehe": 2185,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 1210,
+   "hoehe": 2290,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1210,
+   "hoehe": 2395,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 960,
+   "hoehe": 2500,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 700,
+   "hoehe": 2590,
+   "breite": 150
+  },
+  {
+   "typ": "beweglich",
+   "x": 450,
+   "hoehe": 2190,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 250,
+   "hoehe": 2300,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 50,
+   "hoehe": 2400,
+   "breite": 140
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 2500,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 330,
+   "hoehe": 2600,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 500,
+   "hoehe": 2690,
+   "breite": 200
+  },
+  {
+   "typ": "stein",
+   "x": 760,
+   "hoehe": 2800,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 1020,
+   "hoehe": 2900,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 880,
+   "hoehe": 2990,
+   "breite": 80
+  },
+  {
+   "typ": "eis",
+   "x": 1210,
+   "hoehe": 3000,
+   "breite": 140
+  },
+  {
+   "typ": "fallend",
+   "x": 1000,
+   "hoehe": 3100,
+   "breite": 90
+  },
+  {
+   "typ": "beweglich",
+   "x": 740,
+   "hoehe": 3190,
+   "breite": 90
+  },
+  {
+   "typ": "ziel",
+   "x": 400,
+   "hoehe": 3290,
+   "breite": 200
+  }
+ ]
+}

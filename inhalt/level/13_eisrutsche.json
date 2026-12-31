@@ -1,0 +1,509 @@
+{
+ "name": "Eisrutsche",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 640,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "stacheln",
+   "x": 140,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 230,
+   "breite": 170
+  },
+  {
+   "typ": "eis",
+   "x": 250,
+   "hoehe": 230,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 40,
+   "hoehe": 340,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 200,
+   "hoehe": 450,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 410,
+   "hoehe": 450,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 560,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 130,
+   "hoehe": 670,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 670,
+   "breite": 170
+  },
+  {
+   "typ": "eis",
+   "x": 250,
+   "hoehe": 670,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 80,
+   "hoehe": 780,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 200,
+   "hoehe": 890,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 360,
+   "hoehe": 890,
+   "breite": 80
+  },
+  {
+   "typ": "eis",
+   "x": 440,
+   "hoehe": 890,
+   "breite": 140
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1000,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 130,
+   "hoehe": 1110,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 1110,
+   "breite": 170
+  },
+  {
+   "typ": "eis",
+   "x": 250,
+   "hoehe": 1110,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 40,
+   "hoehe": 1220,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 200,
+   "hoehe": 1330,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 410,
+   "hoehe": 1330,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 1330,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1440,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 130,
+   "hoehe": 1550,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 1550,
+   "breite": 170
+  },
+  {
+   "typ": "eis",
+   "x": 250,
+   "hoehe": 1550,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 80,
+   "hoehe": 1660,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 200,
+   "hoehe": 1770,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 360,
+   "hoehe": 1770,
+   "breite": 80
+  },
+  {
+   "typ": "eis",
+   "x": 440,
+   "hoehe": 1770,
+   "breite": 140
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 1770,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 1880,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 130,
+   "hoehe": 1990,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 1990,
+   "breite": 170
+  },
+  {
+   "typ": "eis",
+   "x": 250,
+   "hoehe": 1990,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 40,
+   "hoehe": 2100,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 200,
+   "hoehe": 2210,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 410,
+   "hoehe": 2210,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 580,
+   "hoehe": 2210,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 2320,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 860,
+   "hoehe": 230,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 1070,
+   "hoehe": 230,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1370,
+   "hoehe": 340,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1090,
+   "hoehe": 450,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 920,
+   "hoehe": 450,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 560,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 670,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 860,
+   "hoehe": 670,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 1070,
+   "hoehe": 670,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1330,
+   "hoehe": 780,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1090,
+   "hoehe": 890,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 920,
+   "hoehe": 890,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 1000,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 1110,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 860,
+   "hoehe": 1110,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 1070,
+   "hoehe": 1110,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1370,
+   "hoehe": 1220,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1090,
+   "hoehe": 1330,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 920,
+   "hoehe": 1330,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 1330,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 1440,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 1550,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 860,
+   "hoehe": 1550,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 1070,
+   "hoehe": 1550,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1330,
+   "hoehe": 1660,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1090,
+   "hoehe": 1770,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 920,
+   "hoehe": 1770,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 1770,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 1880,
+   "breite": 90
+  },
+  {
+   "typ": "stacheln",
+   "x": 1250,
+   "hoehe": 1990,
+   "breite": 120
+  },
+  {
+   "typ": "eis",
+   "x": 860,
+   "hoehe": 1990,
+   "breite": 110
+  },
+  {
+   "typ": "eis",
+   "x": 1070,
+   "hoehe": 1990,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 1370,
+   "hoehe": 2100,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 1090,
+   "hoehe": 2210,
+   "breite": 210
+  },
+  {
+   "typ": "eis",
+   "x": 920,
+   "hoehe": 2210,
+   "breite": 170
+  },
+  {
+   "typ": "stacheln",
+   "x": 820,
+   "hoehe": 2210,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 2320,
+   "breite": 90
+  },
+  {
+   "typ": "ziel",
+   "x": 650,
+   "hoehe": 2430,
+   "breite": 200
+  }
+ ]
+}

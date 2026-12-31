@@ -1,0 +1,97 @@
+// Namen der Figuren, Freischaltungen und die Liste der selbst gemachten Skins
+// (skin_namen.py und der Anfang von inventar.py).
+
+import { speicher } from '../kern/speicher.js';
+import { t } from '../kern/sprache.js';
+import * as skins from '../kern/skins.js';
+import { bestwert } from '../spiel/spielerdaten.js';
+
+export const MAX_LAENGE = 16;
+// Diese Skins gibt es erst, wenn man sie freigeschaltet hat
+export const GESPERRT = ['Spieler_Weihnachtsmann.png'];
+export const KARTEN = {
+  'Spieler1.png': ['Der Springer', 'Einer geht noch!'],
+  'Spieler_Weihnachtsmann.png': ['Weihnachtsmann', 'Ho ho hoch hinaus!']
+};
+
+export const erlaubt = (z) => /[\p{L}\p{N} _-]/u.test(z);
+
+export function datei_fuer(name) {
+  const sauber = [...String(name)].filter(erlaubt).join('').trim().slice(0, MAX_LAENGE).trim();
+  return sauber ? `Spieler_${sauber}.png` : null;
+}
+
+export const name_von = (datei) => datei.replace(/^Spieler_?/, '').replace(/\.png$/i, '');
+
+export const anzeige_name = (datei) =>
+  (KARTEN[datei] ? t(KARTEN[datei][0]) : name_von(datei));
+
+const vorhanden = (datei) =>
+  skins.alle().find((n) => n.toLowerCase() === datei.toLowerCase()) ?? null;
+
+// [Datei, ''] oder [null, Grund]. "aktuell" darf ersetzt werden
+export function pruefe(name, aktuell = null) {
+  const datei = datei_fuer(name);
+  if (datei === null) return [null, 'Gib dem Skin erst einen Namen!'];
+  if (aktuell && datei.toLowerCase() === aktuell.toLowerCase()) return [aktuell, ''];
+  if (vorhanden(datei)) return [null, 'Den Namen gibt es schon!'];
+  return [datei, ''];
+}
+
+// "Spieler_Max.png" -> "Max 2"
+export function freier_name(datei) {
+  let grund = name_von(datei);
+  if (!grund || /^\d+$/.test(grund)) grund = 'Springer';
+  for (let nummer = 2; ; nummer++) {
+    const anhang = ` ${nummer}`;
+    const name = grund.slice(0, MAX_LAENGE - anhang.length) + anhang;
+    if (pruefe(name)[0]) return name;
+  }
+}
+
+// Eine Datei, die es noch nicht gibt, möglichst mit diesem Namen
+export function neue_datei(name) {
+  return pruefe(name)[0] ?? datei_fuer(freier_name(datei_fuer(name) ?? 'Spieler_Skin.png'));
+}
+
+// ===== Selbst gemachte (die darf der Maler ersetzen) =====
+
+export function eigene_skins() {
+  const liste = speicher.lese('eigene_skins', []);
+  const da = new Set(skins.eigeneNamen());
+  return Array.isArray(liste) ? liste.filter((d) => da.has(d)) : [];
+}
+
+export function merke(datei) {
+  const liste = eigene_skins();
+  if (!liste.includes(datei)) liste.push(datei);
+  speicher.schreibe('eigene_skins', liste);
+}
+
+export function loesche(datei) {
+  speicher.schreibe('eigene_skins', eigene_skins().filter((d) => d !== datei));
+  const code = code_skins();
+  delete code[datei];
+  speicher.schreibe('code_skins', code);
+  skins.loesche(datei);
+}
+
+// ===== Freischaltungen =====
+
+// Datei -> Name in community_skins: Skins, die man per Code geholt hat
+export function code_skins() {
+  const daten = speicher.lese('code_skins', {});
+  return daten && typeof daten === 'object' && !Array.isArray(daten) ? daten : {};
+}
+
+export function merke_code_skin(datei, quelle) {
+  speicher.schreibe('code_skins', { ...code_skins(), [datei]: quelle });
+}
+
+export function ist_frei(datei) {
+  const gesperrt = GESPERRT.includes(datei) || Object.hasOwn(code_skins(), datei);
+  return !gesperrt || bestwert.skins.includes(datei);
+}
+
+// Die Figuren, die man tragen darf
+export const freie_skins = () => skins.alle().filter(ist_frei);

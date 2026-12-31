@@ -1,0 +1,155 @@
+{
+ "name": "Wolkenturm",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 650,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "stein",
+   "x": 650,
+   "hoehe": 230,
+   "breite": 200
+  },
+  {
+   "typ": "gras",
+   "x": 390,
+   "hoehe": 320,
+   "breite": 170
+  },
+  {
+   "typ": "gras",
+   "x": 160,
+   "hoehe": 420,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 370,
+   "hoehe": 510,
+   "breite": 160
+  },
+  {
+   "typ": "beweglich",
+   "x": 1040,
+   "hoehe": 340,
+   "breite": 160
+  },
+  {
+   "typ": "beweglich",
+   "x": 1040,
+   "hoehe": 465,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 640,
+   "hoehe": 585,
+   "breite": 220
+  },
+  {
+   "typ": "beweglich",
+   "x": 750,
+   "hoehe": 700,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 1090,
+   "hoehe": 805,
+   "breite": 180
+  },
+  {
+   "typ": "beweglich",
+   "x": 1260,
+   "hoehe": 925,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 1250,
+   "hoehe": 1040,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 1210,
+   "hoehe": 1150,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 850,
+   "hoehe": 900,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 620,
+   "hoehe": 990,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 400,
+   "hoehe": 1080,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 630,
+   "hoehe": 1170,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 880,
+   "hoehe": 1260,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 1200,
+   "hoehe": 1345,
+   "breite": 130
+  },
+  {
+   "typ": "gras",
+   "x": 640,
+   "hoehe": 1360,
+   "breite": 150
+  },
+  {
+   "typ": "beweglich",
+   "x": 400,
+   "hoehe": 1465,
+   "breite": 140
+  },
+  {
+   "typ": "stein",
+   "x": 130,
+   "hoehe": 1565,
+   "breite": 150
+  },
+  {
+   "typ": "gras",
+   "x": 350,
+   "hoehe": 1665,
+   "breite": 150
+  },
+  {
+   "typ": "beweglich",
+   "x": 640,
+   "hoehe": 1755,
+   "breite": 140
+  },
+  {
+   "typ": "ziel",
+   "x": 920,
+   "hoehe": 1850,
+   "breite": 200
+  }
+ ]
+}

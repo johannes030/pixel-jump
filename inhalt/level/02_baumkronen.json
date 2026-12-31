@@ -1,0 +1,143 @@
+{
+ "name": "Baumkronen",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 120,
+   "hoehe": 125,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 420,
+   "hoehe": 225,
+   "breite": 200
+  },
+  {
+   "typ": "gras",
+   "x": 700,
+   "hoehe": 325,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 460,
+   "hoehe": 420,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 230,
+   "hoehe": 505,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 60,
+   "hoehe": 590,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 280,
+   "hoehe": 665,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 520,
+   "hoehe": 730,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 980,
+   "hoehe": 440,
+   "breite": 130
+  },
+  {
+   "typ": "fallend",
+   "x": 1200,
+   "hoehe": 565,
+   "breite": 130
+  },
+  {
+   "typ": "fallend",
+   "x": 990,
+   "hoehe": 690,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 740,
+   "hoehe": 800,
+   "breite": 220
+  },
+  {
+   "typ": "gras",
+   "x": 490,
+   "hoehe": 890,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 270,
+   "hoehe": 965,
+   "breite": 120
+  },
+  {
+   "typ": "gras",
+   "x": 1040,
+   "hoehe": 900,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 1250,
+   "hoehe": 1000,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 1010,
+   "hoehe": 1095,
+   "breite": 180
+  },
+  {
+   "typ": "gras",
+   "x": 770,
+   "hoehe": 1190,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 520,
+   "hoehe": 1290,
+   "breite": 170
+  },
+  {
+   "typ": "fallend",
+   "x": 310,
+   "hoehe": 1400,
+   "breite": 130
+  },
+  {
+   "typ": "gras",
+   "x": 770,
+   "hoehe": 1380,
+   "breite": 140
+  },
+  {
+   "typ": "gras",
+   "x": 560,
+   "hoehe": 1460,
+   "breite": 130
+  },
+  {
+   "typ": "ziel",
+   "x": 300,
+   "hoehe": 1520,
+   "breite": 200
+  }
+ ]
+}

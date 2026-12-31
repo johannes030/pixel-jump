@@ -1,0 +1,311 @@
+{
+ "name": "Morsche Brücken",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 60,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 340,
+   "hoehe": 180,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 520,
+   "hoehe": 230,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 710,
+   "hoehe": 285,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 900,
+   "hoehe": 340,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 280,
+   "hoehe": 245,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 480,
+   "hoehe": 350,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 700,
+   "hoehe": 450,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 920,
+   "hoehe": 475,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 1080,
+   "hoehe": 420,
+   "breite": 190
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 505,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 1140,
+   "hoehe": 600,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 1320,
+   "hoehe": 695,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 1060,
+   "hoehe": 790,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 870,
+   "hoehe": 850,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 660,
+   "hoehe": 900,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 460,
+   "hoehe": 950,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 260,
+   "hoehe": 1000,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 1180,
+   "hoehe": 890,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 980,
+   "hoehe": 990,
+   "breite": 100
+  },
+  {
+   "typ": "beweglich",
+   "x": 700,
+   "hoehe": 1080,
+   "breite": 130
+  },
+  {
+   "typ": "beweglich",
+   "x": 450,
+   "hoehe": 1135,
+   "breite": 130
+  },
+  {
+   "typ": "stein",
+   "x": 150,
+   "hoehe": 1085,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 280,
+   "hoehe": 1190,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 60,
+   "hoehe": 1290,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 280,
+   "hoehe": 1390,
+   "breite": 110
+  },
+  {
+   "typ": "stein",
+   "x": 500,
+   "hoehe": 1480,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 760,
+   "hoehe": 1590,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 960,
+   "hoehe": 1700,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1160,
+   "hoehe": 1810,
+   "breite": 90
+  },
+  {
+   "typ": "eis",
+   "x": 220,
+   "hoehe": 1580,
+   "breite": 170
+  },
+  {
+   "typ": "stein",
+   "x": 40,
+   "hoehe": 1680,
+   "breite": 100
+  },
+  {
+   "typ": "stein",
+   "x": 260,
+   "hoehe": 1780,
+   "breite": 100
+  },
+  {
+   "typ": "eis",
+   "x": 470,
+   "hoehe": 1860,
+   "breite": 180
+  },
+  {
+   "typ": "stein",
+   "x": 750,
+   "hoehe": 1890,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 900,
+   "hoehe": 1930,
+   "breite": 200
+  },
+  {
+   "typ": "fallend",
+   "x": 1180,
+   "hoehe": 2010,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 1350,
+   "hoehe": 2105,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 1130,
+   "hoehe": 2200,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 1380,
+   "hoehe": 2300,
+   "breite": 100
+  },
+  {
+   "typ": "fallend",
+   "x": 940,
+   "hoehe": 2250,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 750,
+   "hoehe": 2300,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 560,
+   "hoehe": 2350,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 370,
+   "hoehe": 2400,
+   "breite": 90
+  },
+  {
+   "typ": "fallend",
+   "x": 190,
+   "hoehe": 2450,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 40,
+   "hoehe": 2535,
+   "breite": 120
+  },
+  {
+   "typ": "stein",
+   "x": 250,
+   "hoehe": 2630,
+   "breite": 100
+  },
+  {
+   "typ": "stacheln",
+   "x": 90,
+   "hoehe": 2700,
+   "breite": 80
+  },
+  {
+   "typ": "fallend",
+   "x": 460,
+   "hoehe": 2710,
+   "breite": 90
+  },
+  {
+   "typ": "stein",
+   "x": 660,
+   "hoehe": 2795,
+   "breite": 100
+  },
+  {
+   "typ": "ziel",
+   "x": 870,
+   "hoehe": 2880,
+   "breite": 200
+  }
+ ]
+}

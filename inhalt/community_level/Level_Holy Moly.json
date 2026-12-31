@@ -1,0 +1,167 @@
+{
+ "name": "Holy Moly",
+ "plattformen": [
+  {
+   "typ": "start",
+   "x": 300,
+   "hoehe": 125,
+   "breite": 200
+  },
+  {
+   "typ": "gras",
+   "x": 580,
+   "hoehe": 200,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 480,
+   "hoehe": 275,
+   "breite": 160
+  },
+  {
+   "typ": "eis",
+   "x": 300,
+   "hoehe": 350,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 300,
+   "hoehe": 425,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 300,
+   "hoehe": 500,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 400,
+   "hoehe": 550,
+   "breite": 160
+  },
+  {
+   "typ": "eis",
+   "x": 240,
+   "hoehe": 600,
+   "breite": 160
+  },
+  {
+   "typ": "gras",
+   "x": 100,
+   "hoehe": 550,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 420,
+   "hoehe": 675,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 220,
+   "hoehe": 750,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 460,
+   "hoehe": 800,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 620,
+   "hoehe": 900,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 380,
+   "hoehe": 1025,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 460,
+   "hoehe": 925,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 600,
+   "hoehe": 1100,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 740,
+   "hoehe": 1200,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 640,
+   "hoehe": 1025,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 680,
+   "hoehe": 1150,
+   "breite": 160
+  },
+  {
+   "typ": "beweglich",
+   "x": 460,
+   "hoehe": 1250,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 320,
+   "hoehe": 1325,
+   "breite": 160
+  },
+  {
+   "typ": "eis",
+   "x": 620,
+   "hoehe": 1450,
+   "breite": 160
+  },
+  {
+   "typ": "stein",
+   "x": 440,
+   "hoehe": 1550,
+   "breite": 160
+  },
+  {
+   "typ": "beweglich",
+   "x": 240,
+   "hoehe": 1600,
+   "breite": 160
+  },
+  {
+   "typ": "stacheln",
+   "x": 480,
+   "hoehe": 1500,
+   "breite": 160
+  },
+  {
+   "typ": "fallend",
+   "x": 520,
+   "hoehe": 1700,
+   "breite": 160
+  },
+  {
+   "typ": "ziel",
+   "x": 760,
+   "hoehe": 1825,
+   "breite": 160
+  }
+ ]
+}
