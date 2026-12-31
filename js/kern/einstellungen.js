@@ -7,7 +7,7 @@ import { klang } from './ton.js';
 
 export const NAMEN = [
   'musik_lautstaerke', 'effekt_lautstaerke', 'ton_an', 'mode',
-  'tasten_laufen', 'taste_springen', 'sprache', 'touch_getauscht'
+  'tasten_laufen', 'taste_springen', 'sprache', 'touch_getauscht', 'streamen'
 ];
 
 export const AUSWAHL = {
@@ -41,6 +41,7 @@ export const einstellungen = {
   anwenden() {
     klang.einstellen();
     document.documentElement.lang = v.sprache;
+    dispatchEvent(new Event('pj-einstellungen'));
   },
 
   zuruecksetzen() {

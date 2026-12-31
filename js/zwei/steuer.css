@@ -1,0 +1,114 @@
+/* Das Handy als Steuergerät (steuer.js). Über Spiel und Dreh-Hinweis,
+   unter dem Eingabefenster. */
+
+#steuer {
+  --farbe: #4a5568;
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  background: #19203c;
+  border-top: 6px solid var(--farbe);
+  touch-action: none;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#steuer .kopf { display: flex; align-items: center; gap: 10px; }
+
+#steuer .marke {
+  min-width: 2.4em;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 20px;
+  background: var(--farbe);
+  border: 3px solid #fff;
+}
+
+#steuer .figur { width: 44px; height: 44px; image-rendering: pixelated; }
+#steuer .wer { flex: 1; min-width: 0; }
+#steuer .name { font-size: 16px; color: var(--farbe); white-space: nowrap; overflow: hidden; }
+#steuer .info { font-size: 9px; color: #c3cbe0; }
+
+#steuer .mitte {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 8px;
+  text-align: center;
+}
+
+#steuer .titel { font-size: 18px; color: #ffd700; }
+#steuer .text { white-space: pre-line; font-size: 10px; }
+#steuer .reihe { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+#steuer .reihe:empty { display: none; }
+
+#steuer button {
+  font: 12px PS2P, monospace;
+  color: #fff;
+  background: #4a5568;
+  border: 3px solid #2d3748;
+  padding: 11px 18px;
+  min-width: 56px;
+  touch-action: manipulation;
+}
+
+#steuer button.gruen { background: #1a9c4a; border-color: #126a36; }
+#steuer button.rot { background: #c82628; border-color: #8c191e; }
+#steuer button:disabled { opacity: 0.4; }
+
+/* Beim Spielen gehört der Platz den Tasten */
+#steuer.spielt .mitte { flex: 0 1 auto; max-height: 40%; }
+
+#steuer .tasten {
+  flex: 1;
+  min-height: 42%;
+  display: flex;
+  gap: 4%;
+  touch-action: none;
+}
+
+#steuer .tasten.getauscht { flex-direction: row-reverse; }
+#steuer .gruppe { flex: 1; display: flex; gap: 8px; }
+
+#steuer .taste {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--farbe);
+  border: 5px solid rgba(0, 0, 0, 0.35);
+  border-radius: 14px;
+  opacity: 0.75;
+}
+
+#steuer .taste.springen { flex: 1.5; }
+#steuer .taste.an { opacity: 1; border-color: #fff; transform: translateY(3px); }
+
+/* Pfeile */
+#steuer .taste i {
+  width: min(11vw, 17vh);
+  height: min(11vw, 17vh);
+  background: #fff;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 100% 50%, 70% 50%, 70% 100%, 30% 100%, 30% 50%, 0 50%);
+}
+
+#steuer .taste.links i { transform: rotate(-90deg); }
+#steuer .taste.rechts i { transform: rotate(90deg); }
+#steuer .taste.ziehen i { transform: rotate(180deg); }
+
+@media (orientation: portrait) {
+  #steuer .tasten, #steuer .tasten.getauscht { flex-direction: column-reverse; gap: 8px; }
+  #steuer .tasten { min-height: 50%; }
+  #steuer .taste i { width: 14vw; height: 14vw; }
+}

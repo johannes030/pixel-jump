@@ -46,8 +46,9 @@ export class Finger {
   }
 
   // Jeden Schritt: was gerade zu sehen ist
-  stelle(sichtbar, zu_zweit, ziehen) {
-    this.knoepfe = sichtbar ? liste(zu_zweit, ziehen) : [];
+  // ohne: Spieler, die anderswo steuern (Handy beim Streamen)
+  stelle(sichtbar, zu_zweit, ziehen, ohne = []) {
+    this.knoepfe = sichtbar ? liste(zu_zweit, ziehen).filter((q) => !ohne.includes(q.spieler)) : [];
     if (!sichtbar) this.leeren();
   }
 
@@ -92,7 +93,7 @@ export class Finger {
     const gehalten = new Set(this.auf.values());
     for (const k of this.knoepfe) {
       const [x, y, w, h] = k.kasten;
-      const zwei = this.knoepfe.some((q) => q.spieler === 1);
+      const zwei = this.knoepfe.some((q) => q.spieler === 1 || k.spieler === 1);
       ctx.globalAlpha = gehalten.has(k) ? 0.85 : 0.5;
       klotz(ctx, k.kasten, zwei ? (k.spieler ? ROT : BLAU) : STEIN, 8, gehalten.has(k));
       ctx.globalAlpha = 0.9;

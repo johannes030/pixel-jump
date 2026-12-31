@@ -1,6 +1,7 @@
 // Menü-Reiter "2 Spieler": Namen und Figuren wählen, Modus wählen, an einem
 // Gerät oder online spielen (zweispieler_reiter.py). Dazu der Zusatz
-// "Live-Rennen" unten im Turm-Duell.
+// "Live-Rennen" unten im Turm-Duell. Ist "Streamen" an (stream.js), zeigt der
+// Reiter Raum-Code und Steuergeräte.
 
 import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
@@ -17,6 +18,8 @@ import { daten_laden, daten_speichern, figuren_liste, klartext, name_sauber, FAR
 import { MODI, MINIGAMES } from './modi.js';
 import * as tasten from './tasten.js';
 import { Raum, Beitritt, raum_sauber, raum_link, RAUM_LAENGE } from './netz.js';
+import { stream, steuer_link } from './stream.js';
+import { einstellungen } from '../kern/einstellungen.js';
 
 const TASTEN_ZEILEN = ['Links', 'Rechts', 'Springen', 'Ziehen'];
 const DATENSCHUTZ = [
@@ -52,8 +55,8 @@ async function beitreten_fragen() {
   return code.length === RAUM_LAENGE ? code : null;
 }
 
-async function teile_raum(menue, code) {
-  const art = await teileText(raum_link(code));
+async function teile_raum(menue, code, link = raum_link) {
+  const art = await teileText(link(code));
   if (art === 'kopiert') menue.meldung = t('Kopiert. Füge es in den Chat ein.');
 }
 
@@ -130,10 +133,36 @@ class ZweiReiter {
   los() {
     this.merken();
     this.veraltet = true;
+    // Beim Streamen tragen die Handys ihre eigene Figur und ihren Namen
+    const handy = [0, 1].map((i) => (stream.sitze[i]?.conn ? stream.sitze[i] : null));
     szenen.oeffne('zwei', {
-      modus: this.gewaehlt, skins: [...this.wahl], namen: [...this.namen],
+      modus: this.gewaehlt,
+      skins: this.wahl.map((skin, i) => (this.alle.includes(handy[i]?.skin) ? handy[i].skin : skin)),
+      namen: this.namen.map((name, i) => handy[i]?.name ?? name),
       zurueck: () => {}
     });
+  }
+
+  // ===== Als Steuergerät beitreten =====
+
+  steuern(code) {
+    this.abbrechen();
+    this.merken();
+    // Ein Steuergerät streamt nicht selbst
+    if (v.streamen) {
+      v.streamen = false;
+      einstellungen.speichern();
+    }
+    szenen.oeffne('steuer', { raum: code });
+  }
+
+  async steuern_mit_code(menue) {
+    const code = await beitreten_fragen();
+    if (code === null) menue.meldung = t('So ein Raum-Code hat {} Zeichen.', RAUM_LAENGE);
+    else if (code) {
+      menue.meldung = '';
+      this.steuern(code);
+    }
   }
 
   // ===== Online =====
@@ -244,7 +273,12 @@ class ZweiReiter {
     }
     const lobby = this.lobby;
     if (!lobby) return;
-    if (lobby.fehler) {
+    if (lobby.stream) {
+      // Der Code gehört zu einem Stream
+      einladung.code = '';
+      this.online = false;
+      this.steuern(lobby.code);
+    } else if (lobby.fehler) {
       menue.meldung = t(lobby.fehler);
       this.abbrechen();
     } else if (lobby.verbindung) {
@@ -296,6 +330,7 @@ class ZweiReiter {
   zeichnen(ctx, menue) {
     if (this.belegen) return this.zeichne_belegung(ctx, menue);
     if (this.online) return this.zeichne_online(ctx, menue);
+    if (v.streamen) return this.zeichne_stream(ctx, menue);
     const mitte = v.breite / 2;
 
     for (let i = 0; i < 2; i++) {
@@ -319,13 +354,68 @@ class ZweiReiter {
     const online = () => this.zeige_online(menue, true);
 
     this.zeichne_ziel(ctx);
-    const rekord = this.gewaehlt.rekord && this.rekorde[this.gewaehlt.rekord];
-    if (rekord) {
-      umrissText(ctx, 'Euer Rekord:', 10, GOLD, mitte - 430, 660);
-      umrissText(ctx, `${rekord} m`, 20, GOLD, mitte - 430, 685);
-    }
+    this.zeichne_rekord(ctx);
     menue.knopf([mitte - 180, 672, 360, 50], 'Start', () => this.los(), { farben: GRUEN });
     menue.knopf([mitte + 240, 672, 340, 50], 'Online spielen', online);
+    if (eingabe.istTouch) {
+      menue.knopf([mitte - 580, 672, 340, 50], 'Als Steuergerät', () => this.steuern_mit_code(menue));
+    }
+  }
+
+  zeichne_rekord(ctx) {
+    const x = v.breite / 2 - 580;
+    const rekord = this.gewaehlt.rekord && this.rekorde[this.gewaehlt.rekord];
+    if (!rekord) return;
+    umrissText(ctx, 'Euer Rekord:', 10, GOLD, x, 600);
+    umrissText(ctx, `${rekord} m`, 20, GOLD, x, 625);
+  }
+
+  // Dieses Gerät streamt: wer steuert, Raum-Code, Spielwahl
+  zeichne_stream(ctx, menue) {
+    const mitte = v.breite / 2;
+
+    for (let i = 0; i < 2; i++) {
+      const x = mitte - 480 + i * 960;
+      const sitz = stream.sitze[i];
+      const handy = sitz?.conn ? sitz : null;
+      if (handy) {
+        klotz(ctx, [x - 125, 92, 250, 262], STEIN, 6);
+        fuelle(ctx, FARBEN[i], x - 110, 142, 220, 6);
+        klartext(ctx, `P${i + 1}  ${handy.name}`, 14, FARBEN[i], x, 112);
+        ctx.drawImage(figur(this.alle.includes(handy.skin) ? handy.skin : this.wahl[i]).bild, x - 100, 148);
+      } else {
+        this.zeichne_figur(ctx, menue, x, FARBEN[i], this.namen[i], `P${i + 1}`, this.wahl[i],
+          () => this.tippe_name(i),
+          (r) => { this.wahl[i] = this.blaettere(this.wahl[i], r); this.merken(); });
+      }
+      schildText(ctx, handy ? (handy.fort ? 'Handy im Hintergrund' : 'Handy verbunden') : 'Kein Handy',
+        10, x, 376, handy && !handy.fort ? FARBEN[i] : BLASS);
+    }
+
+    if (stream.code) {
+      schildText(ctx, 'Raum-Code für die Handys:', 14, mitte, 108, GOLD);
+      klotz(ctx, [mitte - 190, 130, 380, 76], ORANGE, 6);
+      schreiben(ctx, stream.code, 40, WEISS, { center: [mitte, 170] });
+      menue.knopf([mitte - 160, 224, 320, 46], 'Link teilen',
+        () => teile_raum(menue, stream.code, steuer_link), { farben: GRUEN });
+      schreiben(ctx, steuer_link(stream.code), 10, WEISS, { center: [mitte, 294] });
+      schildText(ctx, 'oder am Handy: 2 Spieler > Als Steuergerät', 10, mitte, 326);
+    } else {
+      schildText(ctx, 'Raum wird eröffnet ...', 14, mitte, 170, GOLD);
+    }
+    if (stream.fehler) schildText(ctx, stream.fehler, 10, mitte, 352, 'rgb(255,110,90)');
+    else schildText(ctx, 'Alle ins selbe WLAN!', 10, mitte, 356, GOLD);
+
+    this.zeichne_modi(menue);
+    this.zeichne_ziel(ctx);
+    this.zeichne_rekord(ctx);
+    menue.knopf([mitte - 180, 672, 360, 50], 'Start', () => this.los(), { farben: GRUEN });
+    menue.knopf([mitte + 240, 672, 340, 50], 'Streamen beenden', () => {
+      v.streamen = false;
+      einstellungen.speichern();
+      menue.ui.wahl = -1;
+    }, { farben: ROT });
+    DATENSCHUTZ.forEach((zeile, i) => umrissText(ctx, zeile, 10, BLASS, mitte, 738 + i * 18));
   }
 
   zeichne_online(ctx, menue) {
@@ -338,7 +428,8 @@ class ZweiReiter {
 
     for (const [text, x, y, farbe] of [
       ['Eröffnen: du bist P1', -440, 200, FARBEN[0]], ['Beitreten: du bist P2', -440, 244, FARBEN[1]],
-      ['Jeder spielt an seinem Gerät', 440, 200, GOLD], ['Wer eröffnet, wählt den Modus', 440, 244, WEISS]
+      ['Jeder spielt an seinem Gerät', 440, 200, GOLD], ['Wer eröffnet, wählt den Modus', 440, 244, WEISS],
+      ['Nur ein Bildschirm? Einstellungen > Streamen', 0, 405, BLASS]
     ]) schildText(ctx, text, 10, mitte + x, y, farbe);
     schildText(ctx, eingabe.istTouch ? 'Steuerung: Knöpfe unten im Bild' : tasten.online_text(),
       10, mitte, 382);
@@ -368,10 +459,11 @@ class ZweiReiter {
           () => this.beitreten(einladung.code), { farben: GRUEN, roh: true });
         menue.knopf([mitte + 330, 672, 320, 50], 'Raum eröffnen', () => this.eroeffnen(menue));
       } else {
-        menue.knopf([mitte - 340, 672, 320, 50], 'Raum eröffnen', () => this.eroeffnen(menue),
+        menue.knopf([mitte - 500, 672, 320, 50], 'Raum eröffnen', () => this.eroeffnen(menue),
           { farben: GRUEN });
-        menue.knopf([mitte + 20, 672, 320, 50], 'Raum beitreten', () => this.beitreten_mit_code(menue),
+        menue.knopf([mitte - 160, 672, 320, 50], 'Raum beitreten', () => this.beitreten_mit_code(menue),
           { farben: GRUEN });
+        menue.knopf([mitte + 180, 672, 320, 50], 'Als Steuergerät', () => this.steuern_mit_code(menue));
       }
     }
     DATENSCHUTZ.forEach((zeile, i) => umrissText(ctx, zeile, 10, BLASS, mitte, 724 + i * 18));
@@ -406,7 +498,10 @@ const rennen = {
     }
     const lobby = this.lobby;
     if (!lobby) return;
-    if (lobby.fehler) {
+    if (lobby.stream) {
+      menue.meldung = t('Dieser Raum ist ein Stream für Steuergeräte.');
+      this.abbrechen();
+    } else if (lobby.fehler) {
       menue.meldung = t(lobby.fehler);
       this.abbrechen();
     } else if (lobby.verbindung) {

@@ -10,7 +10,7 @@ export const VERSION = 2;
 export const RAUM_LAENGE = 5;
 // Ohne 0/O und 1/I, die verwechselt man
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const VORSATZ = 'pixeljump3-';
+export const VORSATZ = 'pixeljump3-';
 // Millisekunden
 const PULS = 1000, STILLE = 12000, HALLO_FRIST = 8000, BEITRITT_FRIST = 20000;
 const MAX_NACHRICHT = 2000, MAX_WARTEND = 300;
@@ -25,14 +25,14 @@ export const raum_sauber = (text) => [...String(text ?? '').toUpperCase()]
 
 export const raum_link = (code) => `${location.origin}${location.pathname}?raum=${code}`;
 
-function neuer_raum() {
+export function neuer_raum() {
   return [...crypto.getRandomValues(new Uint32Array(RAUM_LAENGE))]
     .map((n) => ZEICHEN[n % ZEICHEN.length]).join('');
 }
 
 // PeerJS liegt im Ordner und wird erst geladen, wenn jemand online spielt
 let laden = null;
-function ladePeer() {
+export function ladePeer() {
   laden ??= new Promise((gut, schlecht) => {
     if (window.Peer) return gut(window.Peer);
     const skript = document.createElement('script');
@@ -45,7 +45,7 @@ function ladePeer() {
 }
 
 // Text -> Nachricht {a: ...} oder null
-function lies(daten) {
+export function lies(daten) {
   if (typeof daten !== 'string' || daten.length > MAX_NACHRICHT) return null;
   try {
     const n = JSON.parse(daten);
@@ -53,7 +53,7 @@ function lies(daten) {
   } catch { return null; }
 }
 
-function schicke(conn, nachricht) {
+export function schicke(conn, nachricht) {
   try { if (conn.open) conn.send(JSON.stringify(nachricht)); } catch { /* gleich zu */ }
 }
 
@@ -125,7 +125,7 @@ class Verbindung {
   }
 }
 
-function peer_fehler(fehler) {
+export function peer_fehler(fehler) {
   if (fehler.type === 'peer-unavailable') return 'Diesen Raum gibt es nicht.';
   if (fehler.type === 'browser-incompatible') return 'Dieser Browser kann nicht online spielen.';
   if (fehler.type === 'webrtc') return KEINE_VERBINDUNG;
@@ -227,6 +227,11 @@ export class Raum extends Lobby {
         return;
       }
       const n = lies(daten);
+      // Ein Handy will Steuergerät sein, hier wird aber normal gespielt
+      if (n?.a === 'steuer') {
+        schicke(conn, { a: 'nein', grund: 'spiel' });
+        return;
+      }
       if (this.anwaerter !== conn || n?.a !== 'hallo' || this.zu) return;
       if (n.v !== VERSION) {
         schicke(conn, { a: 'nein', grund: 'version' });
@@ -289,6 +294,11 @@ export class Beitritt extends Lobby {
         if (this.verbindung) return this.verbindung.empfange(daten);
         const n = lies(daten);
         if (n?.a === 'nein') {
+          // Ein Stream: der Reiter macht daraus ein Steuergerät
+          if (n.grund === 'stream') {
+            this.stream = true;
+            return;
+          }
           this.fehler = n.grund === 'voll' ? 'In diesem Raum spielen schon zwei.'
             : 'Der andere hat eine andere Spielversion.';
         } else if (n?.a === 'willkommen' && n.v === VERSION) {

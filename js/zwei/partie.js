@@ -19,6 +19,7 @@ import { FARBEN, klartext, daten_laden, daten_speichern, drin } from './daten.js
 import { Finger } from './finger.js';
 import { tasten, erklaer_text, netz_text } from './tasten.js';
 import { HostNetz } from './netz_host.js';
+import { stream } from './stream.js';
 
 // Links, rechts, springen, ziehen (änderbar, siehe tasten.js)
 const tastatur = (i) => tasten(i).map((c) => eingabe.gedrueckt(c));
@@ -204,12 +205,14 @@ export class ZweiSpiel {
 
   // [links, rechts, springen, ziehen] einer Figur
   eingabe_von(i) {
-    if (!this.netz) return oder(tastatur(i), this.finger.tasten(i));
+    // Beim Streamen kommt das Handy dazu (sonst lauter false)
+    if (!this.netz) return oder(oder(tastatur(i), this.finger.tasten(i)), stream.tasten(i));
     return i === 0 ? oder(alle_tasten(), this.finger.tasten(0)) : this.netz.tasten();
   }
 
   get pausierbar() { return this.zustand === 'anlauf' || this.zustand === 'lauf'; }
   get steuerung() { return false; }
+  get pause_hinweis() { return this.netz ? '' : stream.meldung; }
   get gespielt() { return this.punkte[0] + this.punkte[1]; }
   get partie_vorbei() { return this.gespielt >= RUNDEN; }
   // Endet die Partie hier (und nicht nur eine Runde)?
@@ -298,7 +301,8 @@ export class ZweiSpiel {
     // false: die Verbindung oder der Gast hat die Partie beendet
     if (this.netz && !this.netz.vor_schritt()) return;
     this.finger.stelle(laeuft && eingabe.istTouch,
-      !this.netz, this.modus_klasse.ziehen);
+      !this.netz, this.modus_klasse.ziehen,
+      this.netz ? [] : [0, 1].filter((i) => stream.da(i)));
 
     if (this.zustand === 'anlauf') {
       if (--this.anlauf <= 0) this.zustand = 'lauf';
@@ -310,6 +314,7 @@ export class ZweiSpiel {
       this.effekte.aktualisieren();
     }
     this.finger.schrittEnde();
+    stream.schrittEnde();
     this.netz?.nach_schritt();
   }
 
@@ -512,6 +517,9 @@ export class ZweiSpiel {
     let texte = [erklaer_text(0), erklaer_text(1)];
     if (eingabe.istTouch) texte = Array(2).fill('Knöpfe unten:\nlaufen und springen');
 
+    // Wer mit dem Handy steuert, braucht keine Tasten erklärt
+    if (!this.netz) texte = texte.map((text, i) => (stream.da(i) ? 'Du steuerst\nmit dem Handy' : text));
+
     texte.forEach((text, i) => {
       const fx = mitte - 260 + i * 520;
       const figur = this.figuren[i];
@@ -520,7 +528,12 @@ export class ZweiSpiel {
       // Online: siehe zeichne_netz_tasten
       if (!this.netz) textZeichnen(ctx, text, 14, WEISS, fx, y + 415);
     });
-    if (modus.extra && !this.netz) textZeichnen(ctx, modus.extra, 14, GOLD, mitte, y + 470);
+    if (modus.extra && !this.netz) {
+      // Zusätzlich gibt es nur "ziehen"; am Handy ist das eine eigene Taste
+      const handys = stream.da(0) && stream.da(1);
+      textZeichnen(ctx, handys ? 'Auf festem Boden die Taste nach unten halten: Seil einholen' : modus.extra,
+        14, GOLD, mitte, y + 470);
+    }
 
     this.knopf(ctx, [mitte - 150, y + 290, 300, 70], t("Los geht's"), () => this.neustart(), true);
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);

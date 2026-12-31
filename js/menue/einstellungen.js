@@ -41,7 +41,8 @@ class Einstellungen {
       { name: 'sprache', titel: 'Sprache', text: v.sprache === 'en' ? 'English' : 'Deutsch' }
     );
     if (!this.nurAnschauen) {
-      z.push({ aktion: 'zurueck', titel: this.frage ? 'Wirklich alles zurücksetzen?' : 'Alles zurücksetzen' },
+      // Dieses Gerät zeigt das Spiel, Handys steuern (js/zwei/stream.js)
+      z.push({ name: 'streamen', titel: 'Streamen', text: t(v.streamen ? 'An' : 'Aus') },{ aktion: 'zurueck', titel: this.frage ? 'Wirklich alles zurücksetzen?' : 'Alles zurücksetzen' },
         { aktion: 'tutorial', titel: 'Tutorial starten' });
     }
     return z;
@@ -63,6 +64,12 @@ class Einstellungen {
     this.geaendert = true;
     einstellungen.speichern();
     if (name === 'effekt_lautstaerke') klang.spiele('karte');
+    // Gleich zum Raum-Code
+    if (name === 'streamen' && v.streamen) {
+      this.schliesse();
+      if (szenen.oben.name === 'menue') szenen.oben.zeige('zwei');
+      else szenen.oeffne('menue', { reiter: 'zwei' });
+    }
   }
 
   ausloesen(aktion) {

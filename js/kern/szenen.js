@@ -45,6 +45,9 @@ export const szenen = {
     this.oben.wieder?.();
   },
 
+  // Die laufende Runde anhalten (wie ESC)
+  pausiere() { pausieren(); },
+
   // Aus einer Runde ins Hauptmenü
   zumHauptmenue() {
     this.wechsle('endlos');

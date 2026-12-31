@@ -8,7 +8,7 @@ import { klang } from './ton.js';
 import { einstellungen } from './einstellungen.js';
 import { eingabe } from './eingabe.js';
 import { Knoepfe } from './ui.js';
-import { flaeche, fuelle, umrissText, GOLD, WEISS } from './grafik.js';
+import { flaeche, fuelle, schreiben, umrissText, GOLD, WEISS } from './grafik.js';
 
 const COUNTDOWN = 180;   // Schritte
 
@@ -80,6 +80,8 @@ export const pause = {
     }
     fuelle(ctx, 'rgba(0,0,0,0.5)', 0, 0, v.breite, v.hoehe);
     umrissText(ctx, 'PAUSE', 48, GOLD, mitte, 130);
+    // Schon übersetzt, z. B. welches Steuergerät fehlt
+    if (this.szene.pause_hinweis) schreiben(ctx, this.szene.pause_hinweis, 16, WEISS, { center: [mitte, 192] });
 
     const knoepfe = [['Weiter', () => this.weiter()]];
     if (this.szene.neustart && this.szene.mitNeustart !== false) {

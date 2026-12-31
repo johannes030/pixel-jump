@@ -61,6 +61,8 @@ export const v = {
   tasten_laufen: 'ad', taste_springen: 'space',
   // Handy: false = links wischen zum Laufen, rechts tippen zum Springen
   touch_getauscht: false,
+  // Dieses Gerät zeigt 2-Spieler-Spiele, Handys steuern (zwei/stream.js)
+  streamen: false,
 
   text_gameover: 'GAME OVER',
   text_neustart: 'Drücke E für einen Neustart',
