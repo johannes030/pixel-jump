@@ -262,7 +262,7 @@ class ZweiReiter {
       menue.meldung = '';
     }, { farben: GRUEN });
     schildText(ctx, 'Feld anklicken, dann Taste drücken. ESC bricht ab.', 14, mitte, 650);
-    schildText(ctx, 'Nicht möglich: ESC, E, M, T, P, Enter', 10, mitte, 700, BLASS);
+    schildText(ctx, 'Nicht möglich: ESC, E, M, T, P, B, Punkt, Enter', 10, mitte, 700, BLASS);
   }
 
   // In jedem Schritt, solange das Menü offen ist
@@ -319,15 +319,18 @@ class ZweiReiter {
         () => { this.modus = klasse; }, { gewaehlt: this.modus === klasse });
     });
     if (this.modus !== null) return;
-    const x = mitte - MINIGAMES.length * 170 + 20;
+    // Drei je Zeile, jede Zeile mittig
     MINIGAMES.forEach((klasse, i) => {
-      menue.knopf([x + i * 340, 496, 300, 44], klasse.titel,
-        () => { this.minigame = klasse; }, { gewaehlt: this.minigame === klasse });
+      const zeile = Math.floor(i / 3);
+      const anzahl = Math.min(3, MINIGAMES.length - zeile * 3);
+      const x = mitte - anzahl * 180 + 10 + (i % 3) * 360;
+      menue.knopf([x, 484 + zeile * 46, 340, 38], klasse.titel,
+        () => { this.minigame = klasse; }, { gewaehlt: this.minigame === klasse, groesse: 16 });
     });
   }
 
   zeichne_ziel(ctx) {
-    this.gewaehlt.ziel.forEach((zeile, i) => schildText(ctx, zeile, 10, v.breite / 2, 570 + i * 38));
+    this.gewaehlt.ziel.forEach((zeile, i) => schildText(ctx, zeile, 10, v.breite / 2, 588 + i * 30));
   }
 
   zeichnen(ctx, menue) {
@@ -370,7 +373,8 @@ class ZweiReiter {
     const rekord = this.gewaehlt.rekord && this.rekorde[this.gewaehlt.rekord];
     if (!rekord) return;
     umrissText(ctx, 'Euer Rekord:', 10, GOLD, x, 600);
-    umrissText(ctx, `${rekord} m`, 20, GOLD, x, 625);
+    umrissText(ctx, this.gewaehlt.zeitrekord ? `${(rekord / 10).toFixed(1)} s` : `${rekord} m`,
+      20, GOLD, x, 625);
   }
 
   // Dieses Gerät streamt: wer steuert, Raum-Code, Spielwahl
@@ -443,10 +447,10 @@ class ZweiReiter {
     } else if (lobby) {
       this.zeichne_modi(menue);
       if (lobby.code) {
-        schildText(ctx, 'Dein Raum-Code:', 14, mitte, 566);
+        schildText(ctx, 'Dein Raum-Code:', 14, mitte - 430, 602);
         klotz(ctx, [mitte - 190, 592, 380, 76], ORANGE, 6);
         schreiben(ctx, lobby.code, 40, WEISS, { center: [mitte, 632] });
-        schildText(ctx, 'Warte auf den Mitspieler ...', 10, mitte - 430, 632, GOLD);
+        schildText(ctx, 'Warte auf den Mitspieler ...', 10, mitte - 430, 646, GOLD);
         menue.knopf([mitte + 250, 607, 320, 50], 'Link teilen', () => teile_raum(menue, lobby.code),
           { farben: GRUEN });
       } else {

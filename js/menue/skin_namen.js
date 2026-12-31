@@ -5,6 +5,7 @@ import { speicher } from '../kern/speicher.js';
 import { t } from '../kern/sprache.js';
 import * as skins from '../kern/skins.js';
 import { bestwert } from '../spiel/spielerdaten.js';
+import * as belohnungen from './belohnungen.js';
 
 export const MAX_LAENGE = 16;
 // Diese Skins gibt es erst, wenn man sie freigeschaltet hat
@@ -122,9 +123,18 @@ export function merke_code_skin(datei, quelle) {
   speicher.schreibe('code_skins', { ...code_skins(), [datei]: quelle });
 }
 
+// Name in community_skins bzw. der mitgelieferte, null bei eigenen Figuren
+export function quelle_von(datei) {
+  return skin_quellen()[datei] ?? code_skins()[datei]
+    ?? (skins.MITGELIEFERT.includes(datei) ? datei : null);
+}
+
 export function ist_frei(datei) {
-  const gesperrt = GESPERRT.includes(datei) || Object.hasOwn(code_skins(), datei);
-  return !gesperrt || bestwert.skins.includes(datei);
+  // Per Code Freigeschaltetes bleibt
+  if (bestwert.skins.includes(datei)) return true;
+  const quelle = quelle_von(datei);
+  if (quelle !== null && belohnungen.ist_belohnung('skin', quelle)) return belohnungen.verdient('skin', quelle);
+  return !(GESPERRT.includes(datei) || Object.hasOwn(code_skins(), datei));
 }
 
 // Die Figuren, die man tragen darf

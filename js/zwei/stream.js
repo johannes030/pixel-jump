@@ -3,7 +3,7 @@
 // egal welche Szene gerade läuft. Alles Empfangene ist fremd und wird geprüft.
 //
 // Handy -> Gerät: steuer {v, id, name, skin, p}, tasten {b}, knopf {k},
-//                 angaben {name, skin}, fort {an}, puls, tschuess
+//                 angaben {name, skin}, emote {e}, fort {an}, puls, tschuess
 // Gerät -> Handy: platz {p}, stand {...}, nein {grund}
 
 import { v } from '../kern/variabel.js';
@@ -16,7 +16,7 @@ import {
 } from './netz.js';
 import { name_sauber } from './daten.js';
 
-export const STEUER_VERSION = 1;
+export const STEUER_VERSION = 2;
 export const KNOEPFE = ['start', 'weiter', 'neustart', 'menue', 'pause', 'auswahl'];
 // Millisekunden: ohne neue Meldung gelten die Tasten als losgelassen
 const TASTEN_FRIST = 700;
@@ -224,6 +224,9 @@ export const stream = {
     } else if (n.a === 'angaben') {
       sitz.name = name_sauber(n.name) || `P${i + 1}`;
       sitz.skin = skin_text(n.skin);
+    } else if (n.a === 'emote') {
+      const szene = szenen.oben;
+      if (szene?.name === 'zwei' && !szene.netz && !pause.offen) szene.emote(i, n.e);
     } else if (n.a === 'knopf' && KNOEPFE.includes(n.k)) {
       // Doppelt getippt überspringt nichts
       if (sitz.gehoert - sitz.knopf_zeit < 250) return;

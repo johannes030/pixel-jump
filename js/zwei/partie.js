@@ -20,6 +20,7 @@ import { Finger } from './finger.js';
 import { tasten, erklaer_text, netz_text } from './tasten.js';
 import { HostNetz } from './netz_host.js';
 import { stream } from './stream.js';
+import { EmoteWahl, EMOTE_TASTEN, DAUER, SPERRE_EMOTE, emote_bild, male_emote } from './emotes.js';
 
 // Links, rechts, springen (änderbar, siehe tasten.js)
 const tastatur = (i) => tasten(i).map((c) => eingabe.gedrueckt(c));
@@ -52,6 +53,7 @@ export function zeichne_netz_tasten(ctx) {
   const mitte = v.breite / 2;
   const text = eingabe.istTouch ? wisch_text() : netz_text();
   for (const dx of [-260, 260]) textZeichnen(ctx, text, 14, WEISS, mitte + dx, 545);
+  if (!eingabe.istTouch) textZeichnen(ctx, 'B: Emote', 14, BLASS, mitte, 610);
 }
 
 // Eine Figur mit eigener Farbe und Namen. Die Physik ist die von Spieler
@@ -114,6 +116,8 @@ export class Modus {
   static duell = false;
   // Schlüssel für den gemeinsamen Rekord (kooperative Modi)
   static rekord = null;
+  // true: der Rekord ist die kürzeste Zeit (modus.dauer in Zehntelsekunden)
+  static zeitrekord = false;
 
   constructor(spiel) {
     this.spiel = spiel;
@@ -126,6 +130,8 @@ export class Modus {
 
   schritt() {}
   zeichnen() {}
+  // Über dieser Stelle erscheint das Emote einer Figur
+  emote_ort(figur) { return [figur.rect.centerx, figur.rect.top]; }
 }
 
 // Basis der Modi mit endloser Welt, in der die Kamera nach oben geht
@@ -183,6 +189,9 @@ export class ZweiSpiel {
     this.effekte = new Effekte();
     this.himmel = new Himmel();
     this.finger = new Finger();
+    // Je Spieler: was gerade zu sehen ist
+    this.emotes = [null, null].map(() => ({ name: null, rest: 0, pause: 0 }));
+    this.wahl_emote = new EmoteWahl((i, name) => this.emote(i, name));
     // Gewonnene Runden je Spieler
     this.punkte = [0, 0];
     this.neue_runde();
@@ -213,6 +222,13 @@ export class ZweiSpiel {
     // Beim Streamen kommt das Handy dazu (sonst lauter false)
     if (!this.netz) return oder(oder(tastatur(i), this.finger.tasten(i)), stream.tasten(i));
     return i === 0 ? oder(alle_tasten(), wisch()) : this.netz.tasten();
+  }
+
+  // Ein Emote zeigen, wenn die Sperre um ist. Der Name kann fremd sein
+  emote(i, name) {
+    const e = this.emotes[i];
+    if (!e || e.pause || !emote_bild(name)) return;
+    Object.assign(e, { name, rest: DAUER, pause: SPERRE_EMOTE });
   }
 
   get pausierbar() { return this.zustand === 'anlauf' || this.zustand === 'lauf'; }
@@ -268,7 +284,15 @@ export class ZweiSpiel {
     }
   }
 
+  // Wem gehört diese Emote-Taste? Online hat jeder nur seine Figur
+  emote_spieler(code) {
+    const i = EMOTE_TASTEN.indexOf(code);
+    if (i < 0 || tasten(0).includes(code) || tasten(1).includes(code)) return null;
+    return this.netz ? 0 : i;
+  }
+
   ereignis(e) {
+    if (this.wahl_emote.ereignis(e, (code) => this.emote_spieler(code))) return true;
     if (e.art === 'taste') {
       if (e.wiederholung) return false;
       if (e.code === 'Escape') this.zurueck();
@@ -309,6 +333,12 @@ export class ZweiSpiel {
     // false: die Verbindung oder der Gast hat die Partie beendet
     if (this.netz && !this.netz.vor_schritt()) return;
     this.finger.stelle(laeuft && eingabe.istTouch && !this.netz, [0, 1].filter((i) => stream.da(i)));
+    this.stelle_emotes();
+    this.wahl_emote.schritt();
+    for (const e of this.emotes) {
+      e.rest = Math.max(0, e.rest - 1);
+      e.pause = Math.max(0, e.pause - 1);
+    }
 
     if (this.zustand === 'anlauf') {
       if (--this.anlauf <= 0) this.zustand = 'lauf';
@@ -322,6 +352,35 @@ export class ZweiSpiel {
     this.finger.schrittEnde();
     stream.schrittEnde();
     this.netz?.nach_schritt();
+  }
+
+  // Am Handy ein kleiner Knopf unten, wo er beim Laufen und Springen nicht stört
+  stelle_emotes() {
+    const wahl = this.wahl_emote;
+    if (this.netz) {
+      wahl.knoepfe = eingabe.istTouch ? [{ spieler: 0, kasten: [805, 736, 62, 56] }] : [];
+      wahl.orte = [[750, eingabe.istTouch ? 610 : 706], [750, 706]];
+      return;
+    }
+    wahl.knoepfe = eingabe.istTouch ? [[0, 300], [1, 1138]].filter(([i]) => !stream.da(i))
+      .map(([spieler, x]) => ({ spieler, kasten: [x, 736, 62, 56] })) : [];
+    wahl.orte = [[375, eingabe.istTouch ? 524 : 706], [1125, eingabe.istTouch ? 524 : 706]];
+  }
+
+  zeichne_emotes(ctx) {
+    const tafel = this.zustand === 'ergebnis' || this.zustand === 'erklaerung';
+    this.emotes.forEach(({ name, rest }, i) => {
+      if (!rest) return;
+      // Auf den Tafeln stehen keine Figuren: fester Platz mit Namen
+      if (tafel) {
+        const x = v.breite / 2 + (i ? 390 : -390);
+        male_emote(ctx, name, x, 330, i);
+        klartext(ctx, this.figuren[i].name, 14, this.figuren[i].farbe, x, 386);
+        return;
+      }
+      const [x, y] = this.modus.emote_ort(this.figuren[i]);
+      male_emote(ctx, name, Math.max(46, Math.min(v.breite - 46, x)), Math.max(48, y - 90), i);
+    });
   }
 
   beenden() {
@@ -340,14 +399,18 @@ export class ZweiSpiel {
     const daten = daten_laden();
     const schluessel = this.modus_klasse.rekord;
     const alt = daten.rekorde[schluessel] ?? 0;
+    const zeit = this.modus_klasse.zeitrekord;
+    const wert = zeit ? this.modus.dauer : this.modus.meter;
+    // Bei Zeiten ist weniger besser, 0 heißt: noch keine
+    const besser = zeit ? !alt || wert < alt : wert > alt;
     // Mit Entwicklermodus zählt nichts
-    if (this.modus.meter > alt && !v.entwickler) {
-      daten.rekorde[schluessel] = this.modus.meter;
+    if (besser && !v.entwickler) {
+      daten.rekorde[schluessel] = wert;
       daten_speichern(daten);
       this.neuer_rekord = true;
     }
-    this.rekord = this.neuer_rekord ? this.modus.meter : alt;
-    this.effekte.spiele(this.neuer_rekord ? 'rekord' : 'ende');
+    this.rekord = this.neuer_rekord ? wert : alt;
+    this.effekte.spiele(this.neuer_rekord ? 'rekord' : zeit ? 'geschafft' : 'ende');
   }
 
   // ===== Zeichnen =====
@@ -372,10 +435,12 @@ export class ZweiSpiel {
           : 'E: Neustart   ESC: Pause   T: Ton', 10, WEISS, v.breite / 2, v.hoehe - 18);
       }
     }
+    this.zeichne_emotes(ctx);
     // Der Gast sieht das Bild ohne die Knöpfe unter den Fingern des Gastgebers
     this.netz?.bild(ctx);
     if (this.netz && this.zustand === 'erklaerung') zeichne_netz_tasten(ctx);
     this.finger.zeichnen(ctx);
+    this.wahl_emote.zeichnen(ctx);
   }
 
   // Spielstand "Name 1 : 0 Name", die Namen in ihren Farben
@@ -499,15 +564,18 @@ export class ZweiSpiel {
   zeichne_zusammen(ctx) {
     const [, y, , h] = this.tafel(ctx, 1000, 640);
     const mitte = v.breite / 2;
-    this.titel(ctx, t('Spiel vorbei!'), ROT, y + 40);
+    const zeit = this.modus_klasse.zeitrekord;
+    this.titel(ctx, t(zeit ? 'Geschafft!' : 'Spiel vorbei!'), zeit ? GOLD : ROT, y + 40);
     klartext(ctx, t(this.modus.ergebnis[1]), 14, WEISS, mitte, y + 105);
     this.figuren.forEach((figur, i) => {
       const fx = mitte + [-180, 180][i];
       this.figur_bild(ctx, figur, fx, y + 298);
       klartext(ctx, figur.name, 20, figur.farbe, fx, y + 328);
     });
-    this.titel(ctx, t('Höhe: {} m', this.modus.meter), WEISS, y + 372);
+    this.titel(ctx, zeit ? t('Zeit: {} s', (this.modus.dauer / 10).toFixed(1))
+      : t('Höhe: {} m', this.modus.meter), WEISS, y + 372);
     if (this.neuer_rekord) klartext(ctx, t('NEUER REKORD!'), 20, GOLD, mitte, y + 438);
+    else if (zeit) klartext(ctx, t('Bestzeit: {} s', (this.rekord / 10).toFixed(1)), 14, GOLD, mitte, y + 440);
     else klartext(ctx, t('Rekord: {} m', this.rekord), 14, GOLD, mitte, y + 440);
     this.end_knoepfe(ctx);
     if (!eingabe.istTouch) klartext(ctx, t('Maus oder WASD/Pfeile + ENTER'), 10, BLASS, mitte, y + h - 56);
@@ -536,7 +604,8 @@ export class ZweiSpiel {
     });
     this.knopf(ctx, [mitte - 150, y + 290, 300, 70], t("Los geht's"), () => this.neustart(), true);
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
-    if (!eingabe.istTouch) textZeichnen(ctx, "ENTER: Los geht's   ESC: Menü", 14, BLASS, mitte, y + 508);
+    if (!eingabe.istTouch) textZeichnen(ctx, this.netz ? "ENTER: Los geht's   ESC: Menü"
+      : "ENTER: Los geht's   ESC: Menü   B / Punkt: Emote", 14, BLASS, mitte, y + 508);
   }
 }
 

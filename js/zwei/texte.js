@@ -11,7 +11,7 @@ registriereTexte({
   'Standard': 'Default',
   'Taste drücken ...': 'Press a key ...',
   'Feld anklicken, dann Taste drücken. ESC bricht ab.': 'Click a field, then press a key. ESC cancels.',
-  'Nicht möglich: ESC, E, M, T, P, Enter': 'Not allowed: ESC, E, M, T, P, Enter',
+  'Nicht möglich: ESC, E, M, T, P, B, Punkt, Enter': 'Not allowed: ESC, E, M, T, P, B, period, Enter',
   'Ziehen braucht man nur im Modus "Am Seil".': 'Pull is only needed in "Roped Together".',
   'Diese Taste ist nicht möglich.': 'This key is not allowed.',
   'Diese Taste ist schon belegt.': 'This key is already taken.',
@@ -109,5 +109,54 @@ registriereTexte({
   'Verloren!': 'You lose!',
   '2-Spieler-Spiele öffnen': 'Open 2 player games',
   'Nochmal versuchen': 'Try again',
-  'Pause': 'Pause'
+  'Pause': 'Pause',
+
+  // Bröckelboden
+  'Bröckelboden': 'Crumbling Floor',
+  'Jede Plattform bröckelt, sobald man darauf steht.': 'Every platform crumbles once you stand on it.',
+  'Wer in die Lava fällt, verliert.': 'Whoever falls into the lava loses.',
+  '{} ist in die Lava gefallen.': '{} fell into the lava.',
+  'Beide sind gleichzeitig in die Lava gefallen.': 'Both fell into the lava at once.',
+
+  // König der Plattform
+  'König der Plattform': 'King of the Platform',
+  'Steh allein auf Gold, das bringt Punkte. Gold wandert!': 'Stand on gold alone to score. The gold moves!',
+  'Kopfsprung drückt den anderen runter.': 'Jump on the other one to push them down.',
+  '{} Punkte oder nach {} s die meisten. 3 Runden.': '{} points, or most after {} s. 3 rounds.',
+  '20 Punkte oder nach 60 s die meisten. 3 Runden.': '20 points, or most after 60 s. 3 rounds.',
+  '{} hat zuerst {} Punkte.': '{} reached {} points first.',
+  'Zeit um! {} hat mehr Punkte.': "Time's up! {} has more points.",
+  'Zeit um! Beide haben gleich viele Punkte.': "Time's up! Both have the same score.",
+  'BESETZT!': 'CONTESTED!',
+
+  // Schalter und Tor
+  'Schalter und Tor': 'Switch and Gate',
+  'Ein Schalter zeigt die Plattformen seiner Farbe.': 'A switch shows the platforms of its color.',
+  'Einer bleibt darauf stehen, der andere klettert.': 'One stays on it, the other one climbs.',
+  'Tauscht euch ab, bis beide oben im Tor stehen!': 'Take turns until you both reach the gate on top!',
+  'Beide haben das Tor erreicht!': 'You both reached the gate!',
+  'Geschafft!': 'You made it!',
+  'Zeit: {} s': 'Time: {} s',
+  'Bestzeit: {} s': 'Best time: {} s',
+  'ZIEL': 'GOAL',
+
+  // Schatten-Parkour
+  'Schatten-Parkour': 'Shadow Parkour',
+  'Merkt euch den Weg: Die Plattformen verschwinden!': 'Memorize the way: the platforms vanish!',
+  'Ab und zu blitzen sie kurz wieder auf.': 'Now and then they flash up again.',
+  'Wer zuerst oben im Ziel steht, gewinnt. 3 Runden.': 'First to the goal on top wins. 3 rounds.',
+  '{} war zuerst im Ziel.': '{} reached the goal first.',
+  'Beide waren gleichzeitig im Ziel.': 'Both reached the goal at once.',
+  'MERKEN!': 'MEMORIZE!',
+
+  // Emotes
+  'EMOTES': 'EMOTES',
+  'Emotes': 'Emotes',
+  '< Figuren': '< Skins',
+  '{} von {} gewählt': '{} of {} selected',
+  'Mindestens ein Emote muss bleiben.': 'Keep at least one emote.',
+  'Alle Plätze sind belegt. Wähle erst eins ab.': 'All slots are taken. Deselect one first.',
+  'Antippen: mitnehmen oder ablegen': 'Tap: take or drop',
+  'Klick oder ENTER: mitnehmen oder ablegen   ESC: zurück': 'Click or ENTER: take or drop   ESC: back',
+  "ENTER: Los geht's   ESC: Menü   B / Punkt: Emote": "ENTER: Let's go   ESC: Menu   B / period: emote"
 });

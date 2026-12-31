@@ -9,6 +9,7 @@ import { registriereSzene } from '../kern/registry.js';
 import { fuelle, klotz, schreiben, umrissText, STEIN, GOLD, WEISS } from '../kern/grafik.js';
 import { alle_tasten, oder, wisch, zeichne_netz_tasten } from './partie.js';
 import { drin } from './daten.js';
+import { EmoteWahl, EMOTE_TASTEN, SPERRE_EMOTE } from './emotes.js';
 
 const TOENE = new Set(['sprung', 'landung', 'start', 'geschafft', 'verpasst', 'meilenstein', 'rekord',
   'ende', 'wind', 'schnee', 'rutschen', 'ballon_kommt', 'einsteigen', 'absetzen', 'karte']);
@@ -28,6 +29,16 @@ class GastSpiel {
     this.esc = -1e9;
     this.zeiger = null;
     this.video = null;
+    this.emote_pause = 0;
+    // Gezeigt wird es im Bild des Gastgebers
+    this.wahl_emote = new EmoteWahl((i, name) => {
+      if (this.emote_pause) return;
+      this.emote_pause = SPERRE_EMOTE;
+      this.verbindung.sende({ a: 'emote', e: name });
+    });
+    // Neben dem X unten in der Mitte
+    this.wahl_emote.knoepfe = eingabe.istTouch ? [{ spieler: 1, kasten: [805, 736, 62, 56] }] : [];
+    this.wahl_emote.orte = [null, [750, eingabe.istTouch ? 610 : 706]];
   }
 
   get pausierbar() { return false; }
@@ -75,6 +86,7 @@ class GastSpiel {
   _knopf(k) { this.verbindung.sende({ a: 'knopf', k }); }
 
   ereignis(e) {
+    if (this.wahl_emote.ereignis(e, (code) => (EMOTE_TASTEN.includes(code) ? 1 : null))) return true;
     if (e.art === 'taste') {
       if (e.wiederholung) return true;
       if (e.code === 'Escape') this._verlassen();
@@ -110,6 +122,8 @@ class GastSpiel {
       this.zurueck(this.verbindung.weg);
       return;
     }
+    this.wahl_emote.schritt();
+    this.emote_pause = Math.max(0, this.emote_pause - 1);
     this._bild_holen();
     const tasten = oder(alle_tasten(), wisch());
     this._sende_tasten(tasten.reduce((bits, an, i) => bits | (an ? 1 << i : 0), 0));
@@ -150,6 +164,7 @@ class GastSpiel {
       ctx.globalAlpha = 1;
       schreiben(ctx, 'X', 20, WEISS, { center: [mitte, 762] });
     }
+    this.wahl_emote.zeichnen(ctx);
     if (performance.now() - this.esc < 3000) {
       umrissText(ctx, eingabe.istTouch ? 'Nochmal X: Verlassen' : 'Nochmal ESC: Verlassen',
         14, GOLD, mitte, 120);

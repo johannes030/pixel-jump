@@ -16,9 +16,12 @@ import { lies, schicke, peer_fehler, raum_sauber, VORSATZ } from './netz.js';
 import { daten_laden, daten_speichern, figuren_liste, name_sauber, FARBEN, MAX_NAME } from './daten.js';
 import { STEUER_VERSION } from './stream.js';
 import { MODI, MINIGAMES } from './modi.js';
+import { meine_emotes, lade_emotes, SPERRE_EMOTE } from './emotes.js';
 
 const LAGEN = ['hauptmenue', 'auswahl', 'anderswo', 'erklaerung', 'anlauf', 'lauf', 'pause', 'gleich', 'ergebnis'];
 const MIT_TASTEN = ['erklaerung', 'anlauf', 'lauf', 'gleich'];
+// Nur in einer Partie gibt es eine Figur für das Emote
+const MIT_EMOTES = ['erklaerung', 'anlauf', 'lauf', 'ergebnis'];
 const HILFE = 'Am großen Gerät muss "Streamen" an sein.';
 // Bei diesen Antworten hilft kein neuer Versuch von allein
 const ABSAGEN = {
@@ -236,6 +239,7 @@ class Steuer {
 
   betreten() {
     lade_stil();
+    lade_emotes();
     this._baue();
     this.sichtbar = () => {
       const fort = document.hidden;
@@ -314,8 +318,14 @@ class Steuer {
     const wer = element('div', 'wer', kopf);
     this.wer_name = element('div', 'name', wer);
     this.wer_info = element('div', 'info', wer);
+    // Oben neben "Verlassen": weit weg von den Fingern beim Spielen
+    this.emote_knopf = element('button', 'emote', kopf);
+    this.emote_knopf.addEventListener('click', () => this._emote_auswahl());
     this.verlassen_knopf = element('button', 'rot', kopf);
     this.verlassen_knopf.addEventListener('click', () => szenen.schliesse());
+
+    this.emote_reihe = element('div', 'emotes', decke);
+    this.emote_reihe.hidden = true;
 
     const mitte = element('div', 'mitte', decke);
     this.titel = element('div', 'titel', mitte);
@@ -353,6 +363,32 @@ class Steuer {
       this._auf(ev);
     });
     feld.addEventListener('pointermove', (ev) => this._bewegt(ev));
+  }
+
+  async _emote_auswahl() {
+    const reihe = this.emote_reihe;
+    if (!reihe.hidden) {
+      reihe.hidden = true;
+      return;
+    }
+    // Neu gelesen: so kommen auch neu dazugekommene Emotes
+    await lade_emotes();
+    if (this.zu) return;
+    reihe.replaceChildren();
+    for (const { name, url } of meine_emotes()) {
+      const knopf = element('button', '', reihe);
+      knopf.title = name;
+      const bild = element('img', '', knopf);
+      bild.src = url;
+      bild.alt = name;
+      knopf.addEventListener('click', () => {
+        reihe.hidden = true;
+        if (performance.now() - (this.emote_zeit ?? -1e9) < SPERRE_EMOTE * 1000 / 60) return;
+        this.emote_zeit = performance.now();
+        this._sende({ a: 'emote', e: name });
+      });
+    }
+    reihe.hidden = false;
   }
 
   _blaettere(richtung) {
@@ -432,7 +468,7 @@ class Steuer {
           : t(stand.sieger === platz ? 'Gewonnen!' : 'Verloren!');
         text = `${stand.punkte[platz]} : ${stand.punkte[1 - platz]}`;
       } else {
-        titel = t('Spiel vorbei!');
+        titel = t(stand.modus?.zeitrekord ? 'Geschafft!' : 'Spiel vorbei!');
       }
       sichtbar.add('weiter').add('menue');
     } else if (lage === 'anderswo') {
@@ -456,6 +492,10 @@ class Steuer {
     this.text.textContent = text;
     this.angaben.hidden = !(lage === 'auswahl' || lage === 'hauptmenue' || lage === 'anderswo');
 
+    const mit_emotes = MIT_EMOTES.includes(lage);
+    this.emote_knopf.hidden = !mit_emotes;
+    this.emote_knopf.textContent = ':)';
+    if (!mit_emotes) this.emote_reihe.hidden = true;
     const tasten = MIT_TASTEN.includes(lage);
     if (!tasten && !this.feld.hidden) this._loslassen();
     this.feld.hidden = !tasten;

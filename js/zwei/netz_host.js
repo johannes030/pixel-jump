@@ -81,6 +81,10 @@ export class HostNetz {
         continue;
       }
       if (++gedrueckt > 8) continue;
+      if (n.a === 'emote') {
+        spiel.emote(1, n.e);
+        continue;
+      }
       spiel.vom_gast = INS_MENUE;
       if (n.a === 'knopf' && n.k === 'neustart') spiel.neustart();
       else if (n.a === 'knopf' && Object.hasOwn(KNOEPFE, n.k)) spiel.taste(KNOEPFE[n.k]);

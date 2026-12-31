@@ -22,6 +22,7 @@ import * as level_daten from './level_daten.js';
 import * as bestzeiten from './bestzeiten.js';
 import * as level_geister from './level_geister.js';
 import { aufbau } from './level_physik.js';
+import * as belohnungen from '../menue/belohnungen.js';
 
 // Kein Boden: wer herunterfällt, ist raus
 const KEIN_BODEN = 1e9;
@@ -80,6 +81,8 @@ export class LevelLauf extends Lauf {
     this.touch = eingabe.istTouch;
     this.bestzeit = this.id ? bestzeiten.beste(this.id, this.level, this.touch) : null;
     this.neue_bestzeit = false;
+    // Gerade verdient (belohnungen.js)
+    this.belohnung = null;
     this.geist = this.id ? bestzeiten.geist(this.id, this.level, this.touch) : [];
     // Die Geister der Freunde (ohne die im Menü abgeschalteten)
     this.freunde = this.id
@@ -159,6 +162,9 @@ export class LevelLauf extends Lauf {
       this.bestzeit = anzeige.zeit;
       this.neue_bestzeit = true;
     }
+    if (this.welt.geschafft && this.id && !this.geschummelt) {
+      this.belohnung = belohnungen.geschafft(this.id, this.level);
+    }
     this.spiele(this.welt.geschafft ? 'geschafft' : 'ende');
   }
 
@@ -228,6 +234,7 @@ export class LevelLauf extends Lauf {
     } else if (this.bestzeit !== null) {
       textZeichnen(ctx, t('BESTZEIT: {}', zeit_text(this.bestzeit)), 25, BLASS, mitte, h + 30);
     }
+    if (this.belohnung) belohnungen.meldung(ctx, this.belohnung, mitte, 60);
     if (!eingabe.istTouch) textZeichnen(ctx, v.text_neustart, 25, v.farbe_neustart, mitte, h + 90);
     this.zeichneEndKnoepfe(ctx, h + 160, this.beenden ? 'Zurück' : 'Zum Menü');
   }

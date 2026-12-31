@@ -7,7 +7,7 @@ import { uhr } from '../kern/uhr.js';
 import { zufall } from '../kern/zufall.js';
 import { Rect } from '../kern/rect.js';
 import { bild, merke, skaliert } from '../kern/assets.js';
-import { flaeche, fuelle, umrissText, sichtbarerBereich, GOLD, WEISS } from '../kern/grafik.js';
+import { flaeche, fuelle, klotz, umrissText, sichtbarerBereich, GOLD, WEISS, SCHATTEN } from '../kern/grafik.js';
 import { Plattform } from '../spiel/plattform.js';
 import { Modus, KletterModus } from './partie.js';
 import { FARBEN, klartext, daten_laden } from './daten.js';
@@ -210,6 +210,40 @@ export class Seil extends KletterModus {
   }
 }
 
+// Kopfsprung: Wer dem anderen auf den Kopf springt, drückt ihn nach unten
+function kopfsprung_start(modus) {
+  modus.kopfsprung_pause = 0;
+  for (const figur of modus.figuren) {
+    // Nach einem Kopfsprung fällt man durch diese Plattform
+    Object.assign(figur, { durchfall: null, durchfall_rest: 0, benommen: 0 });
+  }
+}
+
+function kopfsprung(modus, vorher_unten) {
+  modus.kopfsprung_pause = Math.max(0, modus.kopfsprung_pause - 1);
+
+  for (const oben of modus.figuren) {
+    const unten = modus.figuren[1 - oben.nummer];
+    if (modus.kopfsprung_pause === 0 && oben.sprungkraft > 1 &&
+        oben.rect.right > unten.rect.left + 10 && oben.rect.left < unten.rect.right - 10 &&
+        // Vorher darüber, jetzt im Kopf des anderen
+        vorher_unten[oben.nummer] <= unten.rect.top + 20 &&
+        unten.rect.top <= oben.rect.bottom && oben.rect.bottom <= unten.rect.centery) {
+      unten.durchfall = unten.stand_plattform;
+      unten.durchfall_rest = 30;
+      unten.stand_plattform = null;
+      unten.am_boden = false;
+      unten.sprungkraft = 9;
+      unten.benommen = 30;
+      oben.sprungkraft = -11;
+      modus.kopfsprung_pause = 30;
+      modus.effekte.spiele('einsteigen');
+      modus.effekte.sterne(...unten.rect.midtop);
+      return;
+    }
+  }
+}
+
 // ==========================================
 // WETTRENNEN (gegeneinander, endlos)
 // ==========================================
@@ -243,17 +277,11 @@ export class Wettrennen extends KletterModus {
 
   constructor(spiel) {
     super(spiel);
-    for (const figur of this.figuren) {
-      figur.effekte_rest = { frost: 0, tausch: 0, sprung: 0 };
-      // Nach einem Kopfsprung fällt man durch diese Plattform
-      figur.durchfall = null;
-      figur.durchfall_rest = 0;
-      figur.benommen = 0;
-    }
+    for (const figur of this.figuren) figur.effekte_rest = { frost: 0, tausch: 0, sprung: 0 };
     // Liste aus [Art, Plattform]
     this.items = [];
     this.naechstes_item = bilder(2, 4);
-    this.kopfsprung_pause = 0;
+    kopfsprung_start(this);
   }
 
   schritt() {
@@ -290,7 +318,7 @@ export class Wettrennen extends KletterModus {
       figur.benommen = Math.max(0, figur.benommen - 1);
     }
 
-    this.kopfsprung(vorher_unten);
+    kopfsprung(this, vorher_unten);
 
     const [a, b] = this.figuren;
     const oben = b.rect.top < a.rect.top ? b : a;
@@ -306,31 +334,6 @@ export class Wettrennen extends KletterModus {
     else if (raus[0] || raus[1]) {
       const verlierer = raus[0] ? 0 : 1;
       this.ergebnis = [1 - verlierer, t(raus[verlierer], this.figuren[verlierer].name)];
-    }
-  }
-
-  kopfsprung(vorher_unten) {
-    this.kopfsprung_pause = Math.max(0, this.kopfsprung_pause - 1);
-
-    for (const oben of this.figuren) {
-      const unten = this.figuren[1 - oben.nummer];
-      if (this.kopfsprung_pause === 0 && oben.sprungkraft > 1 &&
-          oben.rect.right > unten.rect.left + 10 && oben.rect.left < unten.rect.right - 10 &&
-          // Vorher darüber, jetzt im Kopf des anderen
-          vorher_unten[oben.nummer] <= unten.rect.top + 20 &&
-          unten.rect.top <= oben.rect.bottom && oben.rect.bottom <= unten.rect.centery) {
-        unten.durchfall = unten.stand_plattform;
-        unten.durchfall_rest = 30;
-        unten.stand_plattform = null;
-        unten.am_boden = false;
-        unten.sprungkraft = 9;
-        unten.benommen = 30;
-        oben.sprungkraft = -11;
-        this.kopfsprung_pause = 30;
-        this.effekte.spiele('einsteigen');
-        this.effekte.sterne(...unten.rect.midtop);
-        return;
-      }
     }
   }
 
@@ -401,6 +404,43 @@ export class Wettrennen extends KletterModus {
         umrissText(ctx, `${t(ITEM_NAMEN[art])} ${art === 'sprung' ? rest : Math.ceil(rest / v.fps)}`, 14, ITEMS[art][0], x, y);
       }
     }
+  }
+}
+
+function male_lava(ctx, lava_y) {
+  const oben = Math.round(lava_y);
+  if (oben >= v.hoehe) {
+    // Noch nicht zu sehen: am unteren Rand glühen
+    fuelle(ctx, 'rgb(255,110,30)', 0, v.hoehe - 5, v.breite, 5);
+    return;
+  }
+  const zeit = uhr.jetzt() / 260;
+  const quelle = bild(v.lava_bild);
+  // 14 px im Bild über "oben" liegt die Welle im Mittel richtig
+  const y = oben - 14 + Math.round(Math.sin(zeit) * 4);
+  if (quelle) {
+    // Nebeneinander gelegt, fließt zur Seite und wogt
+    const { width, height } = quelle;
+    const schub = Math.floor(uhr.jetzt() / 25) % width;
+    for (let x = -schub; x < v.breite; x += width) ctx.drawImage(quelle, x, y);
+    // Steht die Lava sehr hoch, geht es unten dunkel weiter
+    if (y + height < v.hoehe) {
+      const farbe = merke('zwei-lava-unten', () => {
+        const c = flaeche(1, 1);
+        const k = c.getContext('2d');
+        k.drawImage(quelle, 0, height - 1, 1, 1, 0, 0, 1, 1);
+        const [r, g, b] = k.getImageData(0, 0, 1, 1).data;
+        return `rgb(${r},${g},${b})`;
+      });
+      fuelle(ctx, farbe, 0, y + height, v.breite, v.hoehe - y - height);
+    }
+  } else {
+    fuelle(ctx, 'rgba(225,65,15,0.88)', 0, oben, v.breite, v.hoehe - oben);
+  }
+  // Aufsteigende Funken
+  for (let i = 0; i < 14; i++) {
+    kreis(ctx, 'rgb(255,190,40)', (i * 233 + 60) % v.breite, y + 70 + (i * 67) % 130,
+      Math.trunc(2 + 4 * Math.sin(zeit + i)));
   }
 }
 
@@ -476,6 +516,10 @@ export class Lava extends KletterModus {
     this.effekte.staub(...figur.rect.midbottom, 20, 'rgb(255,140,40)');
   }
 
+  emote_ort(figur) {
+    return figur.blase ? [figur.blase.x, figur.blase.y - 40] : [figur.rect.centerx, figur.rect.top];
+  }
+
   blase_rect(figur) {
     return new Rect(Math.round(figur.blase.x) - 38, Math.round(figur.blase.y) - 38, 76, 76);
   }
@@ -516,46 +560,9 @@ export class Lava extends KletterModus {
       figur.zeichnen(ctx);
       figur.zeichne_marke(ctx);
     }
-    this.zeichne_lava(ctx);
+    male_lava(ctx, this.lava_y);
     for (const figur of this.figuren) if (figur.blase !== null) this.zeichne_blase(ctx, figur);
     hoehe_text(ctx, this.meter, this.bestwert);
-  }
-
-  zeichne_lava(ctx) {
-    const oben = Math.round(this.lava_y);
-    if (oben >= v.hoehe) {
-      // Noch nicht zu sehen: am unteren Rand glühen
-      fuelle(ctx, 'rgb(255,110,30)', 0, v.hoehe - 5, v.breite, 5);
-      return;
-    }
-    const zeit = uhr.jetzt() / 260;
-    const quelle = bild(v.lava_bild);
-    // 14 px im Bild über "oben" liegt die Welle im Mittel richtig
-    const y = oben - 14 + Math.round(Math.sin(zeit) * 4);
-    if (quelle) {
-      // Nebeneinander gelegt, fließt zur Seite und wogt
-      const { width, height } = quelle;
-      const schub = Math.floor(uhr.jetzt() / 25) % width;
-      for (let x = -schub; x < v.breite; x += width) ctx.drawImage(quelle, x, y);
-      // Steht die Lava sehr hoch, geht es unten dunkel weiter
-      if (y + height < v.hoehe) {
-        const farbe = merke('zwei-lava-unten', () => {
-          const c = flaeche(1, 1);
-          const k = c.getContext('2d');
-          k.drawImage(quelle, 0, height - 1, 1, 1, 0, 0, 1, 1);
-          const [r, g, b] = k.getImageData(0, 0, 1, 1).data;
-          return `rgb(${r},${g},${b})`;
-        });
-        fuelle(ctx, farbe, 0, y + height, v.breite, v.hoehe - y - height);
-      }
-    } else {
-      fuelle(ctx, 'rgba(225,65,15,0.88)', 0, oben, v.breite, v.hoehe - oben);
-    }
-    // Aufsteigende Funken
-    for (let i = 0; i < 14; i++) {
-      kreis(ctx, 'rgb(255,190,40)', (i * 233 + 60) % v.breite, y + 70 + (i * 67) % 130,
-        Math.trunc(2 + 4 * Math.sin(zeit + i)));
-    }
   }
 
   zeichne_blase(ctx, figur) {
@@ -700,6 +707,532 @@ export class Bombe extends Modus {
   }
 }
 
+// ==========================================
+// BRÖCKELBODEN (gegeneinander, ein Bildschirm)
+// ==========================================
+
+// Oberkanten der Ebenen, dazwischen kommt man mit einem Sprung nach oben
+const EBENEN = [220, 350, 480, 610];
+const BROCKEN = 130, FUGE = 30;
+// So viele Schritte hält eine Plattform, nachdem man darauf stand
+const HALTBAR = 42;
+const GLUT = 735;
+
+export class Broeckel extends Modus {
+  static titel = 'Bröckelboden';
+  static ziel = [
+    'Jede Plattform bröckelt, sobald man darauf steht.',
+    'Wer in die Lava fällt, verliert.',
+    'Ihr spielt 3 Runden. Wer mehr gewinnt, siegt.'
+  ];
+  static duell = true;
+
+  constructor(spiel) {
+    super(spiel);
+    // rest: null = heil, sonst Schritte bis zum Einsturz
+    this.brocken = [];
+    EBENEN.forEach((y, ebene) => {
+      // Jede zweite Ebene ist versetzt
+      const anzahl = ebene % 2 ? 8 : 9;
+      const links = (v.breite - anzahl * (BROCKEN + FUGE) + FUGE) / 2;
+      for (let i = 0; i < anzahl; i++) {
+        const platte = new Plattform(links + i * (BROCKEN + FUGE), y, BROCKEN, v.plattform_dicke, 'stein');
+        this.brocken.push({ platte, rest: null });
+      }
+    });
+    this.truemmer = [];
+    this.figuren[0].setze_platz(430, EBENEN[0]);
+    this.figuren[1].setze_platz(v.breite - 430, EBENEN[0]);
+  }
+
+  schritt() {
+    const platten = this.brocken.map((b) => b.platte);
+    for (const figur of this.figuren) {
+      const war = figur.am_boden;
+      // Kein Boden: darunter ist nur die Lava
+      figur.lauf(this.spiel.eingabe_von(figur.nummer), platten, 1e9);
+      this.spiel.sprung_effekte(figur, war);
+    }
+
+    for (const figur of this.figuren) {
+      const b = this.brocken.find((q) => q.platte === figur.stand_plattform);
+      if (b && b.rest === null) b.rest = HALTBAR;
+    }
+    this.brocken = this.brocken.filter((b) => {
+      if (b.rest === null || --b.rest > 0) return true;
+      const { x, y, w } = b.platte.rect;
+      for (let i = 0; i < 5; i++) {
+        this.truemmer.push({ x: x + i * w / 5, y, tempo: zufall.uniform(0, 2), dreh: zufall.uniform(-1.5, 1.5) });
+      }
+      this.effekte.staub(x + w / 2, y + 10, 10, 'rgb(150,140,130)');
+      return false;
+    });
+    for (const teil of this.truemmer) {
+      teil.tempo += 0.5;
+      teil.y += teil.tempo;
+      teil.x += teil.dreh;
+    }
+    this.truemmer = this.truemmer.filter((teil) => teil.y < v.hoehe);
+
+    this.spiel.himmel.aktualisieren(0, 0);
+    this.effekte.aktualisieren();
+
+    const raus = this.figuren.filter((f) => f.rect.bottom >= GLUT + 10);
+    if (v.entwickler) {
+      for (const figur of raus) figur.hochschleudern();
+    } else if (raus.length) {
+      this.effekte.spiele('verpasst');
+      for (const figur of raus) this.effekte.staub(...figur.rect.midbottom, 20, 'rgb(255,140,40)');
+      this.ergebnis = raus.length > 1 ? [null, 'Beide sind gleichzeitig in die Lava gefallen.']
+        : [1 - raus[0].nummer, t('{} ist in die Lava gefallen.', raus[0].name)];
+    }
+  }
+
+  zeichnen(ctx) {
+    this.spiel.himmel.zeichnen(ctx, false);
+    for (const { platte, rest } of this.brocken) {
+      if (rest === null) {
+        platte.zeichnen(ctx);
+        continue;
+      }
+      // Warnung: wackeln, rot werden, Risse
+      const alter = 1 - rest / HALTBAR;
+      const wackeln = Math.round(Math.sin(rest * 2.1) * (1 + alter * 4));
+      const { x, y, w, h } = platte.rect;
+      ctx.save();
+      ctx.translate(wackeln, Math.round(alter * 5));
+      platte.zeichnen(ctx);
+      fuelle(ctx, `rgba(255,50,20,${(0.25 + alter * 0.5).toFixed(2)})`, x, y, w, h);
+      linie(ctx, SCHATTEN, 3, [[x + w * 0.3, y], [x + w * 0.38, y + h * 0.55], [x + w * 0.3, y + h]]);
+      if (alter > 0.5) {
+        linie(ctx, SCHATTEN, 3, [[x + w * 0.72, y], [x + w * 0.62, y + h * 0.45], [x + w * 0.7, y + h]]);
+      }
+      ctx.restore();
+    }
+    for (const teil of this.truemmer) fuelle(ctx, 'rgb(120,112,105)', teil.x, teil.y, 14, 10);
+    for (const figur of this.figuren) {
+      figur.zeichnen(ctx);
+      figur.zeichne_marke(ctx);
+    }
+    male_lava(ctx, GLUT);
+  }
+}
+
+// ==========================================
+// KÖNIG DER PLATTFORM (gegeneinander, ein Bildschirm)
+// ==========================================
+
+// [x, y, Breite, Typ], alle mit einem Sprung zu erreichen
+const PODESTE = [
+  [130, 560, 250, 'gras'], [625, 560, 250, 'gras'], [1120, 560, 250, 'gras'],
+  [390, 445, 220, 'stein'], [890, 445, 220, 'stein'],
+  [90, 330, 220, 'gras'], [640, 330, 220, 'gras'], [1190, 330, 220, 'gras'],
+  [370, 215, 220, 'stein'], [910, 215, 220, 'stein']
+];
+// In Schritten: so lange bleibt das Gold, so lange wird vorher gewarnt
+const WANDERT = 6 * 60, WARNUNG = 90;
+// Punkte (= Sekunden allein auf Gold) zum Sieg, Rundenzeit in Sekunden
+const ZIELPUNKTE = 20, RUNDENZEIT = 60;
+const GOLDEN = [[245, 190, 40], [255, 232, 130], [170, 115, 10]];
+const GOLD_DUNKEL = 'rgb(245,190,40)', GOLD_HELL = 'rgb(255,232,130)';
+
+export class Koenig extends Modus {
+  static titel = 'König der Plattform';
+  static ziel = [
+    'Steh allein auf Gold, das bringt Punkte. Gold wandert!',
+    'Kopfsprung drückt den anderen runter.',
+    '20 Punkte oder nach 60 s die meisten. 3 Runden.'
+  ];
+  static duell = true;
+
+  constructor(spiel) {
+    super(spiel);
+    this.platten = PODESTE.map(([x, y, breite, typ]) => new Plattform(x, y, breite, v.plattform_dicke, typ));
+    this.figuren[0].setze_platz(250, v.boden_y);
+    this.figuren[1].setze_platz(v.breite - 250, v.boden_y);
+    // Anfangs genau in der Mitte, so ist es für beide gleich weit
+    this.gold = 6;
+    this.naechstes = null;
+    this.rest = WANDERT;
+    this.zeit = RUNDENZEIT * v.fps;
+    // Je Figur: Schritte allein auf Gold
+    this.schritte = [0, 0];
+    this.auf_gold = [false, false];
+    kopfsprung_start(this);
+  }
+
+  punkte(i) { return Math.floor(this.schritte[i] / v.fps); }
+
+  schritt() {
+    const vorher_unten = this.figuren.map((f) => f.rect.bottom);
+    for (const figur of this.figuren) {
+      let [links, rechts, sprung] = this.spiel.eingabe_von(figur.nummer);
+      if (figur.benommen) sprung = false;
+      const platten = figur.durchfall_rest
+        ? this.platten.filter((p) => p !== figur.durchfall) : this.platten;
+      const war = figur.am_boden;
+      figur.lauf([links, rechts, sprung], platten, v.boden_y);
+      this.spiel.sprung_effekte(figur, war);
+      figur.durchfall_rest = Math.max(0, figur.durchfall_rest - 1);
+      figur.benommen = Math.max(0, figur.benommen - 1);
+    }
+    kopfsprung(this, vorher_unten);
+
+    const platte = this.platten[this.gold];
+    this.auf_gold = this.figuren.map((f) => f.am_boden && f.stand_plattform === platte);
+    const [a, b] = this.auf_gold;
+    if (a !== b) {
+      const i = a ? 0 : 1;
+      this.schritte[i]++;
+      if (this.schritte[i] % v.fps === 0) this.effekte.funken(...this.figuren[i].rect.midtop);
+    }
+
+    this.spiel.himmel.aktualisieren(0, 0);
+    this.effekte.aktualisieren();
+    this.zeit--;
+
+    const sieger = this.schritte.findIndex((s) => s >= ZIELPUNKTE * v.fps);
+    if (sieger >= 0) {
+      this.ergebnis = [sieger, t('{} hat zuerst {} Punkte.', this.figuren[sieger].name, ZIELPUNKTE)];
+    } else if (this.zeit <= 0) {
+      const unterschied = this.punkte(0) - this.punkte(1);
+      const erster = unterschied > 0 ? 0 : 1;
+      this.ergebnis = unterschied
+        ? [erster, t('Zeit um! {} hat mehr Punkte.', this.figuren[erster].name)]
+        : [null, 'Zeit um! Beide haben gleich viele Punkte.'];
+    } else {
+      this.gold_wandert();
+    }
+  }
+
+  gold_wandert() {
+    this.rest--;
+    if (this.rest === WARNUNG) {
+      // Nicht dorthin, wo gerade jemand steht
+      const frei = this.platten.map((p, i) => i).filter((i) => i !== this.gold &&
+        !this.figuren.some((f) => f.stand_plattform === this.platten[i]));
+      this.naechstes = zufall.choice(frei);
+      this.effekte.spiele('start');
+    } else if (this.rest <= 0) {
+      this.gold = this.naechstes;
+      this.naechstes = null;
+      this.rest = WANDERT;
+      this.effekte.spiele('karte');
+      this.effekte.sterne(...this.platten[this.gold].rect.midtop);
+    }
+  }
+
+  zeichnen(ctx) {
+    this.spiel.himmel.zeichnen(ctx);
+    const blinkt = Math.floor(this.rest / 10) % 2 === 0;
+    this.platten.forEach((p, i) => {
+      const { x, y, w, h, centerx } = p.rect;
+      if (i === this.gold) {
+        // Blasser, kurz bevor es weiterzieht
+        ctx.globalAlpha = this.naechstes !== null && blinkt ? 0.55 : 1;
+        klotz(ctx, [x, y, w, h], GOLDEN, 5);
+        ctx.globalAlpha = 1;
+        this.zeichne_krone(ctx, centerx, y + h + 8);
+        return;
+      }
+      p.zeichnen(ctx);
+      if (i === this.naechstes) {
+        ctx.strokeStyle = blinkt ? GOLD_HELL : GOLD_DUNKEL;
+        ctx.lineWidth = 6;
+        ctx.strokeRect(x - 5, y - 5, w + 10, h + 10);
+        this.zeichne_krone(ctx, centerx, y + h + 8 + (blinkt ? 4 : 0));
+      }
+    });
+    for (const figur of this.figuren) {
+      figur.zeichnen(ctx);
+      figur.zeichne_marke(ctx);
+    }
+    this.zeichne_stand(ctx);
+  }
+
+  zeichne_krone(ctx, x, y) {
+    for (const [farbe, rand] of [[SCHATTEN, 3], [GOLD_DUNKEL, 0]]) {
+      ctx.fillStyle = farbe;
+      ctx.beginPath();
+      [[-18 - rand, -rand], [-9, 9], [0, -3 - rand], [9, 9], [18 + rand, -rand],
+        [14 + rand, 22 + rand], [-14 - rand, 22 + rand]]
+        .forEach(([dx, dy], i) => (i ? ctx.lineTo(x + dx, y + dy) : ctx.moveTo(x + dx, y + dy)));
+      ctx.fill();
+    }
+  }
+
+  // Links und rechts je ein Balken, in der Mitte die Restzeit
+  zeichne_stand(ctx) {
+    this.figuren.forEach((figur, i) => {
+      // Rechts davon liegen Pause- und Vollbild-Knopf
+      const x = i ? 1020 : 170, w = 310;
+      fuelle(ctx, SCHATTEN, x - 4, 8, w + 8, 66);
+      klartext(ctx, `${figur.name}  ${this.punkte(i)}/${ZIELPUNKTE}`, 16, figur.farbe, x + w / 2, 18);
+      fuelle(ctx, 'rgb(60,62,72)', x, 46, w, 20);
+      fuelle(ctx, figur.farbe, x, 46, w * Math.min(1, this.schritte[i] / (ZIELPUNKTE * v.fps)), 20);
+    });
+    umrissText(ctx, String(Math.ceil(Math.max(0, this.zeit) / v.fps)), 20, WEISS, v.breite / 2, 90);
+    if (this.auf_gold[0] && this.auf_gold[1]) {
+      umrissText(ctx, t('BESETZT!'), 14, 'rgb(255,110,90)', v.breite / 2, 122);
+    }
+  }
+}
+
+// ==========================================
+// SCHALTER UND TOR (zusammen, ein Bildschirm)
+// ==========================================
+
+// Oberkanten: Boden, zwei Absätze, das Ziel. Zu hoch für einen Sprung
+const ABSAETZE = [null, [420, 500, 660], [450, 326, 600], [480, 166, 540]];
+// Je Aufstieg zwei Stufen. "stufe": [x, y] der erscheinenden Plattform,
+// "schalter": [Mitte, Oberkante, auf der er liegt]. Der erste Schalter liegt
+// unten (für den, der zuerst hinauf will), der zweite oben (für den anderen)
+const PAARE = [
+  { ebene: 1, stufe: [180, 587], schalter: [1100, 674], farbe: 'rgb(255,205,40)' },
+  { ebene: 1, stufe: [1160, 587], schalter: [520, 500], farbe: 'rgb(70,200,90)' },
+  { ebene: 2, stufe: [210, 413], schalter: [980, 500], farbe: 'rgb(175,100,240)' },
+  { ebene: 2, stufe: [1130, 413], schalter: [540, 326], farbe: 'rgb(255,125,35)' },
+  { ebene: 3, stufe: [250, 239], schalter: [960, 326], farbe: 'rgb(40,200,225)' },
+  { ebene: 3, stufe: [1090, 239], schalter: [570, 166], farbe: 'rgb(240,80,170)' }
+];
+const STUFE = 160, SCHALTER = 100;
+
+export class Tor extends Modus {
+  static titel = 'Schalter und Tor';
+  static ziel = [
+    'Ein Schalter zeigt die Plattformen seiner Farbe.',
+    'Einer bleibt darauf stehen, der andere klettert.',
+    'Tauscht euch ab, bis beide oben im Tor stehen!'
+  ];
+  static rekord = 'tor';
+  static zeitrekord = true;
+
+  constructor(spiel) {
+    super(spiel);
+    this.absaetze = ABSAETZE.slice(1).map(([x, y, breite]) =>
+      new Plattform(x, y, breite, v.plattform_dicke, 'stein'));
+    this.paare = PAARE.map((paar) => ({
+      ...paar, gedrueckt: false,
+      platte: new Plattform(paar.stufe[0], paar.stufe[1], STUFE, v.plattform_dicke, 'stein')
+    }));
+    // Höchster Absatz (0 = Boden), auf dem die Figur schon stand
+    this.erreicht = [0, 0];
+    this.schritte = 0;
+    this.figuren[0].setze_platz(450, v.boden_y);
+    this.figuren[1].setze_platz(570, v.boden_y);
+  }
+
+  // Auf diesem Absatz waren schon beide: seine Stufen bleiben für immer.
+  // So kommt jeder, der fällt, wieder nach oben
+  fest(ebene) { return Math.min(...this.erreicht) >= ebene; }
+
+  sichtbar(paar) { return paar.gedrueckt || this.fest(paar.ebene); }
+
+  get dauer() { return Math.max(1, Math.round(this.schritte * 10 / v.fps)); }
+
+  steht_auf(figur, y) { return figur.am_boden && figur.rect.bottom === y; }
+
+  schritt() {
+    this.schritte++;
+    const platten = [...this.absaetze,
+      ...this.paare.filter((p) => this.sichtbar(p)).map((p) => p.platte)];
+    for (const figur of this.figuren) {
+      const war = figur.am_boden;
+      figur.lauf(this.spiel.eingabe_von(figur.nummer), platten, v.boden_y);
+      this.spiel.sprung_effekte(figur, war);
+    }
+
+    this.figuren.forEach((figur, i) => {
+      this.absaetze.forEach((p, nr) => {
+        if (figur.stand_plattform === p && nr + 1 > this.erreicht[i]) {
+          const war_fest = this.fest(nr + 1);
+          this.erreicht[i] = nr + 1;
+          if (!war_fest && this.fest(nr + 1)) {
+            this.effekte.spiele('meilenstein');
+            this.effekte.sterne(...p.rect.midtop);
+          }
+        }
+      });
+    });
+
+    for (const paar of this.paare) {
+      const [mitte, y] = paar.schalter;
+      const gedrueckt = this.figuren.some((f) =>
+        this.steht_auf(f, y) && Math.abs(f.rect.centerx - mitte) <= SCHALTER / 2 + 10);
+      if (gedrueckt && !paar.gedrueckt && !this.fest(paar.ebene)) this.effekte.spiele('karte');
+      paar.gedrueckt = gedrueckt;
+    }
+
+    this.spiel.himmel.aktualisieren(0, 0);
+    this.effekte.aktualisieren();
+
+    const oben = this.absaetze[this.absaetze.length - 1].rect.top;
+    if (this.figuren.every((f) => this.steht_auf(f, oben))) {
+      this.effekte.konfetti(v.breite / 2, oben);
+      this.ergebnis = [null, 'Beide haben das Tor erreicht!'];
+    }
+  }
+
+  zeichnen(ctx) {
+    this.spiel.himmel.zeichnen(ctx);
+    this.zeichne_tor(ctx);
+    for (const p of this.absaetze) p.zeichnen(ctx);
+    this.paare.forEach((paar, i) => this.zeichne_paar(ctx, paar, i + 1));
+    for (const figur of this.figuren) {
+      figur.zeichnen(ctx);
+      figur.zeichne_marke(ctx);
+    }
+    umrissText(ctx, t('Zeit: {} s', Math.floor(this.schritte / v.fps)), 16, GOLD, 150, 30);
+  }
+
+  // Das Tor steht mitten auf dem obersten Absatz
+  zeichne_tor(ctx) {
+    const [x, y] = this.absaetze[this.absaetze.length - 1].rect.midtop;
+    fuelle(ctx, SCHATTEN, x - 66, y - 126, 132, 126);
+    fuelle(ctx, GOLD, x - 60, y - 120, 120, 120);
+    fuelle(ctx, 'rgb(60,35,90)', x - 44, y - 104, 88, 104);
+    umrissText(ctx, t('ZIEL'), 14, GOLD, x, y - 82);
+  }
+
+  // Stufe und Schalter in gleicher Farbe und mit gleicher Nummer
+  zeichne_paar(ctx, paar, nummer) {
+    const { x, y, w, h } = paar.platte.rect;
+    const da = this.sichtbar(paar);
+    if (da) {
+      paar.platte.zeichnen(ctx);
+      ctx.globalAlpha = 0.75;
+      fuelle(ctx, paar.farbe, x, y, w, h);
+      ctx.globalAlpha = 1;
+    } else {
+      // Noch nicht da: nur der Umriss
+      ctx.globalAlpha = 0.22;
+      fuelle(ctx, paar.farbe, x, y, w, h);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([12, 8]);
+      ctx.strokeStyle = paar.farbe;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+      ctx.setLineDash([]);
+    }
+    klartext(ctx, String(nummer), 14, WEISS, x + w / 2, y + 7);
+
+    // Der Schalter: flacher Knopf, gedrückt noch flacher
+    const [mitte, boden] = paar.schalter;
+    const hoch = paar.gedrueckt ? 6 : 14;
+    fuelle(ctx, SCHATTEN, mitte - SCHALTER / 2 - 3, boden - hoch - 3, SCHALTER + 6, hoch + 3);
+    fuelle(ctx, paar.farbe, mitte - SCHALTER / 2, boden - hoch, SCHALTER, hoch);
+    fuelle(ctx, SCHATTEN, mitte - 16, boden + 2, 32, 24);
+    fuelle(ctx, paar.farbe, mitte - 13, boden + 5, 26, 18);
+    klartext(ctx, String(nummer), 14, WEISS, mitte + 1, boden + 7);
+  }
+}
+
+// ==========================================
+// SCHATTEN-PARKOUR (gegeneinander, ein Bildschirm)
+// ==========================================
+
+// Stufen von unten nach oben, dann das Ziel. Je Stufe 100 Pixel
+const STUFEN = [574, 474, 374, 274];
+const ZIEL_Y = 180, STUFE_BREITE = 130;
+// In Schritten: so lange sieht man am Anfang alles, so oft blitzt es danach,
+// so lange dauert das (jedes Mal etwas länger, so wird jede Runde fertig)
+const MERKZEIT = 150, ALLE = 5 * 60, BLITZ = 36, LAENGER = 8;
+
+// Mitten der Stufen in der linken Hälfte: jede mit einem Sprung zu erreichen
+function zufalls_weg() {
+  for (;;) {
+    const weg = [zufall.randint(90, 520)];
+    while (weg.length < STUFEN.length) {
+      const alt = weg[weg.length - 1], weit = zufall.randint(180, 260);
+      const frei = [alt - weit, alt + weit].filter((x) => x >= 90 && x <= 520);
+      if (!frei.length) break;
+      weg.push(zufall.choice(frei));
+    }
+    // Von der letzten Stufe geht es ins Ziel
+    if (weg.length === STUFEN.length && weg[weg.length - 1] >= 420) return weg;
+  }
+}
+
+export class Schatten extends Modus {
+  static titel = 'Schatten-Parkour';
+  static ziel = [
+    'Merkt euch den Weg: Die Plattformen verschwinden!',
+    'Ab und zu blitzen sie kurz wieder auf.',
+    'Wer zuerst oben im Ziel steht, gewinnt. 3 Runden.'
+  ];
+  static duell = true;
+
+  constructor(spiel) {
+    super(spiel);
+    // Für beide derselbe Weg, rechts gespiegelt
+    this.stufen = [];
+    zufalls_weg().forEach((mitte, i) => {
+      for (const x of [mitte, v.breite - mitte]) {
+        this.stufen.push(new Plattform(x - STUFE_BREITE / 2, STUFEN[i], STUFE_BREITE, v.plattform_dicke, 'stein'));
+      }
+    });
+    this.ziel_platte = new Plattform(600, ZIEL_Y, 300, v.plattform_dicke, 'ziel');
+    this.schritte = 0;
+    this.figuren[0].setze_platz(250, v.boden_y);
+    this.figuren[1].setze_platz(v.breite - 250, v.boden_y);
+  }
+
+  // Sind die Stufen gerade zu sehen?
+  get sichtbar() {
+    if (this.ergebnis !== null) return true;
+    if (this.spiel.zustand === 'erklaerung') return false;
+    const danach = this.schritte - MERKZEIT;
+    if (danach < 0) return true;
+    const nummer = Math.floor(danach / ALLE);
+    return nummer > 0 && danach % ALLE < BLITZ + nummer * LAENGER;
+  }
+
+  schritt() {
+    this.schritte++;
+    const platten = [...this.stufen, this.ziel_platte];
+    for (const figur of this.figuren) {
+      const war = figur.am_boden;
+      figur.lauf(this.spiel.eingabe_von(figur.nummer), platten, v.boden_y);
+      this.spiel.sprung_effekte(figur, war);
+    }
+    this.spiel.himmel.aktualisieren(0, 0);
+    this.effekte.aktualisieren();
+
+    const oben = this.figuren.filter((f) => f.stand_plattform === this.ziel_platte);
+    if (!oben.length) return;
+    this.effekte.konfetti(...this.ziel_platte.rect.midtop);
+    this.ergebnis = oben.length > 1 ? [null, 'Beide waren gleichzeitig im Ziel.']
+      : [oben[0].nummer, t('{} war zuerst im Ziel.', oben[0].name)];
+  }
+
+  zeichnen(ctx) {
+    this.spiel.himmel.zeichnen(ctx);
+    this.ziel_platte.zeichnen(ctx);
+    const [x, y] = this.ziel_platte.rect.midtop;
+    // Die Zielfahne
+    fuelle(ctx, SCHATTEN, x - 3, y - 92, 6, 92);
+    fuelle(ctx, GOLD, x + 3, y - 92, 46, 28);
+    umrissText(ctx, t('ZIEL'), 14, GOLD, x, y + 36);
+    const sichtbar = this.sichtbar;
+    for (const p of this.stufen) {
+      // Worauf man steht, spürt man: es bleibt schwach zu sehen
+      const unter_den_fuessen = this.figuren.some((f) => f.stand_plattform === p);
+      if (!sichtbar && !unter_den_fuessen) continue;
+      ctx.globalAlpha = sichtbar ? 1 : 0.35;
+      p.zeichnen(ctx);
+      ctx.globalAlpha = 1;
+    }
+    for (const figur of this.figuren) {
+      figur.zeichnen(ctx);
+      figur.zeichne_marke(ctx);
+    }
+    if (sichtbar && this.ergebnis === null && this.spiel.zustand !== 'erklaerung' &&
+        this.schritte < MERKZEIT) {
+      umrissText(ctx, t('MERKEN!'), 20, GOLD, v.breite / 2, 252);
+    }
+  }
+}
+
 // Die Modi im Menü; MINIGAMES stehen dort unter "Minigames"
 export const MODI = [Seil, Wettrennen];
-export const MINIGAMES = [Lava, Bombe];
+export const MINIGAMES = [Lava, Bombe, Broeckel, Koenig, Tor, Schatten];

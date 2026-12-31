@@ -51,7 +51,8 @@ export const tasten = (spieler) => lade().tasten[spieler];
 
 // Gibt null zurück oder warum es nicht geht (Schlüssel für t)
 export function setze(spieler, taste, code, key) {
-  if (!gueltig(code)) return 'Diese Taste ist nicht möglich.';
+  // B und Punkt sind für die Emotes
+  if (!gueltig(code) || code === 'KeyB' || code === 'Period') return 'Diese Taste ist nicht möglich.';
   const stand = lade();
   if (stand.tasten.some((reihe, s) => reihe.some((c, i) => c === code && (s !== spieler || i !== taste)))) {
     return 'Diese Taste ist schon belegt.';

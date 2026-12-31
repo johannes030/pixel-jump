@@ -16,13 +16,15 @@ import './editor.js';
 import './maler.js';
 import './foto.js';
 import './tutorial.js';
+import * as belohnungen from './belohnungen.js';
 
 const stil = document.createElement('link');
 stil.rel = 'stylesheet';
 stil.href = adresse('js/menue/stil.css');
 document.head.append(stil);
 
-export function starte() {
+export async function starte() {
   // main.js ruft das auf, nachdem alle Module angemeldet sind
+  await belohnungen.lade();
   if (!bestwert.tutorial) szenen.wechsle('tutorial');
 }

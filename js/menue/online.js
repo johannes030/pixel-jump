@@ -13,6 +13,7 @@ import * as level_daten from '../spiel/level_daten.js';
 import { karte, levelBild } from './gemeinsam.js';
 import * as netz from './netz_inhalt.js';
 import * as namen from './skin_namen.js';
+import * as belohnungen from './belohnungen.js';
 
 const PRO_SEITE = 8, MINDESTABSTAND = 30000;
 
@@ -115,6 +116,7 @@ class OnlineReiter {
       unter: t(id ? 'Schon da' : 'Herunterladen'),
       gewaehlt
     }, () => this.waehle(eintrag));
+    belohnungen.auf_karte(ctx, kasten, id, eintrag.level);
   }
 
   liste() { return this.eintraege; }
@@ -166,7 +168,7 @@ class OnlineSkinReiter extends OnlineReiter {
 
   async pruefe(dateien) {
     this.sprueche = await netz.hole_sprueche();
-    // Skins mit Code gibt es nur über den Code
+    // Skins mit Code gibt es nur über den Code, Belohnungen nur über das Level
     const { liste } = await netz.hole_code_liste();
     this.mit_code = new Set((liste?.codes ?? []).map((e) => e.skin.toLowerCase()));
     const gut = [];
@@ -185,7 +187,10 @@ class OnlineSkinReiter extends OnlineReiter {
     return gut;
   }
 
-  liste() { return this.eintraege.filter((e) => !this.mit_code.has(e.name.toLowerCase())); }
+  liste() {
+    return this.eintraege.filter((e) => !this.mit_code.has(e.name.toLowerCase())
+      && !belohnungen.ist_belohnung('skin', e.name));
+  }
 
   // Datei dieses Skins, wenn er schon da ist
   datei_von(eintrag) {

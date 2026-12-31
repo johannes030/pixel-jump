@@ -14,6 +14,9 @@ export const v = {
 
   bild_breite: 200, bild_hoehe: 200,
 
+  // So viele Emotes nimmt man mit ins Spiel (Auswahl im Inventar)
+  emote_anzahl: 5,
+
   bewegung: 5, sprungkraft: -14, sprungmultiplikator: 0.7,
 
   hitbox_breite: -80, hitbox_hoehe: -80,

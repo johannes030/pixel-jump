@@ -117,4 +117,8 @@
   transform: translateX(var(--weg, 0));
 }
 
+#steuer .emotes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+#steuer .emotes button { padding: 4px; }
+#steuer .emotes img { display: block; width: 52px; height: 52px; }
+
 #steuer [hidden] { display: none; }

@@ -17,6 +17,7 @@ import * as level_geister from '../spiel/level_geister.js';
 import * as turm_daten from '../spiel/turm_daten.js';
 import { eigener_name } from '../spiel/turm_lauf.js';
 import { karte, levelBild, klotzText, passend } from './gemeinsam.js';
+import { auf_karte } from './belohnungen.js';
 
 const PRO_SEITE = 5;
 const FREUNDE_JE_SEITE = 3;
@@ -242,6 +243,7 @@ class SpielenReiter {
       gewaehlt: spielwahl.levelId === id,
       farbe: blass ? BLASS : WEISS
     }, () => this.waehle(id, level));
+    auf_karte(ctx, kasten, id, level);
   }
 
   zeichneLevel(ctx) {

@@ -9,10 +9,12 @@ import './gast.js';
 import './rennen.js';
 import './steuer.js';
 import { stream } from './stream.js';
+import { lade_emotes } from './emotes.js';
 import { einladung } from './reiter.js';
 import { raum_sauber, RAUM_LAENGE } from './netz.js';
 
 export async function starte() {
+  lade_emotes();
   // Geteilter Link: gleich zum Beitreten
   const adresse = new URL(location.href);
   const steuer = raum_sauber(adresse.searchParams.get('steuer'));

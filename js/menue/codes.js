@@ -16,6 +16,7 @@ import * as code_liste from './code_liste.js';
 import * as netz from './netz_inhalt.js';
 import * as geheim from './geheim.js';
 import * as namen from './skin_namen.js';
+import * as belohnungen from './belohnungen.js';
 import { entwickler } from './entwickler.js';
 
 export const TURM_CODE = /^(TURM|ZEIT)-?[0-9]{4}$/;
@@ -33,6 +34,7 @@ function alles_zuruecksetzen() {
   Object.assign(bestwert, neu(), tutorial ? { tutorial } : {});
   speichern();
   bestzeiten.loeschen();
+  belohnungen.zuruecksetzen();
   v.skin = bestwert.skin;
   v.sprache = 'en';
   einstellungen.speichern();

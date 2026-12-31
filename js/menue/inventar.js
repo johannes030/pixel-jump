@@ -16,8 +16,12 @@ import { fuelle, schreiben, GOLD, WEISS, BLASS, ROT, GRUEN, ORANGE } from '../ke
 import { bestwert, speichern } from '../spiel/spielerdaten.js';
 import { grund, rahmen, passend, umbrechen } from './gemeinsam.js';
 import * as namen from './skin_namen.js';
+import { emotes, lade_emotes } from '../zwei/emotes.js';
+import { gewaehlte_emotes, emote_anzahl, emote_umschalten } from './emote_wahl.js';
+import * as belohnungen from './belohnungen.js';
 
 const REIHE = 5, SEITE = 10;
+const E_REIHE = 9, E_SEITE = 27;
 const MAX_KANTE = 2048;
 
 // PNG vom Gerät übernehmen. Gibt [Datei, Meldung]
@@ -51,24 +55,35 @@ class Inventar {
     this.ohneSymbole = true;
     this.nurAnschauen = nurAnschauen;
     this.skins = [];
+    // Noch nicht verdiente Level-Belohnungen, hinter den Figuren
+    this.zu = [];
     this.wahl = 0;
     this.neu_wahl = null;
     this.frage = null;
     this.meldung = '';
     this.vorher = null;
     this.angezogen = false;
+    // Die Ansicht "Emotes": gewähltes Feld oder null
+    this.emote_wahl = null;
   }
 
   betreten() {
+    lade_emotes();
     this.lies();
     this.wahl = Math.max(0, this.skins.indexOf(v.skin));
   }
 
   lies() {
     this.skins = namen.freie_skins();
+    this.zu = this.nurAnschauen ? [] : belohnungen.gesperrte_skins();
     this.frage = null;
-    this.wahl = Math.min(this.wahl, this.skins.length);
+    this.wahl = Math.min(this.wahl, this.plus);
   }
+
+  // Stelle des Feldes "+"
+  get plus() { return this.skins.length + this.zu.length; }
+  // Die gewählte gesperrte Belohnung, sonst undefined
+  get gesperrte() { return this.zu[this.wahl - this.skins.length]; }
 
   // Zurück aus Maler oder Generator: ein neuer Skin wird gleich gewählt
   wieder() {
@@ -142,6 +157,40 @@ class Inventar {
     this.meldung = meldung;
   }
 
+  zeige_emotes(an) {
+    // Im Tutorial gibt es nur die Figuren
+    if (this.nurAnschauen) return;
+    this.emote_wahl = an ? 0 : null;
+    this.frage = null;
+    this.meldung = '';
+    this.ui.liste = [];
+  }
+
+  zeige_hinweis(e) {
+    this.meldung = belohnungen.hinweis(e.art, e.datei);
+  }
+
+  nimm_emote(i) {
+    const emote = emotes[i];
+    if (!emote) return;
+    this.emote_wahl = i;
+    const grund_text = emote_umschalten(emote.name);
+    this.meldung = grund_text ? t(grund_text) : '';
+    if (grund_text === 'Gesperrt') this.zeige_hinweis({ art: 'emote', datei: emote.name });
+    if (!grund_text) klang.spiele('karte');
+  }
+
+  emote_taste(code) {
+    const letzte = Math.max(0, emotes.length - 1);
+    const gehe = (weit) => { this.emote_wahl = Math.max(0, Math.min(letzte, this.emote_wahl + weit)); };
+    if (code === 'Escape' || code === 'Tab') this.zeige_emotes(false);
+    else if (code === 'KeyA' || code === 'ArrowLeft') gehe(-1);
+    else if (code === 'KeyD' || code === 'ArrowRight') gehe(1);
+    else if (code === 'KeyW' || code === 'ArrowUp') gehe(-E_REIHE);
+    else if (code === 'KeyS' || code === 'ArrowDown') gehe(E_REIHE);
+    else if (code === 'Enter' || code === 'NumpadEnter' || code === 'Space') this.nimm_emote(this.emote_wahl);
+  }
+
   wege() {
     return [
       ['Zeichnen', 'Pixel für Pixel', () => this.werkzeug('maler')],
@@ -151,6 +200,16 @@ class Inventar {
   }
 
   ereignis(e) {
+    if (this.emote_wahl !== null) {
+      if (e.art === 'taste') this.emote_taste(e.code);
+      else if (e.art === 'rad') this.emote_taste(e.dy > 0 ? 'ArrowDown' : 'ArrowUp');
+      else return this.ui.ereignis(e);
+      return true;
+    }
+    if (e.art === 'taste' && e.code === 'Tab' && this.neu_wahl === null) {
+      this.zeige_emotes(true);
+      return true;
+    }
     if (e.art === 'rad') {
       this.blaettern(Math.sign(e.dy));
       return true;
@@ -176,7 +235,7 @@ class Inventar {
       this.frage = null;
       this.meldung = '';
     }
-    const felder = this.skins.length + 1;
+    const felder = this.plus + 1;
     if (e.code === 'Escape') {
       szenen.schliesse();
     } else if (links) {
@@ -192,23 +251,27 @@ class Inventar {
     } else if (e.code === 'KeyB') {
       this.bearbeiten();
     } else if (enter) {
-      if (this.wahl === this.skins.length) this.neu_wahl = 0;
+      if (this.wahl === this.plus) this.neu_wahl = 0;
+      else if (this.gesperrte) this.zeige_hinweis(this.gesperrte);
       else this.anziehen();
     }
     return true;
   }
 
   blaettern(richtung) {
-    this.wahl = Math.max(0, Math.min(this.skins.length, this.wahl + richtung * SEITE));
+    this.wahl = Math.max(0, Math.min(this.plus, this.wahl + richtung * SEITE));
     this.frage = null;
   }
 
   tippe(i) {
     this.frage = null;
     this.meldung = '';
-    if (i === this.skins.length) {
+    if (i === this.plus) {
       this.wahl = i;
       this.neu_wahl = 0;
+    } else if (i >= this.skins.length) {
+      this.wahl = i;
+      this.zeige_hinweis(this.gesperrte);
     } else if (this.wahl === i) {
       this.anziehen();
     } else {
@@ -223,10 +286,17 @@ class Inventar {
       this.zeichneNeu(ctx);
       return;
     }
+    if (this.emote_wahl !== null) {
+      this.zeichneEmotes(ctx);
+      return;
+    }
     grund(ctx, 'INVENTAR');
     this.ui.knopf(ctx, [v.breite - 90, 20, 70, 60], 'X', () => szenen.schliesse(), { farben: ROT });
+    if (!this.nurAnschauen) {
+      this.ui.knopf(ctx, [30, 20, 220, 60], 'Emotes', () => this.zeige_emotes(true), { farben: GRUEN });
+    }
 
-    const felder = [...this.skins, '+'];
+    const felder = [...this.skins, ...this.zu, '+'];
     const start = Math.floor(this.wahl / SEITE) * SEITE;
     felder.slice(start, start + SEITE).forEach((datei, i) => {
       const kasten = [60 + (i % REIHE) * 280, 92 + Math.floor(i / REIHE) * 302, 260, 290];
@@ -258,10 +328,70 @@ class Inventar {
     }
   }
 
+  zeichneEmotes(ctx) {
+    const mitte = v.breite / 2;
+    grund(ctx, 'EMOTES');
+    this.ui.knopf(ctx, [v.breite - 90, 20, 70, 60], 'X', () => this.zeige_emotes(false), { farben: ROT });
+    this.ui.knopf(ctx, [30, 20, 220, 60], '< Figuren', () => this.zeige_emotes(false));
+    const meine = gewaehlte_emotes();
+    schreiben(ctx, t('{} von {} gewählt', meine.length, emote_anzahl()), 16, WEISS, { center: [mitte, 120] });
+
+    const start = Math.floor(this.emote_wahl / E_SEITE) * E_SEITE;
+    emotes.slice(start, start + E_SEITE).forEach((emote, i) => {
+      const kasten = [57 + (i % E_REIHE) * 155, 155 + Math.floor(i / E_REIHE) * 165, 145, 155];
+      const [x, y, w, h] = kasten;
+      const platz = meine.indexOf(emote.name);
+      fuelle(ctx, platz >= 0 ? 'rgb(40,110,70)' : 'rgb(90,90,110)', x, y, w, h);
+      rahmen(ctx, start + i === this.emote_wahl ? GOLD : BLASS, kasten, start + i === this.emote_wahl ? 6 : 2);
+      const zu = !belohnungen.emote_frei(emote.name);
+      ctx.globalAlpha = zu ? 0.3 : 1;
+      ctx.drawImage(emote.bild, x + 22, y + 14, 100, 100);
+      ctx.globalAlpha = 1;
+      if (zu) belohnungen.schloss(ctx, x + w / 2, y + 62, 1.6);
+      passend(ctx, zu ? t('Gesperrt') : emote.name, 12, zu ? GOLD : WEISS, { center: [x + w / 2, y + 135] }, w - 12);
+      // Mit dieser Zifferntaste nimmt man es im Spiel
+      if (platz >= 0) schreiben(ctx, String(platz + 1), 16, GOLD, { center: [x + 22, y + 22] });
+      this.ui.knopf(ctx, kasten, '', () => this.nimm_emote(start + i), { unsichtbar: true });
+    });
+    if (!emotes.length) schreiben(ctx, t('Laden ...'), 16, WEISS, { center: [mitte, 300] });
+
+    if (this.meldung) schreiben(ctx, this.meldung, 16, 'rgb(255,140,140)', { center: [mitte, 675] });
+    else {
+      schreiben(ctx, t(eingabe.istTouch ? 'Antippen: mitnehmen oder ablegen'
+        : 'Klick oder ENTER: mitnehmen oder ablegen   ESC: zurück'), 14, BLASS, { center: [mitte, 675] });
+    }
+    const seiten = Math.ceil(emotes.length / E_SEITE);
+    if (seiten > 1) {
+      const blaettere = (r) => {
+        this.emote_wahl = Math.max(0, Math.min(emotes.length - 1, start + r * E_SEITE));
+      };
+      this.ui.knopf(ctx, [1120, 724, 80, 56], '<', () => blaettere(-1), { farben: GRUEN });
+      schreiben(ctx, `${start / E_SEITE + 1}/${seiten}`, 18, WEISS, { center: [1270, 753] });
+      this.ui.knopf(ctx, [1340, 724, 80, 56], '>', () => blaettere(1), { farben: GRUEN });
+    }
+  }
+
+  zeichneGesperrt(ctx, [x, y, w, h], e) {
+    const mitte = x + w / 2;
+    ctx.globalAlpha = 0.3;
+    ctx.drawImage(e.bild, x + 30, y - 6);
+    ctx.globalAlpha = 1;
+    belohnungen.schloss(ctx, mitte, y + 100, 2.5);
+    schreiben(ctx, t('Gesperrt'), 12, GOLD, { center: [mitte, y + 20] });
+    passend(ctx, belohnungen.ding_name(e), 16, BLASS, { center: [mitte, y + 208] }, w - 16);
+    umbrechen(ctx, belohnungen.hinweis(e.art, e.datei), 12, w - 20).slice(0, 3).forEach((zeile, i) => {
+      passend(ctx, zeile, 12, WEISS, { center: [mitte, y + 236 + i * 20] }, w - 16);
+    });
+  }
+
   zeichneKarte(ctx, [x, y, w, h], datei, gewaehlt) {
     fuelle(ctx, 'rgb(90,90,110)', x, y, w, h);
     rahmen(ctx, gewaehlt ? GOLD : BLASS, [x, y, w, h], gewaehlt ? 6 : 2);
     const mitte = x + w / 2;
+    if (typeof datei !== 'string') {
+      this.zeichneGesperrt(ctx, [x, y, w, h], datei);
+      return;
+    }
     let name, spruch;
     if (datei === '+') {
       fuelle(ctx, WEISS, mitte - 45, y + 101, 90, 18);
