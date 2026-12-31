@@ -30,7 +30,7 @@ registriereTexte({
   'Diesen Raum gibt es nicht.': 'This room does not exist.',
   'Dieser Browser kann nicht online spielen.': 'This browser cannot play online.',
   'In diesem Raum spielen schon zwei.': 'There are already two players in this room.',
-  'Keine Verbindung. Manche Netze blockieren das.': 'No connection. Some networks block this.',
+  'Keine Verbindung. Geht beide ins selbe WLAN.': 'No connection. Both join the same Wi-Fi.',
   'Pause beim Gastgeber': 'The host has paused',
   'Nochmal X: Verlassen': 'X again: leave',
   'Nochmal X: Rennen verlassen': 'X again: leave race',

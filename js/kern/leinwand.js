@@ -48,6 +48,15 @@ export function logisch(clientX, clientY) {
 
 export const vollbildGeht = () => !!document.documentElement.requestFullscreen;
 
+// Beim ersten Tippen, Klicken oder Tastendruck ins Vollbild (von allein darf
+// eine Seite das nicht). Nur einmal: wer es verlässt, bleibt draußen.
+let gestartet = false;
+export function vollbildBeimStart() {
+  if (gestartet) return;
+  gestartet = true;
+  if (vollbildGeht() && !document.fullscreenElement) vollbildUmschalten();
+}
+
 // Muss direkt aus einem Klick oder Tastendruck kommen
 export function vollbildUmschalten() {
   if (!vollbildGeht()) return;

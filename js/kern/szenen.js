@@ -6,7 +6,7 @@
 
 import { v } from './variabel.js';
 import { szenenPlaene } from './registry.js';
-import { canvas, ctx, hochkant, logisch, vollbildGeht, vollbildUmschalten } from './leinwand.js';
+import { canvas, ctx, hochkant, logisch, vollbildGeht, vollbildUmschalten, vollbildBeimStart } from './leinwand.js';
 import { eingabe } from './eingabe.js';
 import { klang } from './ton.js';
 import { einstellungen } from './einstellungen.js';
@@ -173,6 +173,7 @@ function verbinde() {
     klang.entsperren();
     eingabe.tasteRunter(ev.code);
     verteile({ art: 'taste', code: ev.code, key: ev.key, wiederholung: ev.repeat });
+    if (ev.code !== 'Escape' && ev.code !== 'KeyM') vollbildBeimStart();
   });
   addEventListener('keyup', (ev) => eingabe.tasteHoch(ev.code));
 
@@ -192,6 +193,7 @@ function verbinde() {
     klang.entsperren();
     eingabe.fingerHoch(ev.pointerId);
     verteile(zeigerEreignis(ev.type === 'pointercancel' ? 'zeiger_abbruch' : 'zeiger_hoch', ev));
+    if (ev.type === 'pointerup') vollbildBeimStart();
   };
   canvas.addEventListener('pointerup', hoch);
   canvas.addEventListener('pointercancel', hoch);

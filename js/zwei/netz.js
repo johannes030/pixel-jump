@@ -3,6 +3,7 @@
 // Weiterleitung). Der Gastgeber bekommt einen kurzen Raum-Code, genau ein
 // Gast darf hinein. Alles Empfangene ist fremd und wird geprüft.
 
+import { SERVER } from './weiterleitung.js';
 import { name_sauber } from './daten.js';
 
 export const VERSION = 1;
@@ -17,7 +18,7 @@ const MAX_NACHRICHT = 2000, MAX_WARTEND = 300;
 export const VERLASSEN = 'Der Mitspieler hat das Spiel verlassen.';
 export const ABGERISSEN = 'Die Verbindung ist abgerissen.';
 const KEIN_DIENST = 'Der Vermittlungsdienst ist nicht erreichbar.';
-const KEINE_VERBINDUNG = 'Keine Verbindung. Manche Netze blockieren das.';
+const KEINE_VERBINDUNG = 'Keine Verbindung. Geht beide ins selbe WLAN.';
 
 export const raum_sauber = (text) => [...String(text ?? '').toUpperCase()]
   .filter((z) => ZEICHEN.includes(z)).join('').slice(0, RAUM_LAENGE);
@@ -147,7 +148,8 @@ class Lobby {
     try { Peer = await ladePeer(); } catch { this.fehler = KEIN_DIENST; return null; }
     if (this.zu) return null;
     try {
-      this.peer = id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 });
+      const wahl = { debug: 0, config: { iceServers: SERVER } };
+      this.peer = id ? new Peer(id, wahl) : new Peer(wahl);
     } catch {
       this.fehler = 'Dieser Browser kann nicht online spielen.';
       return null;
