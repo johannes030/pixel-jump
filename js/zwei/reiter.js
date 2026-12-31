@@ -16,7 +16,6 @@ import { eigener_name } from '../spiel/turm_lauf.js';
 import { daten_laden, daten_speichern, figuren_liste, name_sauber, FARBEN, MAX_NAME } from './daten.js';
 import { MODI, MINIGAMES } from './modi.js';
 import { Raum, Beitritt, raum_sauber, raum_link, RAUM_LAENGE } from './netz.js';
-import { istHandy } from './finger.js';
 
 const TASTEN_TEXT = ['A / D laufen, W springen', 'Pfeile laufen und springen'];
 const DATENSCHUTZ = [
@@ -229,7 +228,6 @@ class ZweiReiter {
   zeichnen(ctx, menue) {
     if (this.online) return this.zeichne_online(ctx, menue);
     const mitte = v.breite / 2;
-    const handy = istHandy();
 
     for (let i = 0; i < 2; i++) {
       const x = mitte - 300 + i * 600;
@@ -237,7 +235,7 @@ class ZweiReiter {
         () => this.tippe_name(i),
         (r) => { this.wahl[i] = this.blaettere(this.wahl[i], r); this.merken(); });
       if (!eingabe.istTouch) schildText(ctx, TASTEN_TEXT[i], 10, x, 376, FARBEN[i]);
-      else if (!handy) schildText(ctx, 'Knöpfe unten auf deiner Seite', 10, x, 376, FARBEN[i]);
+      else schildText(ctx, 'Knöpfe unten auf deiner Seite', 10, x, 376, FARBEN[i]);
     }
     umrissText(ctx, 'gegen', 10, GOLD, mitte, 190);
     umrissText(ctx, 'oder mit', 10, GOLD, mitte, 216);
@@ -246,15 +244,6 @@ class ZweiReiter {
 
     this.zeichne_modi(menue);
     const online = () => this.zeige_online(menue, true);
-
-    if (handy) {
-      // Am Handy ist zu wenig Platz für zwei
-      schildText(ctx, 'An einem Handy ist zu wenig Platz für zwei.', 16, mitte, 580, GOLD);
-      schildText(ctx, 'Spielt online: jeder an seinem Gerät.', 16, mitte, 622, GOLD);
-      menue.knopf([mitte - 220, 660, 440, 74], 'Online spielen', online, { farben: GRUEN });
-      menue.knopf([mitte + 300, 672, 340, 50], 'Mit Tastatur starten', () => this.los());
-      return;
-    }
 
     this.zeichne_ziel(ctx);
     const rekord = this.gewaehlt.rekord && this.rekorde[this.gewaehlt.rekord];

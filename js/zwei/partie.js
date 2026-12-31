@@ -16,7 +16,7 @@ import { PlattformManager } from '../spiel/plattform.js';
 import { Himmel } from '../spiel/himmel.js';
 import { Effekte } from '../spiel/effekte.js';
 import { FARBEN, klartext, daten_laden, daten_speichern, drin } from './daten.js';
-import { Finger, istHandy } from './finger.js';
+import { Finger } from './finger.js';
 import { HostNetz } from './netz_host.js';
 
 // Feste Tasten: links, rechts, springen, ziehen
@@ -291,7 +291,7 @@ export class ZweiSpiel {
     const laeuft = this.zustand === 'anlauf' || this.zustand === 'lauf';
     // false: die Verbindung oder der Gast hat die Partie beendet
     if (this.netz && !this.netz.vor_schritt()) return;
-    this.finger.stelle(laeuft && eingabe.istTouch && (!!this.netz || !istHandy()),
+    this.finger.stelle(laeuft && eingabe.istTouch,
       !this.netz, this.modus_klasse.ziehen);
 
     if (this.zustand === 'anlauf') {

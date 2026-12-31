@@ -12,9 +12,6 @@ const ROT = [[220, 90, 70], [255, 160, 140], [150, 45, 35]];
 // Reihenfolge wie bei den Tasten: links, rechts, springen, ziehen
 const RICHTUNG = [-Math.PI / 2, Math.PI / 2, 0, Math.PI];
 
-// Handy (zu klein für zwei an einem Gerät)
-export const istHandy = () => eingabe.istTouch && Math.min(screen.width, screen.height) < 600;
-
 function liste(zu_zweit, ziehen) {
   const k = (spieler, taste, x, w = 130) => ({ spieler, taste, kasten: [x, 650, w, 134] });
   let knoepfe;
