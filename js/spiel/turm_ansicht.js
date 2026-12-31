@@ -95,7 +95,11 @@ export class TurmAnsicht {
 
     // Bestenliste; hinter jedem Namen mit Geist ein Haken
     const liste = turm_daten.rangliste(this.code, this.daten);
-    if (!liste.length) schildText(ctx, 'Noch kein Lauf mit diesem Code.', 16, mitte, 340);
+    if (!liste.length) {
+      schildText(ctx, turm_daten.veraltet(this.code)
+        ? 'Neuer Turm: Deine alten Läufe zu diesem Code zählen nicht mehr.'
+        : 'Noch kein Lauf mit diesem Code.', 16, mitte, 340);
+    }
     const mitGeist = new Set(this.daten.fremde.map((g) => g.name.toLowerCase()));
     if (this.daten.geist) mitGeist.add(this.daten.geist.name.toLowerCase());
     const aus = turm_daten.geister_aus();

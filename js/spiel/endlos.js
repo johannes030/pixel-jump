@@ -52,7 +52,7 @@ export class Endlos extends Lauf {
     this.spieler.sprungtaste = true;
     // Am Handy bleibt der Parcours in der Mitte, außen liegen die Daumen
     this.manager = new PlattformManager(undefined, {
-      weite: v.weite_zufall, rand: eingabe.istTouch ? v.rand_finger : 20
+      weite: v.weite_zufall, rand: eingabe.istTouch ? v.rand_finger : 20, wechseln: true
     });
     this.kamera = 0;
     this.anzeige.zuruecksetzen();

@@ -212,7 +212,9 @@ export class Plattform {
 // Verwaltet alle Plattformen und die laufende Challenge
 export class PlattformManager {
   // Ohne Angaben wie im Original (Türme müssen überall gleich sein)
-  constructor(rng = zufall, { weite = v.bewegung_weite, rand = 20 } = {}) {
+  constructor(rng = zufall, { weite = v.bewegung_weite, rand = 20, wechseln = false } = {}) {
+    this.wechseln = wechseln;
+    this.reihen = 0;
     this.rng = rng;
     this.weite = weite;
     this.rand = rand;
@@ -443,6 +445,13 @@ export class PlattformManager {
     this.letzte_reihe = neueReihe;
     this.letzte = neueReihe[0];
     this.letzte_welt_hoehe = weltHoehe;
+
+    // Von Reihe zu Reihe verschieden weit: sonst koennten zwei bewegliche
+    // fuer immer im gleichen Abstand fahren, zu weit fuer einen Sprung
+    if (this.wechseln) {
+      const weite = this.weite - 30 * (this.reihen++ % 3);
+      for (const p of neueReihe) p.weite = weite;
+    }
   }
 
   // Jeden Schritt im laufenden Spiel

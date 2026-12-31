@@ -43,6 +43,7 @@ export const ENGLISCH = {
  "Neuer Code": "New code",
  "Code eingeben": "Enter code",
  "Noch kein Lauf mit diesem Code.": "No run with this code yet.",
+ "Neuer Turm: Deine alten Läufe zu diesem Code zählen nicht mehr.": "New tower: your old runs with this code no longer count.",
  "Geist zum Jagen: {} ({} m)": "Ghost to chase: {} ({} m)",
  "Geist verschicken": "Send my ghost",
  "Geist laden": "Load a ghost",

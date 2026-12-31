@@ -20,6 +20,7 @@ import { Effekte } from './effekte.js';
 import { Himmel } from './himmel.js';
 import * as level_daten from './level_daten.js';
 import * as bestzeiten from './bestzeiten.js';
+import { aufbau } from './level_physik.js';
 
 // Kein Boden: wer herunterfällt, ist raus
 const KEIN_BODEN = 1e9;
@@ -45,7 +46,8 @@ class LevelPlattformen {
     this.start = null;
     this.plattformen = platten.map((d) => {
       const p = new Plattform(d.x, v.boden_y - d.hoehe + kamera, d.breite,
-        v.plattform_dicke, d.typ, 0, { checkpoint: d.typ === 'ziel' });
+        v.plattform_dicke, d.typ, 0,
+        { checkpoint: d.typ === 'ziel', weite: d.weite, rand: d.rand });
       // Feste Richtung: jeder Versuch läuft gleich ab
       p.richtung = d.richtung ?? 1;
       if (d.typ === 'start') this.start = p;
@@ -73,9 +75,11 @@ export class LevelLauf extends Lauf {
 
   neustart() {
     this.game_over = false;
-    this.bestzeit = this.id ? bestzeiten.beste(this.id, this.level) : null;
+    // Bis zum nächsten Neustart fest (ein Laptop kann mitten drin zum Touch-Gerät werden)
+    this.touch = eingabe.istTouch;
+    this.bestzeit = this.id ? bestzeiten.beste(this.id, this.level, this.touch) : null;
     this.neue_bestzeit = false;
-    this.geist = this.id ? bestzeiten.geist(this.id, this.level) : [];
+    this.geist = this.id ? bestzeiten.geist(this.id, this.level, this.touch) : [];
     this.weg = [];
     // Zeiten mit Entwicklermodus zählen nicht
     this.geschummelt = false;
@@ -83,7 +87,7 @@ export class LevelLauf extends Lauf {
 
     const start = this.level.plattformen.find((p) => p.typ === 'start');
     this.kamera = Math.max(0, START_BILD_Y - (v.boden_y - start.hoehe));
-    this.welt = new LevelPlattformen(this.level.plattformen, this.kamera);
+    this.welt = new LevelPlattformen(aufbau(this.level.plattformen, this.touch).platten, this.kamera);
 
     this.spieler = new Spieler();
     this.spieler.stelleAuf(this.welt.start.rect.centerx, this.welt.start.rect.top);
@@ -147,7 +151,7 @@ export class LevelLauf extends Lauf {
     anzeige.stoppen();
     this.effekte?.musik_stopp();
     if (this.welt.geschafft && this.id && !this.geschummelt &&
-        bestzeiten.melde(this.id, this.level, anzeige.zeit, this.weg)) {
+        bestzeiten.melde(this.id, this.level, anzeige.zeit, this.weg, this.touch)) {
       this.bestzeit = anzeige.zeit;
       this.neue_bestzeit = true;
     }

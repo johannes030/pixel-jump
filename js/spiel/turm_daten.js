@@ -1,9 +1,10 @@
 // Turm-Duell: aus einem Code wird immer derselbe Turm. Gemerkt werden je Code
 // die besten Läufe, der eigene Geist und die Geister der Freunde
 // (turm_daten.py). Geist-Dateien sind fremd und werden vollständig geprüft.
-// Codes, Türme und .pjgeist-Dateien passen auch zur .exe.
+// Seit VERSION 2 (weiter fahrende Plattformen, Parcours in der Mitte) sind die
+// Türme andere als in der .exe: alte Läufe und Geister zählen nicht mehr.
 
-import { v, STANDARD } from '../kern/variabel.js';
+import { v } from '../kern/variabel.js';
 import { speicher } from '../kern/speicher.js';
 import { sha256, sha256Hex } from '../kern/sha256.js';
 import { TurmZufall } from '../kern/zufall.js';
@@ -12,22 +13,24 @@ const DATEI = 'turm', NAME_DATEI = 'name', AUS_DATEI = 'geister_aus';
 // So hieß man, bevor man sich einen Namen gegeben hat
 const OHNE_NAME = ['Ich', 'Me'];
 export const ENDUNG = '.pjgeist';
-// Erhöhen, wenn sich die Erzeugung in plattform.js ändert
-export const VERSION = 1;
+// Erhöhen, wenn sich die Erzeugung in plattform.js oder turm_lauf.js ändert
+export const VERSION = 2;
 export const MAX_CODE = 20, MAX_NAME = 12, MAX_PUNKTE = 30000, MAX_GEIST_DATEI = 1500000;
 export const PLAETZE = 6, ZIEL = 100, MAX_GEISTER = 5, MAX_CODES = 30;
 const ZEICHEN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ0123456789-';
 
-// Kennung der Welt wie in turm_daten.py (dort aus den Werten berechnet)
-const WELT_STANDARD = 'c1288d011adb';
-const WELT_NAMEN = Object.keys(v).filter((n) => /^(plattform_|anteile_|challenge_|verzweigung_|sprung_|meilensteine|schwierigkeit_|gras_|eis_|schnee|bewegung)/.test(n)).sort();
+// Kennung der Welt: Läufe und Geister gelten nur für denselben Turm
+const WELT_NAMEN = Object.keys(v).filter((n) => /^(plattform_|anteile_|challenge_|verzweigung_|sprung_|meilensteine|schwierigkeit_|gras_|eis_|schnee|bewegung|weite_zufall|rand_finger)/.test(n)).sort();
 
 // Geänderte Werte (Entwicklermodus) geben eine andere Welt
 export function welt() {
-  const werte = (q) => JSON.stringify(WELT_NAMEN.map((n) => q[n]));
-  const jetzt = werte(v);
-  return jetzt === werte(STANDARD) && VERSION === 1
-    ? WELT_STANDARD : sha256Hex(VERSION + jetzt).slice(0, 12);
+  return sha256Hex(VERSION + JSON.stringify(WELT_NAMEN.map((n) => v[n]))).slice(0, 12);
+}
+
+// Gibt es zu diesem Code Läufe aus einem früheren Turm?
+export function veraltet(code) {
+  const eintrag = alle()[code];
+  return !!eintrag && !v.entwickler && eintrag.welt !== welt();
 }
 
 export const code_sauber = (text) =>

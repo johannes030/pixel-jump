@@ -198,7 +198,9 @@ class Editor {
   }
 
   pruefen() {
-    this.wege = physik.pruefe(this.platten);
+    // Geprüft wird das Level so, wie es gespielt wird
+    this.gebaut = physik.aufbau(this.platten, eingabe.istTouch);
+    this.wege = physik.pruefe(this.gebaut.platten);
     this.geist = null;
   }
 
@@ -405,7 +407,7 @@ class Editor {
       const r = this.rechteck(p);
       if (r.y < -100 || r.y > v.hoehe + 50) return;
       if (p.typ === 'beweglich') {
-        const [links, rechts] = physik.bereich(p);
+        const [links, rechts] = physik.bereich({ ...p, weite: this.gebaut.platten[i]?.weite });
         fuelle(ctx, WEISS, links, r.center[1], rechts - links, 2);
       }
       this.zeichnePlattform(ctx, p);
@@ -433,7 +435,8 @@ class Editor {
     if (this.geist?.schluessel !== schluessel) {
       let gut = neu.typ === 'stacheln' || neu.typ === 'start';
       if (!gut) {
-        const platten = [...this.platten, neu];
+        const platten = [...this.gebaut.platten,
+          physik.umsetzen(neu, this.gebaut, eingabe.istTouch)];
         gut = [...this.wege.keys()].some((i) => {
           const d = this.platten[i].hoehe - neu.hoehe;
           return this.platten[i].typ !== 'ziel' && d >= -250 && d <= 440 &&

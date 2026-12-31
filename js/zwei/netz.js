@@ -6,7 +6,7 @@
 import { SERVER } from './weiterleitung.js';
 import { name_sauber } from './daten.js';
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const RAUM_LAENGE = 5;
 // Ohne 0/O und 1/I, die verwechselt man
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';

@@ -3,41 +3,63 @@
 
 import { speicher } from '../kern/speicher.js';
 import { sha256Hex } from '../kern/sha256.js';
+import { eingabe } from '../kern/eingabe.js';
+import { aufbau } from './level_physik.js';
 
 const DATEI = 'bestzeiten', GEISTER = 'geister';
 
-const abdruck = (level) => sha256Hex(JSON.stringify(level.plattformen)).slice(0, 32);
-
-function eintrag(name, id, level) {
-  const e = speicher.lese(name, {})[id];
-  return e && e.level === abdruck(level) ? e : null;
+// Unter welchem Namen und für welche Bauweise eine Zeit gilt. Am Handy steht
+// ein Level oft anders da (aufbau): das zählt getrennt. Ändert sich nichts,
+// bleiben alte Zeiten gültig.
+function platz(id, level, touch) {
+  const jetzt = JSON.stringify(aufbau(level.plattformen, touch).platten);
+  const anders = touch && jetzt !== JSON.stringify(aufbau(level.plattformen, false).platten);
+  return { id: anders ? `${id}|mitte` : id, abdruck: sha256Hex(jetzt).slice(0, 32) };
 }
 
-function merke(name, id, level, werte) {
+function eintrag(name, ort) {
+  const e = speicher.lese(name, {})[ort.id];
+  return e && e.level === ort.abdruck ? e : null;
+}
+
+function merke(name, ort, werte) {
   const daten = speicher.lese(name, {});
-  daten[id] = { ...werte, level: abdruck(level) };
+  daten[ort.id] = { ...werte, level: ort.abdruck };
   speicher.schreibe(name, daten);
 }
 
-// Die Bestzeit oder null
-export function beste(id, level, name = DATEI) {
-  const e = eintrag(name, id, level);
+const zeit_in = (name, ort) => {
+  const e = eintrag(name, ort);
   return e ? Math.trunc(e.zeit) : null;
+};
+
+// Ohne gemerkte Zeit muss das Level nicht erst aufgebaut werden (Menü)
+const gemerkt = (name, id) => {
+  const daten = speicher.lese(name, {});
+  return id in daten || `${id}|mitte` in daten;
+};
+
+// Die Bestzeit oder null
+export function beste(id, level, touch = eingabe.istTouch) {
+  if (!gemerkt(DATEI, id)) return null;
+  return zeit_in(DATEI, platz(id, level, touch));
 }
 
 // Der Weg des schnellsten aufgezeichneten Laufs: [[zeit, x, y], ...]
-export function geist(id, level) {
-  const weg = eintrag(GEISTER, id, level)?.weg;
+export function geist(id, level, touch = eingabe.istTouch) {
+  if (!gemerkt(GEISTER, id)) return [];
+  const weg = eintrag(GEISTER, platz(id, level, touch))?.weg;
   return Array.isArray(weg) ? weg : [];
 }
 
 // Speichert die Zeit, wenn sie besser ist. true bei neuer Bestzeit.
-export function melde(id, level, zeit, weg) {
-  const schnellster = beste(id, level, GEISTER);
-  if (schnellster === null || zeit < schnellster) merke(GEISTER, id, level, { zeit, weg });
-  const alt = beste(id, level);
+export function melde(id, level, zeit, weg, touch = eingabe.istTouch) {
+  const ort = platz(id, level, touch);
+  const schnellster = zeit_in(GEISTER, ort);
+  if (schnellster === null || zeit < schnellster) merke(GEISTER, ort, { zeit, weg });
+  const alt = zeit_in(DATEI, ort);
   if (alt !== null && zeit >= alt) return false;
-  merke(DATEI, id, level, { zeit });
+  merke(DATEI, ort, { zeit });
   return true;
 }
 

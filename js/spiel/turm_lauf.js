@@ -29,11 +29,21 @@ export function eigener_name() {
 // Wie im Endlosspiel, nur unabhängig davon, wo bewegliche Plattformen gerade
 // fahren: Neue Reihen richten sich nach der Mitte ihres Wegs
 export class TurmPlattformen extends PlattformManager {
+  // Auf jedem Gerät gleich, darum immer mit freiem Rand für die Daumen
+  constructor(rng) {
+    super(rng, { weite: v.weite_zufall, rand: v.rand_finger });
+    this.reihe = 0;
+  }
+
   neue_plattform() {
     const fahrend = this.letzte_reihe.filter((p) => p.typ === 'beweglich').map((p) => [p, p.rect.x]);
     for (const [p] of fahrend) p.rect.x = p.mitte;
     super.neue_plattform();
     for (const [p, x] of fahrend) p.rect.x = x;
+    // Von Reihe zu Reihe verschieden weit: sonst könnten zwei bewegliche
+    // für immer im gleichen Abstand fahren, zu weit für einen Sprung
+    const weite = v.weite_zufall - 30 * (this.reihe++ % 3);
+    for (const p of this.letzte_reihe) p.weite = weite;
   }
 }
 
