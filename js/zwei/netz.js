@@ -4,6 +4,7 @@
 // Gast darf hinein. Alles Empfangene ist fremd und wird geprüft.
 
 import { SERVER } from './weiterleitung.js';
+import { gibt_es } from './relais.js';
 import { name_sauber } from './daten.js';
 
 export const VERSION = 2;
@@ -283,7 +284,12 @@ export class Beitritt extends Lobby {
         }
       });
     });
-    peer.on('error', (f) => { if (!this.verbindung) this.fehler = peer_fehler(f); });
+    peer.on('error', async (f) => {
+      if (this.verbindung) return;
+      // Vielleicht streamt jemand unter diesem Code
+      if (f.type === 'peer-unavailable' && await gibt_es(ziel)) this.stream = true;
+      else if (!this.verbindung) this.fehler = peer_fehler(f);
+    });
     peer.on('open', () => {
       if (this.zu || this.verbindung) return;
       const conn = peer.connect(ziel, { serialization: 'raw', reliable: true });

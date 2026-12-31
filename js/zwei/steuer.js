@@ -11,15 +11,15 @@ import { adresse } from '../kern/assets.js';
 import { figur } from '../kern/skins.js';
 import { frageText, dialogOffen } from '../kern/dialog.js';
 import { vollbildGeht, vollbildUmschalten } from '../kern/leinwand.js';
-import { SERVER } from './weiterleitung.js';
-import { lies, schicke, ladePeer, peer_fehler, raum_sauber, VORSATZ } from './netz.js';
+import { Peer } from './relais.js';
+import { lies, schicke, peer_fehler, raum_sauber, VORSATZ } from './netz.js';
 import { daten_laden, daten_speichern, figuren_liste, name_sauber, FARBEN, MAX_NAME } from './daten.js';
 import { STEUER_VERSION } from './stream.js';
 import { MODI, MINIGAMES } from './modi.js';
 
 const LAGEN = ['hauptmenue', 'auswahl', 'anderswo', 'erklaerung', 'anlauf', 'lauf', 'pause', 'gleich', 'ergebnis'];
 const MIT_TASTEN = ['erklaerung', 'anlauf', 'lauf', 'gleich'];
-const WLAN = 'Handy und Gerät müssen im selben WLAN sein.';
+const HILFE = 'Am großen Gerät muss "Streamen" an sein.';
 // Bei diesen Antworten hilft kein neuer Versuch von allein
 const ABSAGEN = {
   voll: 'Es sind schon zwei Steuergeräte verbunden.',
@@ -88,17 +88,8 @@ class Steuer {
     this._trenne();
     this.abgesagt = false;
     this.versucht = this.gehoert = performance.now();
-    const nummer = this.versuch = (this.versuch ?? 0) + 1;
-    let Peer, peer;
-    try {
-      Peer = await ladePeer();
-      if (nummer !== this.versuch || this.zu) return;
-      peer = new Peer({ debug: 0, config: { iceServers: SERVER } });
-    } catch {
-      this.fehler = 'Der Vermittlungsdienst ist nicht erreichbar.';
-      return;
-    }
-    this.peer = peer;
+    if (this.zu) return;
+    const peer = this.peer = new Peer();
     peer.on('error', (f) => {
       if (this.peer !== peer) return;
       this.fehler = peer_fehler(f);
@@ -176,7 +167,7 @@ class Steuer {
     if (this.platz !== null) {
       if (jetzt - this.gehoert > 5000) this._verloren();
     } else if (jetzt - this.versucht > (this.conn || !this.fehler ? 16000 : 2500)) {
-      this.fehler ||= 'Keine Verbindung. Geht beide ins selbe WLAN.';
+      this.fehler ||= 'Keine Verbindung. Ist das Internet an?';
       this._verbinde();
       this._zeige();
     }
@@ -386,7 +377,7 @@ class Steuer {
 
     if (platz === null) {
       titel = this.abgesagt ? t('Nicht verbunden') : t('Verbinde mit Raum {} ...', this.raum);
-      text = [this.fehler && t(this.fehler), t(WLAN)].filter(Boolean).join('\n');
+      text = [this.fehler && t(this.fehler), t(HILFE)].filter(Boolean).join('\n');
       if (this.abgesagt) sichtbar.add('nochmal');
     } else if (lage === 'auswahl') {
       titel = stand.modus ? t(stand.modus.titel) : '';

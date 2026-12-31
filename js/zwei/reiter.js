@@ -26,6 +26,10 @@ const DATENSCHUTZ = [
   'Verbunden wird über den freien Dienst PeerJS (mit Google-STUN).',
   'Dein Mitspieler kann dabei deine IP-Adresse sehen.'
 ];
+const DATENSCHUTZ_STREAM = [
+  'Die Handys verbinden sich über freie Nachrichten-Server (EMQX, HiveMQ).',
+  'Spielernamen und Tasten sind dort nicht geheim.'
+];
 
 // Raum-Code aus einem geteilten Link (?raum=ABCDE)
 export const einladung = { code: '' };
@@ -404,7 +408,7 @@ class ZweiReiter {
       schildText(ctx, 'Raum wird eröffnet ...', 14, mitte, 170, GOLD);
     }
     if (stream.fehler) schildText(ctx, stream.fehler, 10, mitte, 352, 'rgb(255,110,90)');
-    else schildText(ctx, 'Alle ins selbe WLAN!', 10, mitte, 356, GOLD);
+    else schildText(ctx, 'Die Handys brauchen nur Internet.', 10, mitte, 356, GOLD);
 
     this.zeichne_modi(menue);
     this.zeichne_ziel(ctx);
@@ -415,7 +419,7 @@ class ZweiReiter {
       einstellungen.speichern();
       menue.ui.wahl = -1;
     }, { farben: ROT });
-    DATENSCHUTZ.forEach((zeile, i) => umrissText(ctx, zeile, 10, BLASS, mitte, 738 + i * 18));
+    DATENSCHUTZ_STREAM.forEach((zeile, i) => umrissText(ctx, zeile, 10, BLASS, mitte, 738 + i * 18));
   }
 
   zeichne_online(ctx, menue) {

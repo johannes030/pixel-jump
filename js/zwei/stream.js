@@ -10,9 +10,9 @@ import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
 import { szenen } from '../kern/szenen.js';
 import { pause } from '../kern/pause.js';
-import { SERVER } from './weiterleitung.js';
+import { Peer } from './relais.js';
 import {
-  lies, schicke, ladePeer, neuer_raum, peer_fehler, raum_sauber, VORSATZ, RAUM_LAENGE
+  lies, schicke, neuer_raum, peer_fehler, raum_sauber, VORSATZ, RAUM_LAENGE
 } from './netz.js';
 import { name_sauber } from './daten.js';
 
@@ -75,7 +75,7 @@ export const stream = {
     this.fehler = '';
     this.takt = performance.now();
     this.uhr = setInterval(() => this._takt(), 100);
-    this._oeffne(gemerkter_raum(), 0);
+    this._oeffne(gemerkter_raum());
   },
 
   _aus() {
@@ -95,19 +95,10 @@ export const stream = {
     try { sessionStorage.removeItem(ABLAGE); } catch { /* egal */ }
   },
 
-  async _oeffne(wunsch, versuch) {
-    let Peer, peer;
+  _oeffne(wunsch) {
+    if (!this.an || this.peer) return;
     const raum = wunsch ?? neuer_raum();
-    try {
-      Peer = await ladePeer();
-      if (!this.an || this.peer) return;
-      peer = new Peer(VORSATZ + raum, { debug: 0, config: { iceServers: SERVER } });
-    } catch {
-      this.fehler = 'Der Vermittlungsdienst ist nicht erreichbar.';
-      this._nochmal(wunsch, versuch);
-      return;
-    }
-    this.peer = peer;
+    const peer = this.peer = new Peer(VORSATZ + raum);
     peer.on('open', () => {
       if (this.peer !== peer) return;
       this.code = raum;
@@ -115,33 +106,20 @@ export const stream = {
       merke_raum(raum);
     });
     peer.on('connection', (conn) => this._anklopfen(conn));
+    // Nur, wenn gar kein Server erreichbar ist
     peer.on('error', (f) => {
       if (this.peer !== peer) return;
-      if (f.type === 'unavailable-id' && !this.code) {
-        // Nach dem Neuladen hält der Dienst den alten Raum noch kurz
-        this.peer = null;
-        peer.destroy();
-        this._nochmal(versuch < 3 ? wunsch : null, versuch + 1, 1500);
-        return;
-      }
       this.fehler = peer_fehler(f);
-      if (!this.code || peer.destroyed) {
-        this.peer = null;
-        this.code = null;
-        peer.destroy();
-        this._nochmal(wunsch, versuch);
-      }
-    });
-    peer.on('disconnected', () => {
-      setTimeout(() => {
-        if (this.peer === peer && !peer.destroyed && peer.disconnected) peer.reconnect();
-      }, 1000);
+      this.peer = null;
+      this.code = null;
+      peer.destroy();
+      this._nochmal(wunsch);
     });
   },
 
-  _nochmal(wunsch, versuch, warten = 5000) {
+  _nochmal(wunsch) {
     clearTimeout(this.neu);
-    if (this.an) this.neu = setTimeout(() => this._oeffne(wunsch, versuch), warten);
+    if (this.an) this.neu = setTimeout(() => this._oeffne(wunsch), 5000);
   },
 
   // ===== Handys =====
