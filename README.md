@@ -9,7 +9,25 @@ selected in the settings.*
 
 ![Startbildschirm](docs/start.png)
 
-## Herunterladen und spielen
+## Im Browser spielen (PC und Handy)
+
+**[johannes030.github.io/pixel-jump](https://johannes030.github.io/pixel-jump/)**
+
+Ohne Herunterladen, auch auf dem Handy: links den Finger zur Seite ziehen zum Laufen, rechts
+tippen zum Springen. Zu zweit können Handys als Controller dienen.
+
+Nur in der Browser-Version gibt es:
+
+| Neu | Darum geht es |
+|---|---|
+| Bröckelboden | Die Steine bröckeln unter den Füßen, dazu Federn, Meteore und Lava |
+| König der Plattform | Allein auf dem Gold stehen. Mit Boxhandschuh, Eis und verdrehter Steuerung |
+| Schalter und Tor | Zusammen durch einen Zufallsturm: Knöpfe, Hebel, Sackgassen, getrennte Wege |
+| Schatten-Parkour | Weg merken, dann werden die Plattformen unsichtbar |
+| Emotes | `B` am PC, ein kleiner Knopf am Handy. Fünf wählt man im Inventar aus |
+| „So geht’s“ | Beim ersten Spielen erklärt jeder Modus sich mit Bildern |
+
+## Herunterladen und spielen (Windows)
 
 **[PixelJump.exe herunterladen](https://github.com/johannes030/pixel-jump/releases/latest/download/PixelJump.exe)**
 
