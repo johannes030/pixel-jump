@@ -20,7 +20,7 @@ export const v = {
   // Bröckelboden: true = auch TNT-Plattformen, false = ohne
   broeckel_tnt: false,
   // true = das erste Tutorial führt auch durch Menü, Inventar und Einstellungen
-  tutorial_menues: false,
+  tutorial_menues: true,
 
   bewegung: 5, sprungkraft: -14, sprungmultiplikator: 0.7,
 

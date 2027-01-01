@@ -43,7 +43,8 @@ const FELDER = {
   klettern: [[300, 564, 200, 'gras'], [590, 454, 200, 'stein'], [880, 344, 220, 'ziel']],
   beweglich: [[250, 564, 200, 'gras'], [600, 454, 200, 'beweglich'], [960, 344, 220, 'ziel']],
   fallend: [[250, 564, 200, 'gras'], [560, 500, 200, 'fallend'], [820, 454, 220, 'ziel']],
-  stacheln: [[220, 564, 200, 'gras'], [560, 564, 180, 'stacheln'], [880, 564, 220, 'ziel']],
+  // Die Stacheln liegen tiefer: Ohne Boden landet man bei zu kurzem Sprung darin
+  stacheln: [[250, 564, 250, 'stein'], [540, 660, 180, 'stacheln'], [710, 564, 250, 'ziel']],
   hoehe: [[480, 564, 220, 'gras'], [760, 454, 220, 'gras'], [480, 344, 220, 'stein'],
     [760, 234, 220, 'gras'], [480, 124, 220, 'ziel']],
   challenge: [[250, 564, 220, 'start'], [580, 454, 220, 'gras'], [900, 344, 220, 'ziel']],
