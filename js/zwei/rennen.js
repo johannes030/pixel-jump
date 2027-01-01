@@ -13,6 +13,7 @@ import { registriereSzene } from '../kern/registry.js';
 import { fuelle, klotz, schreiben, umrissText, STEIN, GOLD, WEISS, BLASS } from '../kern/grafik.js';
 import { TurmLauf } from '../spiel/turm_lauf.js';
 import * as turm_daten from '../spiel/turm_daten.js';
+import { figur, gibtEs } from '../kern/skins.js';
 
 const COUNTDOWN = 3000;
 // Nur jedes so vielte Bild wird gesendet
@@ -35,8 +36,13 @@ class Rennen extends TurmLauf {
 
   get pausierbar() { return false; }
 
+  // Ohne die Tafel "So geht's" vom Turm-Duell: der Countdown läuft schon
+  betreten() { this.neustart(); }
+
   neustart() {
     super.neustart();
+    // Die in der Lobby gewählte Figur
+    if (this.netz.mein_skin) this.spieler.setzeSkin(this.netz.mein_skin);
     // Im Rennen zählt nur der andere, keine alten Geister
     this.geister = [];
     this.gegner = null;
@@ -59,13 +65,16 @@ class Rennen extends TurmLauf {
     return Math.sign(-unterschied) || 0;
   }
 
-  zurueck() {
+  // Zurück in die Lobby; "gerufen": der andere ist schon dort
+  zurueck(gerufen = false) {
+    if (this.weg_hier) return;
+    this.weg_hier = true;
+    if (!gerufen) this.netz.sende({ a: 'lobby', n: this.netz.lobby_nr });
     this.beim_ende?.(this.netz.weg ?? '');
     szenen.schliesse();
   }
 
   verlassen() {
-    this.netz.schliessen();
     // Zurück im Menü läuft wieder Musik
     klang.musikStart();
   }
@@ -103,7 +112,14 @@ class Rennen extends TurmLauf {
   }
 
   _empfange() {
-    for (const n of this.netz.lesen()) {
+    const liste = this.netz.lesen();
+    for (let i = 0; i < liste.length; i++) {
+      const n = liste[i];
+      if (n.a === 'lobby' && n.n === this.netz.lobby_nr) {
+        this.netz.nachrichten.unshift(...liste.slice(i + 1));
+        this.zurueck(true);
+        return;
+      }
       if (n.a === 'pos' && n.runde === this.netz.runde) {
         if ([n.x, n.y, n.m, n.t].every(zahl) && n.m >= 0 && n.t >= 0) {
           this.gegner = { x: Math.trunc(n.x), y: Math.trunc(n.y), m: Math.trunc(n.m), t: n.t, tot: n.tot === true };
@@ -120,6 +136,7 @@ class Rennen extends TurmLauf {
 
   schritt() {
     this._empfange();
+    if (this.weg_hier) return;
     const jetzt = performance.now();
     if (jetzt >= this.start) {
       // Beide Uhren laufen ab demselben Augenblick, auch im Hintergrund
@@ -162,7 +179,8 @@ class Rennen extends TurmLauf {
       this.zeichneSpiel(ctx);
       this.zeichneHinweis(ctx, 'ESC: Rennen verlassen');
       if (this.gegner && !this.gegner.tot) {
-        this.zeichneFigur(ctx, this.netz.partner_name, this.gegner.x, this.gegner.y);
+        const f = gibtEs(this.netz.partner_skin) ? figur(this.netz.partner_skin) : null;
+        this.zeichneFigur(ctx, this.netz.partner_name, this.gegner.x, this.gegner.y, f?.bild, f?.fussRand);
       }
       const rest = this.start - performance.now();
       if (rest > 0) umrissText(ctx, String(Math.floor(rest / 1000) + 1), 36, GOLD, mitte, 300);
@@ -219,7 +237,7 @@ class Rennen extends TurmLauf {
       this.ui.knopf(ctx, [mitte - 430, 620, 410, 64], letzte ? 'Neues Turnier' : 'Nächste Runde',
         () => this.naechste(), { gewaehlt: true });
     }
-    this.ui.knopf(ctx, [weiter ? mitte + 20 : mitte - 205, 620, 410, 64], 'Zum Menü', () => this._verlassen());
+    this.ui.knopf(ctx, [weiter ? mitte + 20 : mitte - 205, 620, 410, 64], 'Zur Lobby', () => this._verlassen());
   }
 }
 

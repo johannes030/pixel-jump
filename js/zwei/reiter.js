@@ -34,21 +34,9 @@ const DATENSCHUTZ_STREAM = [
 // Raum-Code aus einem geteilten Link (?raum=ABCDE)
 export const einladung = { code: '' };
 
-// Eine fertige Verbindung wird zur Partie
-function oeffne_partie(lobby, angaben, zurueck) {
-  const verbindung = lobby.nimm();
-  if (verbindung.art === 'rennen') szenen.oeffne('rennen', { verbindung, zurueck });
-  else if (!verbindung.gastgeber) szenen.oeffne('zwei_gast', { verbindung, zurueck });
-  else {
-    const { modus, skins, name, ersatz, liste } = angaben;
-    szenen.oeffne('zwei', {
-      modus,
-      // Die Figur des Gasts nur, wenn es sie hier auch gibt
-      skins: [skins, liste.includes(verbindung.partner_skin) ? verbindung.partner_skin : ersatz],
-      namen: [name, verbindung.partner_name],
-      netz: verbindung, zurueck
-    });
-  }
+// Eine fertige Verbindung geht in die Lobby (lobby.js)
+function oeffne_lobby(raum, angaben, zurueck) {
+  szenen.oeffne('lobby', { verbindung: raum.nimm(), ...angaben, zurueck });
 }
 
 async function beitreten_fragen() {
@@ -288,9 +276,8 @@ class ZweiReiter {
       this.lobby = null;
       this.veraltet = true;
       einladung.code = '';
-      oeffne_partie(lobby, {
-        modus: this.gewaehlt, skins: this.netzskin, ersatz: this.wahl[1], liste: this.alle,
-        name: this.netzname
+      oeffne_lobby(lobby, {
+        modus: this.gewaehlt, skin: this.netzskin, ersatz: this.wahl[1], name: this.netzname
       }, (meldung) => { this.meldung = meldung; });
     }
   }
@@ -515,10 +502,8 @@ const rennen = {
       this.lobby = null;
       this.veraltet = true;
       const daten = daten_laden();
-      const liste = figuren_liste();
-      oeffne_partie(lobby, {
-        // Falls der Raum doch eine 2-Spieler-Partie ist
-        modus: MODI[0], skins: v.skin, ersatz: v.skin, liste, name: daten.netzname
+      oeffne_lobby(lobby, {
+        skin: v.skin, ersatz: v.skin, name: lobby.gastgeber ? lobby.angaben.name : daten.netzname || eigener_name()
       }, (meldung) => { this.meldung = meldung; });
     }
   },

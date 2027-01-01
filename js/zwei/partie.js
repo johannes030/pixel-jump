@@ -446,7 +446,7 @@ export class ZweiSpiel {
     this.zeichne_emotes(ctx);
     // Der Gast sieht das Bild ohne die Knöpfe unter den Fingern des Gastgebers
     this.netz?.bild(ctx);
-    if (this.netz && this.zustand === 'erklaerung') zeichne_netz_tasten(ctx);
+    if (this.netz && this.zustand === 'erklaerung' && !this.anleitung) zeichne_netz_tasten(ctx);
     this.finger.zeichnen(ctx);
     this.wahl_emote.zeichnen(ctx);
   }
@@ -499,7 +499,7 @@ export class ZweiSpiel {
   }
 
   end_knoepfe(ctx) {
-    [t('Nochmal spielen'), t('Menü')].forEach((text, i) => {
+    [t('Nochmal spielen'), t(this.netz ? 'Lobby' : 'Menü')].forEach((text, i) => {
       this.knopf(ctx, [v.breite / 2 + [-420, 20][i], 588, 400, 62], text, () => this.druecke(i),
         i === this.wahl && !this.sperre);
     });
@@ -545,7 +545,7 @@ export class ZweiSpiel {
     if (eingabe.istTouch) {
       this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
     } else {
-      klartext(ctx, t('ENTER: weiter   ESC: Menü'), 10, BLASS, mitte, y + h - 40);
+      klartext(ctx, t(this.netz ? 'ENTER: weiter   ESC: Lobby' : 'ENTER: weiter   ESC: Menü'), 10, BLASS, mitte, y + h - 40);
     }
   }
 
@@ -619,7 +619,7 @@ export class ZweiSpiel {
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
     // Die Tafel noch einmal ansehen
     this.knopf(ctx, [x + 22, y + 20, 68, 56], '?', () => { this.anleitung = true; });
-    if (!eingabe.istTouch) textZeichnen(ctx, this.netz ? "ENTER: Los geht's   ESC: Menü"
+    if (!eingabe.istTouch) textZeichnen(ctx, this.netz ? "ENTER: Los geht's   ESC: Lobby"
       : "ENTER: Los geht's   ESC: Menü   B / Punkt: Emote", 14, BLASS, mitte, y + 508);
   }
 }

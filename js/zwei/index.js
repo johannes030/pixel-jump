@@ -7,6 +7,7 @@ import './texte.js';
 import './partie.js';
 import './gast.js';
 import './rennen.js';
+import './lobby.js';
 import './steuer.js';
 import { stream } from './stream.js';
 import { lade_emotes } from './emotes.js';

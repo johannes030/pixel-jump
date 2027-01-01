@@ -7,7 +7,7 @@ import { SERVER } from './weiterleitung.js';
 import { gibt_es } from './relais.js';
 import { name_sauber } from './daten.js';
 
-export const VERSION = 3;
+export const VERSION = 4;
 export const RAUM_LAENGE = 5;
 // Ohne 0/O und 1/I, die verwechselt man
 const ZEICHEN = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -123,6 +123,7 @@ class Verbindung {
   schliessen() {
     this.sende({ a: 'tschuess' });
     this._ende(VERLASSEN);
+    for (const spur of this.video?.strom.getTracks() ?? []) spur.stop();
   }
 }
 

@@ -10,7 +10,18 @@ import { flaeche } from '../kern/grafik.js';
 import { drin } from './daten.js';
 
 const KNOEPFE = { bestaetigt: 'Enter', zurueck: 'KeyA', vor: 'KeyD' };
-const INS_MENUE = 'Der Mitspieler ist ins Menü gegangen.';
+const INS_MENUE = 'Der Mitspieler ist in die Lobby gegangen.';
+
+function anrufen(verbindung) {
+  // Kleiner als das Spielbild: das hält die Verzögerung niedrig
+  const handy = eingabe.istTouch;
+  const sendebild = flaeche(handy ? 750 : 1125, handy ? 400 : 600);
+  const ctx = sendebild.getContext('2d', { alpha: false });
+  ctx.fillRect(0, 0, sendebild.width, sendebild.height);
+  const strom = sendebild.captureStream(handy ? 30 : 60);
+  for (const spur of strom.getVideoTracks()) spur.contentHint = 'motion';
+  return { sendebild, ctx, strom, anruf: verbindung.peer.call(verbindung.conn.peer, strom) };
+}
 
 export class HostNetz {
   constructor(verbindung, spiel) {
@@ -22,14 +33,9 @@ export class HostNetz {
     this.pause = false;
     klang.mithoeren = [];
 
-    // Kleiner als das Spielbild: das hält die Verzögerung niedrig
-    const handy = eingabe.istTouch;
-    this.sendebild = flaeche(handy ? 750 : 1125, handy ? 400 : 600);
-    this.ctx = this.sendebild.getContext('2d', { alpha: false });
-    this.ctx.fillRect(0, 0, this.sendebild.width, this.sendebild.height);
-    this.strom = this.sendebild.captureStream(handy ? 30 : 60);
-    for (const spur of this.strom.getVideoTracks()) spur.contentHint = 'motion';
-    this.anruf = verbindung.peer.call(verbindung.conn.peer, this.strom);
+    // Ein Video-Anruf je Verbindung: Die nächste Partie aus der Lobby nutzt ihn weiter
+    verbindung.video ??= anrufen(verbindung);
+    Object.assign(this, verbindung.video);
     this._stelle_ein(0);
 
     this.uhr = setInterval(() => this._wache(), 250);
@@ -81,6 +87,11 @@ export class HostNetz {
         continue;
       }
       if (++gedrueckt > 8) continue;
+      // Der Gast will zurück in die Lobby
+      if (n.a === 'knopf' && n.k === 'lobby') {
+        spiel.zurueck(INS_MENUE);
+        return false;
+      }
       if (n.a === 'emote') {
         spiel.emote(1, n.e);
         continue;
@@ -111,7 +122,8 @@ export class HostNetz {
     this.getippt = 0;
     const toene = klang.mithoeren;
     if (toene?.length) this.verbindung.sende({ a: 'toene', t: toene.splice(0).slice(0, 8) });
-    const zustand = this.spiel.zustand;
+    // Solange "So geht's" offen ist, malt der Gast seine Tasten nicht darüber
+    const zustand = this.spiel.zustand === 'erklaerung' && this.spiel.anleitung ? 'anleitung' : this.spiel.zustand;
     if (zustand !== this.zustand) {
       this.zustand = zustand;
       this.verbindung.sende({ a: 'zustand', z: zustand });
@@ -128,7 +140,7 @@ export class HostNetz {
     clearInterval(this.uhr);
     clearTimeout(this.zeit);
     klang.mithoeren = null;
-    this.verbindung.schliessen();
-    for (const spur of this.strom.getTracks()) spur.stop();
+    // Die Verbindung bleibt: Beide treffen sich wieder in der Lobby
+    this.verbindung.sende({ a: 'lobby', n: this.verbindung.lobby_nr });
   }
 }

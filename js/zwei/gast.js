@@ -63,7 +63,6 @@ class GastSpiel {
     document.removeEventListener('visibilitychange', this.los);
     this.video.srcObject = null;
     this.video.remove();
-    this.verbindung.schliessen();
   }
 
   zurueck(meldung = '') {
@@ -73,8 +72,10 @@ class GastSpiel {
 
   // Erst beim zweiten Mal wird wirklich verlassen
   _verlassen() {
-    if (performance.now() - this.esc < 3000) this.zurueck();
-    else this.esc = performance.now();
+    if (performance.now() - this.esc < 3000) {
+      this._knopf('lobby');
+      this.zurueck();
+    } else this.esc = performance.now();
   }
 
   _sende_tasten(bits) {
@@ -109,7 +110,15 @@ class GastSpiel {
   }
 
   schritt() {
-    for (const n of this.verbindung.lesen()) {
+    const liste = this.verbindung.lesen();
+    for (let i = 0; i < liste.length; i++) {
+      const n = liste[i];
+      // Der Gastgeber ist zurück in der Lobby. Was danach kam, gehört dorthin
+      if (n.a === 'lobby' && n.n === this.verbindung.lobby_nr) {
+        this.verbindung.nachrichten.unshift(...liste.slice(i + 1));
+        this.zurueck();
+        return;
+      }
       if (n.a === 'toene' && Array.isArray(n.t)) {
         for (const name of n.t.slice(0, 8)) if (TOENE.has(name)) klang.spiele(name);
       } else if (n.a === 'zustand') {
@@ -166,7 +175,7 @@ class GastSpiel {
     }
     this.wahl_emote.zeichnen(ctx);
     if (performance.now() - this.esc < 3000) {
-      umrissText(ctx, eingabe.istTouch ? 'Nochmal X: Verlassen' : 'Nochmal ESC: Verlassen',
+      umrissText(ctx, eingabe.istTouch ? 'Nochmal X: Zur Lobby' : 'Nochmal ESC: Zur Lobby',
         14, GOLD, mitte, 120);
     }
   }
