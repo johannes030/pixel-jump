@@ -5,7 +5,8 @@
 //
 // Die Verbindung gehört der Lobby: Die Partie liegt darüber und lässt sie offen.
 // Nachrichten: {a:'ich', n, name, skin, bereit, modus, turm} (beide, regelmäßig),
-// {a:'start', n, turm} (Gastgeber), {a:'lobby', n} (aus der Partie zurück).
+// {a:'start', n, turm} (Gastgeber), {a:'lobby', n} (aus der Partie zurück),
+// {a:'lobby_emote', n, name} (beide).
 // n zählt die Lobby-Besuche, damit nichts Altes gilt.
 
 import { v } from '../kern/variabel.js';
@@ -27,7 +28,9 @@ import { gewaehlte_emotes, emote_anzahl, emote_umschalten } from '../menue/emote
 import { daten_laden, daten_speichern, figuren_liste, klartext, name_sauber, FARBEN, MAX_NAME } from './daten.js';
 import { MODI, MINIGAMES } from './modi.js';
 import * as tasten from './tasten.js';
-import { emotes, lade_emotes } from './emotes.js';
+import {
+  emotes, lade_emotes, male_emote, emote_bild, EmoteWahl, EMOTE_TASTEN, DAUER, SPERRE_EMOTE
+} from './emotes.js';
 
 const ALLE_MODI = [...MODI, ...MINIGAMES];
 // So oft (in Schritten) wird der eigene Stand wiederholt
@@ -58,6 +61,20 @@ class Lobby {
     this.esc = -1e9;
     this.ui = new Knoepfe();
     this.himmel = new Himmel();
+    // Emotes schon beim Warten: je Spieler {name, rest, sperre}
+    this.blasen = [0, 1].map(() => ({ name: null, rest: 0, sperre: 0 }));
+    this.wahl = new EmoteWahl((_, name) => this._zeige_emote(this.ich, name));
+    const x = 200 + this.ich * 1100;
+    this.wahl.orte = [[x, 425], [x, 425]];
+    this.wahl.knoepfe = [{ spieler: this.ich, kasten: [x + 80, 314, 62, 54] }];
+  }
+
+  // Das eigene geht auch hinüber; nicht öfter als in der Partie
+  _zeige_emote(i, name) {
+    const blase = this.blasen[i];
+    if (blase.sperre > 0 || !emote_bild(name)) return;
+    Object.assign(blase, { name, rest: DAUER, sperre: SPERRE_EMOTE });
+    if (i === this.ich) this.netz.sende({ a: 'lobby_emote', n: this.nummer, name });
   }
 
   get pausierbar() { return false; }
@@ -77,6 +94,8 @@ class Lobby {
     this.partner.bereit = false;
     this.gesendet = '';
     this.ui.wahl = -1;
+    this.wahl.offen = null;
+    for (const blase of this.blasen) blase.rest = blase.sperre = 0;
     this.himmel.zuruecksetzen();
   }
 
@@ -115,6 +134,8 @@ class Lobby {
           this.modus = ALLE_MODI.find((m) => m.titel === n.modus) ?? this.modus;
           this.netz.code = turm_daten.code_sauber(n.turm ?? '') || this.netz.code;
         }
+      } else if (n.a === 'lobby_emote') {
+        if (n.n === this.nummer && typeof n.name === 'string') this._zeige_emote(1 - this.ich, n.name);
       } else if (n.a === 'start' && !this.netz.gastgeber && n.n === this.nummer) {
         // Was danach kam, gehört schon zur Partie
         this.netz.nachrichten.unshift(...liste.slice(i + 1));
@@ -165,6 +186,11 @@ class Lobby {
       return;
     }
     this.himmel.aktualisieren(0, 0);
+    this.wahl.schritt();
+    for (const blase of this.blasen) {
+      if (blase.rest > 0) blase.rest--;
+      if (blase.sperre > 0) blase.sperre--;
+    }
     this._sende(++this.takt % WIEDERHOLEN === 0);
     this._empfange();
   }
@@ -218,6 +244,8 @@ class Lobby {
         return true;
       }
     }
+    if (!this.belegen &&
+        this.wahl.ereignis(e, (code) => (EMOTE_TASTEN.includes(code) ? this.ich : null))) return true;
     return this.ui.ereignis(e);
   }
 
@@ -236,6 +264,10 @@ class Lobby {
       else this.zeichne_modus(ctx, mitte);
       this.zeichne_emotes(ctx, mitte);
       this.zeichne_unten(ctx, mitte);
+      this.blasen.forEach((blase, i) => {
+        if (blase.rest > 0) male_emote(ctx, blase.name, 200 + i * 1100, 180, i);
+      });
+      this.wahl.zeichnen(ctx);
     }
     if (performance.now() - this.esc < 3000) {
       umrissText(ctx, eingabe.istTouch ? 'Nochmal tippen: Verlassen' : 'Nochmal ESC: Verlassen',

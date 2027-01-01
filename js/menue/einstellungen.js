@@ -43,7 +43,9 @@ class Einstellungen {
     if (!this.nurAnschauen) {
       // Dieses Gerät zeigt das Spiel, Handys steuern (js/zwei/stream.js)
       z.push({ name: 'streamen', titel: 'Streamen', text: t(v.streamen ? 'An' : 'Aus') },{ aktion: 'zurueck', titel: this.frage ? 'Wirklich alles zurücksetzen?' : 'Alles zurücksetzen' },
-        { aktion: 'tutorial', titel: 'Tutorial starten' });
+        { aktion: 'tutorial', titel: 'Tutorial starten' },
+        // steht neben dem Tutorial in derselben Reihe
+        { aktion: 'abgleich', titel: 'Geräte abgleichen', daneben: true });
     }
     return z;
   }
@@ -76,6 +78,8 @@ class Einstellungen {
     if (aktion === 'zurueck') {
       if (this.frage) einstellungen.zuruecksetzen();
       this.frage = !this.frage;
+    } else if (aktion === 'abgleich') {
+      szenen.oeffne('abgleich');
     } else if (aktion === 'tutorial') {
       szenen.wechsle('tutorial');
     }
@@ -111,11 +115,15 @@ class Einstellungen {
     const mitte = v.breite / 2;
     const zeilen = this.zeilen();
     this.zeile = Math.min(this.zeile, zeilen.length - 1);
+    let reihe = -1;
     zeilen.forEach((zeile, i) => {
-      const y = 92 + i * 56;
+      if (!zeile.daneben) reihe++;
+      const y = 92 + reihe * 56;
       const gewaehlt = i === this.zeile && !eingabe.istTouch;
       if (zeile.aktion) {
-        this.ui.knopf(ctx, [mitte - 320, y, 640, 48], zeile.titel, () => this.ausloesen(zeile.aktion),
+        const halb = zeile.daneben || zeilen[i + 1]?.daneben;
+        const [x, w] = !halb ? [mitte - 320, 640] : [zeile.daneben ? mitte + 5 : mitte - 325, 320];
+        this.ui.knopf(ctx, [x, y, w, 48], zeile.titel, () => this.ausloesen(zeile.aktion),
           { farben: gewaehlt ? ORANGE : undefined });
         return;
       }

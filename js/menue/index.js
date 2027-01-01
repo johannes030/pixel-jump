@@ -9,6 +9,7 @@ import './texte.js';
 import './schilder.js';
 import './spielen.js';
 import './einstellungen.js';
+import './abgleich.js';
 import './inventar.js';
 import './codes.js';
 import './online.js';

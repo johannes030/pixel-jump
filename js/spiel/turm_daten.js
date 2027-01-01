@@ -177,6 +177,24 @@ export function melde(code, name, meter, punkte, weg) {
   return platz;
 }
 
+// Den Stand eines anderen Geräts zu einem Code dazunehmen (abgleich_daten.js)
+export function mische(code, fremd) {
+  if (!code || code !== code_sauber(code)) return;
+  const eintrag = lade(code);
+  const laeufe = (Array.isArray(fremd.liste) ? fremd.liste : []).slice(0, PLAETZE).map((p) => ({
+    name: name_sauber(p?.name ?? ''), meter: Math.trunc(p?.meter) || 0,
+    punkte: Math.trunc(p?.punkte) || 0, zeit: Math.trunc(p?.zeit) || 0
+  }));
+  eintrag.liste = beste_je_spieler(code, eintrag.liste.concat(laeufe)).slice(0, PLAETZE);
+  const geist = fremd.geist ? pruefe_lauf(fremd.geist) : null;
+  if (geist && (!eintrag.geist || besser(code, geist, eintrag.geist) < 0)) eintrag.geist = geist;
+  for (const g of (Array.isArray(fremd.fremde) ? fremd.fremde : []).map(pruefe_lauf).filter(Boolean)) {
+    if (!eintrag.fremde.some((h) => h.name === g.name)) eintrag.fremde.push(g);
+  }
+  eintrag.fremde = eintrag.fremde.slice(-MAX_GEISTER);
+  ablegen(code, eintrag);
+}
+
 // Inhalt der Geist-Datei für Freunde, oder null ohne eigenen Lauf
 export function exportiere(code) {
   const geist = lade(code).geist;

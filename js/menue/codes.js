@@ -5,6 +5,7 @@ import { t } from '../kern/sprache.js';
 import { registriereReiter } from '../kern/registry.js';
 import { einstellungen } from '../kern/einstellungen.js';
 import { frageText } from '../kern/dialog.js';
+import { szenen } from '../kern/szenen.js';
 import { uhr } from '../kern/uhr.js';
 import * as skins from '../kern/skins.js';
 import { bild } from '../kern/assets.js';
@@ -39,6 +40,9 @@ function alles_zuruecksetzen() {
   v.sprache = 'en';
   einstellungen.speichern();
 }
+
+// Vom anderen Gerät (Einstellungen, "Geräte abgleichen")
+const SYNC_CODE = /^SYNC-?([A-HJ-NP-Z2-9]{5})$/;
 
 // CODE: [Funktion, Meldung]. Immer GROSSBUCHSTABEN
 const CODES = {
@@ -150,6 +154,9 @@ class CodeReiter {
     if (TURM_CODE.test(code)) {
       spielwahl.waehleTurm(code);
       this.antwort(true, t('Turm gewählt! Spring gegen Start.'));
+    } else if (SYNC_CODE.test(code)) {
+      this.meldung = '';
+      szenen.oeffne('abgleich', { code: SYNC_CODE.exec(code)[1] });
     } else if (Object.hasOwn(CODES, code)) {
       const [funktion, meldung] = CODES[code];
       funktion();

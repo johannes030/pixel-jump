@@ -77,6 +77,32 @@ export function fremde() {
   return Array.isArray(liste) ? liste.filter((g) => g && typeof g.name === 'string' && Array.isArray(g.weg)) : [];
 }
 
+// Neue Geister zu den gemerkten. false, wenn der Speicher voll ist
+function merke(geister) {
+  const schluessel = (g) => `${g.name.toLowerCase()}|${g.level}`;
+  const merker = new Map(fremde().map((g) => [schluessel(g), g]));
+  for (const neu of geister) {
+    const alt = merker.get(schluessel(neu));
+    if (alt && alt.zeit <= neu.zeit) continue;
+    // Neues kommt ans Ende: bei zu vielen fällt das Älteste weg
+    merker.delete(schluessel(neu));
+    merker.set(schluessel(neu), neu);
+  }
+  return speicher.schreibe(ABLAGE, [...merker.values()].slice(-MAX_GEMERKT));
+}
+
+// Gemerkte Geister eines anderen Geräts (abgleich_daten.js), geprüft
+export function uebernimm(liste) {
+  merke(liste.slice(0, MAX_GEMERKT).flatMap((g) => {
+    try {
+      const name = spieler_name(g.name);
+      return name ? [{ name, ...pruefe_geist(g) }] : [];
+    } catch {
+      return [];
+    }
+  }));
+}
+
 // Datei eines Freundes: [{name, anzahl, passend}, null] oder [null, Meldung]
 export function importiere(text) {
   const ungueltig = [null, 'Das ist keine gültige Geister-Datei.'];
@@ -93,17 +119,7 @@ export function importiere(text) {
     return ungueltig;
   }
 
-  const schluessel = (g) => `${g.name.toLowerCase()}|${g.level}`;
-  const merker = new Map(fremde().map((g) => [schluessel(g), g]));
-  for (const geist of geister) {
-    const neu = { name, ...geist };
-    const alt = merker.get(schluessel(neu));
-    if (alt && alt.zeit <= neu.zeit) continue;
-    // Neues kommt ans Ende: bei zu vielen fällt das Älteste weg
-    merker.delete(schluessel(neu));
-    merker.set(schluessel(neu), neu);
-  }
-  if (!speicher.schreibe(ABLAGE, [...merker.values()].slice(-MAX_GEMERKT))) {
+  if (!merke(geister.map((geist) => ({ name, ...geist })))) {
     return [null, 'Nicht gespeichert: Der Speicher ist voll.'];
   }
 
