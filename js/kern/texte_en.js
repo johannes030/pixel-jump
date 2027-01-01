@@ -303,7 +303,7 @@ export const ENGLISCH = {
  "PUNKTE: {}": "SCORE: {}",
  "ZEIT: {}": "TIME: {}",
  "Punkte: {}\nHoehe: {} m\nZeit: {}": "Score: {}\nHeight: {} m\nTime: {}",
- "Rekord: {}": "Best: {}",
+ "Rekord: {} Punkte, {} m": "Best: {} points, {} m",
  "REKORD": "RECORD",
  "BESTZEIT: {}": "BEST TIME: {}",
  "NEUE BESTZEIT!": "NEW BEST TIME!",

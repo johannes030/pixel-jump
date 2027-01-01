@@ -249,7 +249,8 @@ export class Endlos extends Lauf {
     const a = this.anzeige;
     textZeichnen(ctx, t('Punkte: {}\nHoehe: {} m\nZeit: {}', a.punkte, a.meter, a.zeit_formatieren()),
       v.groesse_neustart, v.farbe_neustart, mitte, h - 20);
-    textZeichnen(ctx, this.neuer_rekord ? 'NEUER REKORD!' : t('Rekord: {}', bestwert.punkte),
+    textZeichnen(ctx, this.neuer_rekord ? 'NEUER REKORD!' : 
+      t('Rekord: {} Punkte, {} m', bestwert.punkte, Math.trunc(bestwert.hoehe / v.pixel_pro_meter)),
       v.groesse_neustart, GOLD, mitte, h + 120);
     this.zeichneEndKnoepfe(ctx, h + 200);
     if (!eingabe.istTouch) textZeichnen(ctx, 'ESC: Menü', 20, BLASS, mitte, h + 300);
