@@ -17,6 +17,11 @@ export const v = {
   // So viele Emotes nimmt man mit ins Spiel (Auswahl im Inventar)
   emote_anzahl: 5,
 
+  // Bröckelboden: true = auch TNT-Plattformen, false = ohne
+  broeckel_tnt: false,
+  // true = das erste Tutorial führt auch durch Menü, Inventar und Einstellungen
+  tutorial_menues: false,
+
   bewegung: 5, sprungkraft: -14, sprungmultiplikator: 0.7,
 
   hitbox_breite: -80, hitbox_hoehe: -80,
@@ -53,7 +58,8 @@ export const v = {
 
   lava_bild: 'Lava.png', bombe_bild: 'Bombe.png', blase_bild: 'Blase.png',
   item_bilder: {
-    frost: 'Item_Eis.png', tausch: 'Item_Verdreht.png', sprung: 'Item_Sprung.png'
+    frost: 'Item_Eis.png', tausch: 'Item_Verdreht.png', sprung: 'Item_Sprung.png',
+    faust: 'Boxhandschuh.png'
   },
 
   // Ton

@@ -6,6 +6,7 @@
 // szenen.oeffne('level', {level, zurueck, hinweis})    Testen im Editor:
 //                                  ohne Ton und Bestzeit, zurueck() beendet
 
+import { erklaere } from '../zwei/anleitung.js';
 import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
 import { klang } from '../kern/ton.js';
@@ -73,6 +74,11 @@ export class LevelLauf extends Lauf {
     this.himmel = new Himmel();
     this.anzeige = new Anzeige();
     this.neustart();
+  }
+
+  betreten() {
+    // Nicht beim Testen im Editor
+    if (this.id !== null) erklaere('Level-Modus');
   }
 
   neustart() {

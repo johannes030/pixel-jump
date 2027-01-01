@@ -2,6 +2,7 @@
 // Ballon. Gleicher Code, gleicher Turm. Eigener Rekord bleibt unberührt.
 // szenen.wechsle('turm', {code})       (turm.py)
 
+import { erklaere } from '../zwei/anleitung.js';
 import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
 import { klang } from '../kern/ton.js';
@@ -56,7 +57,10 @@ export class TurmLauf extends Lauf {
     this.anzeige = new Anzeige();
   }
 
-  betreten() { this.neustart(); }
+  betreten() {
+    this.neustart();
+    erklaere('Turm-Duell');
+  }
 
   neustart() {
     this.game_over = false;

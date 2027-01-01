@@ -2,6 +2,8 @@
 // (zweispieler.py). Szene 'zwei'; beim Gastgeber online zusätzlich mit
 // "netz" (netz_host.js). Ändert keinen Einzelspieler-Rekord.
 
+import { ist_neu, merke_gesehen, zeichne_anleitung } from './anleitung.js';
+import { maleEigen } from '../kern/assets.js';
 import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
 import { eingabe } from '../kern/eingabe.js';
@@ -85,6 +87,7 @@ export class Figur extends Spieler {
 
   zeichne_marke(ctx) {
     const x = this.rect.centerx, y = this.rect.top - 4;
+    if (maleEigen(ctx, `Namensschild_${this.nummer + 1}`, x - 24, y - 34, 48, 36)) return;
     ctx.beginPath();
     ctx.moveTo(x - 9, y - 10);
     ctx.lineTo(x + 9, y - 10);
@@ -197,6 +200,8 @@ export class ZweiSpiel {
     this.neue_runde();
     // 'erklaerung', 'anlauf', 'lauf' oder 'ergebnis'
     this.zustand = 'erklaerung';
+    // Beim ersten Mal kommt vor dem Erklärbild die Tafel "So geht's"
+    this.anleitung = ist_neu(this.modus_klasse.titel);
     // [Kasten, Aktion] der gerade gezeichneten Knöpfe
     this.knoepfe = [];
     this.gedrueckt = null;
@@ -248,7 +253,10 @@ export class ZweiSpiel {
 
   // Taste E: nach der Runde weiter, sonst die Runde von vorn
   neustart() {
-    if (this.zustand === 'erklaerung') this.zustand = 'anlauf';
+    if (this.zustand === 'erklaerung' && this.anleitung) {
+      merke_gesehen(this.modus_klasse.titel);
+      this.anleitung = false;
+    } else if (this.zustand === 'erklaerung') this.zustand = 'anlauf';
     else if (this.zustand !== 'ergebnis') this.neue_runde();
     else if (!this.sperre) this.weiter();
   }
@@ -582,6 +590,11 @@ export class ZweiSpiel {
   }
 
   zeichne_erklaerung(ctx) {
+    if (this.anleitung) {
+      const kasten = zeichne_anleitung(ctx, this.modus_klasse.titel, this.modus_klasse);
+      this.knoepfe.push([kasten, () => this.neustart()]);
+      return;
+    }
     const [x, y, w] = this.tafel(ctx, 1060, 540);
     const mitte = v.breite / 2;
     const modus = this.modus_klasse;
@@ -604,6 +617,8 @@ export class ZweiSpiel {
     });
     this.knopf(ctx, [mitte - 150, y + 290, 300, 70], t("Los geht's"), () => this.neustart(), true);
     this.knopf(ctx, [x + w - 90, y + 20, 68, 56], 'X', () => this.zurueck(), false, true);
+    // Die Tafel noch einmal ansehen
+    this.knopf(ctx, [x + 22, y + 20, 68, 56], '?', () => { this.anleitung = true; });
     if (!eingabe.istTouch) textZeichnen(ctx, this.netz ? "ENTER: Los geht's   ESC: Menü"
       : "ENTER: Los geht's   ESC: Menü   B / Punkt: Emote", 14, BLASS, mitte, y + 508);
   }

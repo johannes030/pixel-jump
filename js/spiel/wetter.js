@@ -1,5 +1,6 @@
 // Wetter: Windböen und Schneesturm. Gezählt wird in Schritten.
 
+import { eigen, maleEigen } from '../kern/assets.js';
 import { v } from '../kern/variabel.js';
 import { zufall } from '../kern/zufall.js';
 
@@ -72,8 +73,14 @@ export class Wetter {
 
   zeichnen(ctx) {
     ctx.fillStyle = 'rgb(235,245,255)';
-    for (const [x, y] of this.streifen) ctx.fillRect(x, y - 1, 40, 2);
+    for (const [x, y] of this.streifen) {
+      if (!maleEigen(ctx, 'Wind', x, y - 4, 40, 8)) ctx.fillRect(x, y - 1, 40, 2);
+    }
     ctx.fillStyle = '#ffffff';
+    if (eigen('Schneeflocke')) {
+      for (const [x, y, r] of this.flocken) maleEigen(ctx, 'Schneeflocke', x - r * 1.5, y - r * 1.5, r * 3, r * 3);
+      return;
+    }
     ctx.beginPath();
     for (const [x, y, r] of this.flocken) {
       ctx.moveTo(x + r, y);

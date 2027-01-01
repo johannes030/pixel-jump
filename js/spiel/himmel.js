@@ -1,6 +1,7 @@
 // Die Welt im Hintergrund: Himmel, Grasboden, Wolken, Schmetterlinge, Vögel,
 // Flugzeuge, Sterne und Mond. Alles nur Schmuck (himmel.py).
 
+import { eigen, maleEigen } from '../kern/assets.js';
 import { v } from '../kern/variabel.js';
 import { zufall } from '../kern/zufall.js';
 import { bild, merke, skaliert, ausschnittVon } from '../kern/assets.js';
@@ -116,6 +117,7 @@ export class Himmel {
     const farbe = himmel_farbe(this.meter);
     ctx.fillStyle = rgb(farbe);
     ctx.fillRect(0, 0, v.breite, v.hoehe);
+    maleEigen(ctx, 'Himmel', 0, 0, v.breite, v.hoehe);
 
     this.zeichne_sterne(ctx, farbe);
     this.zeichne_mond(ctx);
@@ -150,10 +152,14 @@ export class Himmel {
     for (const [x, y, groesse, takt] of this.sterne) {
       const funkeln = 0.7 + 0.3 * Math.sin(this.zeit * 0.05 + takt);
       ctx.fillStyle = rgb(mischen(himmel, [255, 255, 230], staerke * funkeln));
-      ctx.fillRect(x, Math.trunc(y + this.kamera * 0.02) % v.hoehe, groesse, groesse);
+      const oben = Math.trunc(y + this.kamera * 0.02) % v.hoehe;
+      if (!maleEigen(ctx, 'Stern', x - groesse, oben - groesse, groesse * 3, groesse * 3)) {
+        ctx.fillRect(x, oben, groesse, groesse);
+      }
     }
     if (this.schnuppe) {
       const [x, y] = this.schnuppe;
+      if (maleEigen(ctx, 'Sternschnuppe', x - 80, y - 35, 90, 40)) return;
       for (let i = 0; i < 10; i++) {
         ctx.fillStyle = rgb(mischen([255, 255, 230], himmel, i / 10));
         ctx.fillRect(x - i * 9, y - i * 4, 5, 5);
@@ -166,6 +172,7 @@ export class Himmel {
     const weit = (this.meter - v.mond_ab) / 30;
     if (weit <= 0) return;
     const x = v.breite - 220, y = Math.trunc(-80 + 240 * Math.min(1, weit));
+    if (maleEigen(ctx, 'Mond', x - 65, y - 65, 130, 130)) return;
     const krater = ['-2,-2', '-1,-2', '-2,-1', '2,1', '3,1', '0,3'];
     for (let dy = -6; dy <= 6; dy++) {
       for (let dx = -6; dx <= 6; dx++) {
@@ -180,6 +187,9 @@ export class Himmel {
     const x = Math.trunc(s.x);
     const y = Math.trunc(v.boden_y + this.kamera - s.hoch);
     if (y > v.hoehe) return;
+    // Eigenes Bild schlägt auch mit den Flügeln: mal breit, mal schmal
+    const flatter = (Math.floor(this.zeit / 6) + Math.trunc(s.takt)) % 2 ? 30 : 20;
+    if (maleEigen(ctx, 'Schmetterling', x - flatter / 2, y - 15, flatter, 30)) return;
     // Flügel schlagen: mal breit, mal schmal
     const breit = (Math.floor(this.zeit / 6) + Math.trunc(s.takt)) % 2 ? 13 : 7;
     for (const seite of [-1, 1]) {
@@ -195,6 +205,7 @@ export class Himmel {
 
   zeichne_vogel(ctx, vogel) {
     const x = Math.trunc(vogel.x), y = Math.trunc(vogel.y);
+    if (maleEigen(ctx, 'Vogel', x - 24, y - 16, 48, 32, vogel.tempo < 0)) return;
     const hoch = Math.floor(this.zeit / 10) % 2;
     ctx.fillStyle = this.meter < 45 ? 'rgb(45,50,70)' : 'rgb(200,205,220)';
     for (let i = 1; i < 4; i++) {
@@ -210,6 +221,7 @@ export class Himmel {
   zeichne_flugzeug(ctx, f, himmel) {
     const x = Math.trunc(f.x), y = Math.trunc(f.y);
     const r = f.tempo > 0 ? 1 : -1;
+    if (maleEigen(ctx, 'Flugzeug', x - 70, y - 30, 140, 60, r < 0)) return;
     // "vor" zählt in Flugrichtung
     const k = (vor, ab, breite, hoehe, farbe) => {
       ctx.fillStyle = rgb(farbe);
@@ -228,6 +240,10 @@ export class Himmel {
   zeichne_boden(ctx) {
     const oben = Math.round(v.boden_y + this.kamera);
     if (oben >= v.hoehe) return;
+    if (eigen('Boden')) {
+      for (let x = 0; x < v.breite; x += 464) maleEigen(ctx, 'Boden', x, oben, 464, 126);
+      return;
+    }
     const gras = grasStreifen();
     ctx.fillStyle = ERDE;
     ctx.fillRect(0, oben + 94, v.breite, v.boden_hoehe);

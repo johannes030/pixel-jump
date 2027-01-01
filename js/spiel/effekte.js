@@ -1,5 +1,6 @@
 // Partikel, Meldungen und Rekordlinie; die Töne kommen aus kern/ton.js.
 
+import { maleEigen } from '../kern/assets.js';
 import { v } from '../kern/variabel.js';
 import { t } from '../kern/sprache.js';
 import { zufall } from '../kern/zufall.js';
@@ -76,6 +77,7 @@ export class Effekte {
   zeichnen(ctx) {
     for (const [x, y, , , leben, farbe, , stern] of this.teilchen) {
       const g = 3 + Math.floor(leben / 8);
+      if (maleEigen(ctx, stern ? 'Funkelstern' : 'Funke', x - g, y - g, 2 * g, 2 * g)) continue;
       ctx.fillStyle = farbe;
       if (stern) {
         ctx.fillRect(x - g, y - 1, 2 * g, 3);
@@ -93,7 +95,9 @@ export class Effekte {
   rekordlinie(ctx, y) {
     if (!(y > -30 && y < v.hoehe)) return;
     ctx.fillStyle = GOLD;
-    for (let x = 0; x < v.breite; x += 40) ctx.fillRect(x, Math.round(y), 22, 4);
+    for (let x = 0; x < v.breite; x += 40) {
+      if (!maleEigen(ctx, 'Rekordlinie', x, Math.round(y) - 2, 30, 8)) ctx.fillRect(x, Math.round(y), 22, 4);
+    }
     roh(ctx, t('REKORD'), v.groesse_hud, GOLD, { bottomright: [v.breite - 20, y - 4] });
   }
 }

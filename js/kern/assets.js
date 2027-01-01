@@ -8,7 +8,7 @@ export const BASIS = new URL('../../', import.meta.url);
 export const adresse = (pfad) => new URL(pfad, BASIS).href;
 
 const BILDDATEIEN = [
-  'Blase.png', 'Bombe.png', 'Fahne.png', 'Heißluftballon.png', 'Item_Eis.png',
+  'Blase.png', 'Bombe.png', 'Boxhandschuh.png', 'Fahne.png', 'Heißluftballon.png', 'Item_Eis.png',
   'Item_Sprung.png', 'Item_Verdreht.png', 'Lava.png', 'Plattform_Beweglich.png',
   'Plattform_Eis.png', 'Plattform_Fallend.png', 'Plattform_Gras.png',
   'Plattform_Stacheln.png', 'Plattform_Start.png', 'Plattform_Stein.png',
@@ -46,6 +46,45 @@ export async function ladeAlles(fortschritt) {
     }
     fortschritt?.(++fertig / BILDDATEIEN.length);
   }));
+  await ladeEigene();
+}
+
+// Eigene Bilder aus assets/eigene. Heißt eines wie ein Bild aus assets/bilder,
+// ersetzt es dieses; sonst ersetzt es etwas, das sonst das Spiel malt.
+// Die Liste macht server.py (zu Hause) bzw. hochladen.pyw (online)
+const eigene = new Map();
+
+async function ladeEigene() {
+  let liste = {};
+  try {
+    const antwort = await fetch(adresse('assets/eigene/liste.json'), { cache: 'no-store' });
+    if (antwort.ok) liste = await antwort.json();
+  } catch (fehler) {
+    console.warn(fehler);
+  }
+  await Promise.all(Object.entries(liste).map(async ([name, stand]) => {
+    try {
+      const b = await ladeBildVon(adresse(`assets/eigene/${encodeURIComponent(name)}.png?s=${stand}`));
+      if (BILDDATEIEN.includes(name + '.png')) bilder.set(name + '.png', b);
+      else eigene.set(name, b);
+    } catch (fehler) {
+      console.warn(fehler);
+    }
+  }));
+}
+
+export const eigen = (name) => eigene.get(name);
+
+// Malt das eigene Bild und meldet, ob es eines gibt
+export function maleEigen(ctx, name, x, y, w, h, spiegeln = false) {
+  const b = eigene.get(name);
+  if (!b) return false;
+  ctx.save();
+  ctx.translate(Math.round(x + (spiegeln ? w : 0)), Math.round(y));
+  if (spiegeln) ctx.scale(-1, 1);
+  ctx.drawImage(b, 0, 0, w, h);
+  ctx.restore();
+  return true;
 }
 
 // Das rohe Bild, oder undefined, wenn die Datei fehlt

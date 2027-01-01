@@ -151,7 +151,14 @@ function plane(tut) {
       welt('frei', 'Lauf ein Stück zur Seite und drücke E: Das startet neu.', () => tut.neu_gestartet),
       welt('frei', 'ESC bringt dich zurück ins Menü (im Lauf: Pause). Tippe ESC einmal kurz.', raus));
   }
-  s.push(welt('schilder', '', null, 'Geschafft, du kennst alles! Viel Spaß beim Springen.'));
+  s.push(welt('schilder', '', null, v.tutorial_menues ? 'Geschafft, du kennst alles! Viel Spaß beim Springen.'
+    : 'Geschafft! Jeden Modus erklärt dir das Spiel beim ersten Mal. Viel Spaß!'));
+  // Ohne tutorial_menues (variabel.js) zeigt es nur das Spiel selbst
+  if (!v.tutorial_menues) {
+    const menue = ['Spring jetzt gegen das Menü-Schild.', 'Spring jetzt gegen das Skins-Schild.',
+      'Spring jetzt gegen das Einstellungs-Schild.'];
+    return s.filter((x) => x.art === 'welt' && !menue.includes(x.text));
+  }
   // Ohne den Reiter von nebenan fällt sein Schritt weg
   return s.filter((x) => x.text !== 'Öffne den Reiter "2 Spieler".' || tut.menue.plaene.some((p) => p.id === 'zwei'));
 }
